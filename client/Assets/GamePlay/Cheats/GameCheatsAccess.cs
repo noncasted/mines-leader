@@ -7,7 +7,7 @@ namespace GamePlay.Cheats
 {
     // The only static of the cheats: the editor window lives outside every container and reaches the match here.
     [AutoStaticsCleanup]
-    public static class GameCheatsAccess
+    public static partial class GameCheatsAccess
     {
         public static IGameCheats Current { get; private set; }
         public static bool IsActive => Current != null;

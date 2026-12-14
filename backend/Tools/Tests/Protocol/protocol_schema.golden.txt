@@ -16,7 +16,7 @@ enum Shared.SharedMatchMetrics+MatchSeriesKind System.Byte Counter=0,Gauge=1
 enum Shared.SharedMatchMetrics+MatchStreamKind System.Byte Client=0,Server=1
 enum Shared.SharedMatchmaking+MatchSearchStatus System.Int32 Matched=0,Failed=1
 enum Shared.SharedSessionPeer+SignalKind System.Byte Description=0,Candidate=1
-enum Shared.SharedSessionRequests+EntryStatus System.Int32 Ok=0,NotFound=1,Full=2,Started=3
+enum Shared.SharedSessionRequests+EntryStatus System.Int32 Ok=0,NotFound=1,Full=2,Started=3,Waiting=4
 enum Shared.UserStatType System.Int32 FlagsSet=100,FlagsRemoved=110,CellsOpened=200,MinesDetonated=210,CardsPlayed=300,CrossBoardCardsPlayed=310,EnemyCellsPlanted=320,BuffsReceived=400,DebuffsReceived=410,ManaSpent=500,DamageTaken=510,TurnsSkipped=520,MatchesPlayed=600,MatchesWon=610,MatchesLost=620
 type Shared.ActiveCard Id:System.Guid,Type:Shared.CardType
 type Shared.AgentCardView Id:System.Guid,Type:System.String,ManaCost:System.Int32,Target:System.String,Shape:System.String,Size:System.Int32,NeedsPosition:System.Boolean,Summary:System.String

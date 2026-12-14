@@ -47,7 +47,7 @@ public class SessionConnectionMiddlewareTests
         await using var host = await world.Start();
         using var socket = await Connect(host);
 
-        await Send(socket, new SharedSessionAuth.Request());
+        await Send(socket, new SharedSessionAuth.Request { Ticket = string.Empty });
 
         await ExpectRefusal(socket, SessionAuthStatus.InvalidTicket);
     }

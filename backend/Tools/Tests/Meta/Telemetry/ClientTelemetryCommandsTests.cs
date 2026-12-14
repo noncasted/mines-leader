@@ -26,7 +26,7 @@ public class ClientTelemetryCommandsTests
     {
         IUserCommand command = new ClientTelemetryCommands.Start(_connections);
 
-        var response = await command.Execute(_session, new SharedClientTelemetry.SessionStart());
+        var response = await command.Execute(_session, new SharedClientTelemetry.SessionStart { Device = new SharedClientTelemetry.Device() });
 
         response.Should().BeOfType<SharedClientTelemetry.SessionStarted>().Which.Enabled.Should().BeFalse();
     }
@@ -56,7 +56,7 @@ public class ClientTelemetryCommandsTests
     {
         IUserCommand command = new ClientTelemetryCommands.StartupTrace(_connections);
 
-        var response = await command.Execute(_session, new SharedClientTelemetry.StartupTrace());
+        var response = await command.Execute(_session, new SharedClientTelemetry.StartupTrace { Device = new SharedClientTelemetry.Device(), Name = string.Empty });
 
         response.Should().BeOfType<SharedClientTelemetry.StartupTraceResult>().Which.Enabled.Should().BeFalse();
     }
@@ -95,13 +95,13 @@ public class ClientTelemetryCommandsTests
     {
         return new TheoryData<INetworkContext>
         {
-            new SharedClientTelemetry.SessionStart(),
-            new SharedClientTelemetry.SessionStarted(),
-            new SharedClientTelemetry.Batch(),
-            new SharedClientTelemetry.BatchResult(),
-            new SharedClientTelemetry.SessionEnd(),
-            new SharedClientTelemetry.StartupTrace(),
-            new SharedClientTelemetry.StartupTraceResult()
+            new SharedClientTelemetry.SessionStart { Device = new SharedClientTelemetry.Device() },
+            new SharedClientTelemetry.SessionStarted { Enabled = false },
+            new SharedClientTelemetry.Batch { SessionId = Guid.Empty },
+            new SharedClientTelemetry.BatchResult { Enabled = false },
+            new SharedClientTelemetry.SessionEnd { SessionId = Guid.Empty },
+            new SharedClientTelemetry.StartupTrace { Device = new SharedClientTelemetry.Device(), Name = string.Empty },
+            new SharedClientTelemetry.StartupTraceResult { Enabled = false }
         };
     }
 

@@ -504,8 +504,25 @@ run_client() {
     local log="$LOG_DIR/client-build.log"
     local client="$COPY/client"
 
+    if [[ -f "$client/client.slnx" ]]; then
+        local dotnet_bin="dotnet" unity
+        if unity="$(find_unity 2>/dev/null)" && [[ -x "$(dirname "$unity")/Data/DotNetSdk/dotnet" ]]; then
+            dotnet_bin="$(dirname "$unity")/Data/DotNetSdk/dotnet"
+        fi
+        echo "Building client/client.slnx (log: $log)"
+        if ! (cd "$client" && "$dotnet_bin" build client.slnx --no-restore --no-incremental) >"$log" 2>&1; then
+            grep -E ": error " "$log" | sed -E 's/ \[[^]]*\]$//' | sort -u | head -30 || true
+            fwr_counts "$log" >"$LOG_DIR/fwr-client.txt"
+            record client FAIL $((SECONDS - start)) "build failed, see $log"
+            return
+        fi
+        fwr_counts "$log" >"$LOG_DIR/fwr-client.txt"
+        record client PASS $((SECONDS - start)) "$(fwr_total "$LOG_DIR/fwr-client.txt")"
+        return
+    fi
+
     if [[ ! -f "$client/client.sln" ]]; then
-        record client FAIL $((SECONDS - start)) "no client/client.sln: open the project in the Unity editor once to generate it"
+        record client FAIL $((SECONDS - start)) "no client/client.slnx or client/client.sln: open the project in the Unity editor once to generate it"
         return
     fi
     # The editor writes absolute paths of its tree into the csproj (packages, Library, analyzers); the copies point to

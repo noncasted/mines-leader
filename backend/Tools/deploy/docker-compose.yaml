@@ -34,7 +34,7 @@ networks:
   # the backend IP from.
   mines-leader-production:
     external: true
-  # The logs and traces stack of the host (tools/framework/deploy/observability/CLAUDE.md): created once per host, shared
+  # The logs and traces stack of the host (tools/framework/.agents/docs/OBSERVABILITY.md): created once per host, shared
   # by every game there. The exporting services join it next to `mines-leader-production`, which keeps a higher
   # gw_priority so that short names (silo, pgbouncer, coordinator) resolve to this stack first, not to another game's
   # containers.

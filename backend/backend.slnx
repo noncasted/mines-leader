@@ -17,7 +17,7 @@
         <Project Path="Orchestration/Services/Silo/Silo.Service.csproj" />
     </Folder>
     <Folder Name="/Tools/">
-        <Project Path="../shared/shared.csproj" />
+        <Project Path="../shared/Shared.Game.csproj" />
         <Project Path="Tools/Benchmarks/Benchmarks.csproj" />
         <Project Path="Tools/DeploySetup/DeploySetup.csproj" />
         <Project Path="Tools/Generators/Generators.csproj" />

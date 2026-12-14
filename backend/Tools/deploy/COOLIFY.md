@@ -114,7 +114,7 @@ A new domain for the client (another host, another itch.io origin) must be added
 ## Telemetry
 
 The .NET services export logs and traces over OTLP/HTTP into the observability stack of the host (`otlp:4318` in the
-external network `observability`, contract: `tools/framework/deploy/observability/CLAUDE.md`). Metrics are off
+external network `observability`, contract: `tools/framework/.agents/docs/OBSERVABILITY.md`). Metrics are off
 (`Telemetry__ExportMetrics: "false"`: the stack stores none). The resource attributes are
 `service.namespace=mines-leader,deployment.environment=production`, `service.name` is the role.
 
@@ -134,7 +134,7 @@ The dashboard of the previous deploy is gone with this: delete the Coolify varia
 ## Monolith
 
 `docker-compose.monolith.yaml` runs every role in one container `backend` (`Orchestration/Monolith`, `MonolithRunner` of
-the framework: `tools/framework/backend/Cluster/CLAUDE.md` § Monolith). It is the other **Compose Location of the same
+the framework: `tools/framework/.agents/docs/BACKEND_CLUSTER.md` § Monolith). It is the other **Compose Location of the same
 Coolify application** — nothing else changes:
 
 - **Docker Compose Location:** `/backend/Tools/deploy/docker-compose.monolith.yaml`

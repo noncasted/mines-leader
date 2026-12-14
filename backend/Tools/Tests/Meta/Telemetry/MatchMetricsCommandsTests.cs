@@ -38,7 +38,7 @@ public class MatchMetricsCommandsTests
         IUserCommand command = new MatchMetricsCommands.Open(Connections());
         var match = Guid.NewGuid();
 
-        var response = await command.Execute(_session, new SharedMatchMetrics.Open { MatchId = match, WriterId = Guid.NewGuid() });
+        var response = await command.Execute(_session, new SharedMatchMetrics.Open { MatchId = match, WriterId = Guid.NewGuid(), Kind = SharedMatchMetrics.MatchStreamKind.Client });
 
         response.Should().BeOfType<SharedMatchMetrics.Opened>().Which.Status.Should().Be(SharedMatchMetrics.MatchMetricsStatus.NotInMatch);
         _admission.Asked.Should().Equal((match, _session.UserId));
@@ -82,10 +82,10 @@ public class MatchMetricsCommandsTests
     {
         return new TheoryData<INetworkContext>
         {
-            new SharedMatchMetrics.Open(),
-            new SharedMatchMetrics.Opened(),
-            new SharedMatchMetrics.Batch(),
-            new SharedMatchMetrics.BatchResult()
+            new SharedMatchMetrics.Open { MatchId = Guid.Empty, WriterId = Guid.Empty, Kind = SharedMatchMetrics.MatchStreamKind.Client },
+            new SharedMatchMetrics.Opened { Status = SharedMatchMetrics.MatchMetricsStatus.Ok },
+            new SharedMatchMetrics.Batch { StreamId = Guid.Empty, Seq = 0 },
+            new SharedMatchMetrics.BatchResult { Status = SharedMatchMetrics.MatchMetricsStatus.Ok }
         };
     }
 

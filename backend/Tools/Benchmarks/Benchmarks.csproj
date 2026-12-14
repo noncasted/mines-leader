@@ -6,7 +6,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\..\shared\shared.csproj"/>
+        <ProjectReference Include="..\..\..\shared\Shared.Game.csproj"/>
         <ProjectReference Include="..\..\..\tools\framework\shared\framework.shared.csproj"/>
         <ProjectReference Include="..\..\..\tools\framework\common\framework.common.csproj"/>
         <ProjectReference Include="..\..\..\tools\framework\backend\Cluster\Cluster.csproj"/>

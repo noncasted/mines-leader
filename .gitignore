@@ -86,8 +86,12 @@ backend/.telemetry/
 ExportedObj/
 .consulo/
 /client/**/*.csproj
+*.gen.csproj
 /client/**/*.unityproj
 /client/**/*.sln
+/client/**/*.slnx
+/client/global.json
+/client/NuGet.config
 /client/**/*.suo
 /client/**/*.tmp
 /client/**/*.user

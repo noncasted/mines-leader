@@ -8,7 +8,7 @@ namespace GamePlay.Agent
     // The only static of the agent: MCP for Unity calls a tool through a public static HandleCommand(JObject)
     // found by reflection, outside every container, so the tool reaches the match through this field.
     [AutoStaticsCleanup]
-    public static class GameAgentAccess
+    public static partial class GameAgentAccess
     {
         public static IGameAgent Current { get; private set; }
         public static bool IsActive => Current != null;

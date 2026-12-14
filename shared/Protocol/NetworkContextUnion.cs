@@ -69,6 +69,8 @@ namespace Shared
         {
             NetworkContextUnionInitializer.RegisterFormatter();
             EntityPayloadUnionInitializer.RegisterFormatter();
+            MemoryPackFormatterProvider.Register(new NetworkContextUnion());
+            MemoryPackFormatterProvider.Register(new EntityPayloadUnion());
         }
     }
 }

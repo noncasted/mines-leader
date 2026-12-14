@@ -28,6 +28,7 @@ namespace Internal.Tests
         [Test]
         public void GoldenBytes_ReadAndWrittenBack_Unchanged()
         {
+            NetworkProtocol.Register();
             var lines = File.ReadAllLines(GoldenPath).Where(line => line.Length > 0).ToList();
             var failures = new List<string>();
 

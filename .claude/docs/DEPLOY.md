@@ -190,7 +190,7 @@ coordinator (ASSEMBLY_NAME=Coordinator)
   ▼
 meta / game / console (three parallel leaves)
 
-observability stack of the host (network `observability`, tools/framework/deploy/observability/CLAUDE.md)
+observability stack of the host (network `observability`, tools/framework/.agents/docs/OBSERVABILITY.md)
   - every .NET service exports OTLP/HTTP to `otlp:4318`; metrics are off (`Telemetry__ExportMetrics: "false"`)
   - logs and traces are read with the skill `backend-logs`, not from a browser page
 ```
@@ -299,7 +299,7 @@ The overlay:
 ## Monolith mode
 
 `backend/Tools/deploy/docker-compose.monolith.yaml` runs every role in ONE container `backend`
-(`Orchestration/Monolith` -> `MonolithRunner` of the framework, `tools/framework/backend/Cluster/CLAUDE.md` § Monolith).
+(`Orchestration/Monolith` -> `MonolithRunner` of the framework, `tools/framework/.agents/docs/BACKEND_CLUSTER.md` § Monolith).
 It is the other Compose Location of the same Coolify application; pgbouncer and migrator stay separate.
 
 - One port per role: `Monolith:Hosts:<Tag>:Port` — meta 8081, game 8082, console 8083, silo 8084, coordinator 8085. No
