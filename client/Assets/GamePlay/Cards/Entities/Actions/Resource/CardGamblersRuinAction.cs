@@ -57,17 +57,9 @@ namespace GamePlay.Cards
             {
                 var isOwned = _context.Self.Id == payload.TargetPlayer;
                 var position = await _random.PlayCoinFlip(lifetime, payload.IsHeads, isOwned);
-                var config = _configs.Value.GamblersRuin_Normal;
-
+                // The hand handlers mark the actual cards, which can be fewer than the configured count.
                 if (payload.IsHeads == true)
-                {
-                    _floatingText.Show(position, CardResource.Cards, config.WinDraw);
-                    _floatingText.Show(position, CardResource.Mana, config.WinMana, _floatingText.StepDelay);
-                }
-                else
-                {
-                    _floatingText.Show(position, CardResource.Cards, -config.LoseDiscard);
-                }
+                    _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.ManaLargeBaseFull, _configs.Value.GamblersRuin_Normal.WinMana, origin: position);
             }
         }
     }

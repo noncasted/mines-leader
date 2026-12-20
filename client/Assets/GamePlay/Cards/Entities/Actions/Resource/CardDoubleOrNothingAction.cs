@@ -54,9 +54,9 @@ namespace GamePlay.Cards
                 // Heads doubles the current mana, tails zeroes it: the exact delta is
                 // only known on the server, so the multiplier is shown instead.
                 if (payload.IsHeads == true)
-                    _floatingText.Show(position, CardResource.Mana, "x2", true);
+                    _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.ManaLargeBaseFull, "x2", true, origin: position);
                 else
-                    _floatingText.Show(position, CardResource.Mana, "x0", false);
+                    _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.ManaLargeBaseFull, "x0", false, origin: position);
             }
         }
     }

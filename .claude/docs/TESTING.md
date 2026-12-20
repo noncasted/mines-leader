@@ -168,6 +168,10 @@ Client gameplay tests: the EditMode assembly `GamePlay.Tests` (`client/Assets/Ga
 geometry, the card shapes, the board records and the queue of `SnapshotReceiver` on fakes of `IBoard` / `IBoardCell`
 (no MonoBehaviour); `GamePlay.Metrics.Tests` checks the match metrics writers.
 
+For asynchronous EditMode setup, wrap `UniTask.ToCoroutine()` in a compiler-generated iterator as in
+`GameRandomTests.SetUp` (`[UnitySetUp] public IEnumerator SetUp() { yield return LoadPrefab().ToCoroutine(); }`).
+If `EditModePcHelper.SetEnumeratorPC` throws during setup, check for a direct return of the coroutine.
+
 ---
 
 ## Reading Test Logs (xUnit v3 UTF-16LE workflow)

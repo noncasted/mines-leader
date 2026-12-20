@@ -1,3 +1,4 @@
+using System;
 using Cysharp.Threading.Tasks;
 using GamePlay.Loop;
 using Global.Cameras;
@@ -39,6 +40,7 @@ namespace Flow.Loop
         // a load that fails or kills the page belongs to the part. A rematch is a new match: a new session.
         private const string MenuTelemetryTag = "menu";
         private const string MatchTelemetryTag = "match";
+        private const string TutorialTelemetryTag = "tutorial";
 
         public void Start(IReadOnlyLifetime lifetime)
         {
@@ -57,22 +59,39 @@ namespace Flow.Loop
 
                 var menuResult = await _menuLoader.Load();
 
-                Game(menuResult).Forget();
+                switch (menuResult)
+                {
+                    case GameLoadData.Match match:
+                        Game(match.Result).Forget();
+                        break;
+                    case GameLoadData.Tutorial:
+                        _telemetry.StartSession(lifetime, TutorialTelemetryTag);
+                        await _gamePlayLoader.LoadTutorial();
+                        await ReturnToMenu();
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(menuResult));
+                }
             }
 
-            async UniTask Game(GameLoadData loadData)
+            async UniTask ReturnToMenu()
+            {
+                _globalCamera.Enable();
+                await _loadingScreen.Show();
+                Menu().Forget();
+            }
+
+            async UniTask Game(SharedMatchmaking.MatchResult session)
             {
                 _telemetry.StartSession(lifetime, MatchTelemetryTag);
 
-                var transition = await _gamePlayLoader.Load(loadData);
+                var transition = await _gamePlayLoader.LoadMatch(session);
 
                 switch (transition)
                 {
                     case GameEndTransition.Exit exit:
                         {
-                            _globalCamera.Enable();
-                            await _loadingScreen.Show();
-                            Menu().Forget();
+                            await ReturnToMenu();
                             break;
                         }
                     case GameEndTransition.Rematch rematch:
@@ -82,10 +101,10 @@ namespace Flow.Loop
                                 ServerUrl = rematch.NewSession.ServerUrl,
                                 SessionId = rematch.NewSession.SessionId,
                                 Ticket = rematch.NewSession.Ticket,
-                                Type = loadData.Result.Type
+                                Type = session.Type
                             };
 
-                            Game(new GameLoadData(result)).Forget();
+                            Game(result).Forget();
 
                             break;
                         }

@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: dd93a18596dd4e69ad1b5d76699defe5
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.BloodhoundView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"ce5d69bf83c54ae9939f46549ab91d1e\"\n  }\n}"
+  assetBundleName:
+  assetBundleVariant:

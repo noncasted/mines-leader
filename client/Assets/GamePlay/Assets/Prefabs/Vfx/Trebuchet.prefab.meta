@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: c46b87f05bc34c6aab27335569d7dacf
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.TrebuchetView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"6a073f23919a4602a83075d91af73c55\"\n  }\n}"
+  assetBundleName:
+  assetBundleVariant:

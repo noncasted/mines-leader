@@ -54,8 +54,7 @@ namespace GamePlay.Cards
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.OpponentFlagErase payload)
             {
-                if (payload.TargetCells.Count > 0)
-                    await _animator.PlayTargetAnimation(lifetime, payload.TargetPlayer, payload.TargetCells);
+                await _animator.ShowTargets(lifetime, payload.TargetPlayer, payload.TargetCells);
 
                 foreach (var position in payload.UnflaggedCells)
                     _animator.UnflagCell(payload.TargetPlayer, position);

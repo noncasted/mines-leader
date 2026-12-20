@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 09cb14b7fa6348b4bfe9f3c1ff7f9fab
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.ChainReactionView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"45802bff329d44589820af36136410bc\"\n  }\n}"
+  assetBundleName:
+  assetBundleVariant:

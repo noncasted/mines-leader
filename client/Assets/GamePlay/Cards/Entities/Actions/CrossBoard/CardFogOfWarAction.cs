@@ -53,8 +53,7 @@ namespace GamePlay.Cards
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.FogOfWar payload)
             {
-                if (payload.TargetCells.Count > 0)
-                    await _animator.PlayTargetAnimation(lifetime, payload.TargetPlayer, payload.TargetCells);
+                await _animator.ShowTargets(lifetime, payload.TargetPlayer, payload.TargetCells);
 
                 if (payload.AffectedCells.Length == 0)
                     return;

@@ -8,15 +8,22 @@ namespace Internal {
     public static class GamePlayPrefabs {
         private const string AssetGuid = "b0a1aef60c0591454860b3b7d718dc15";
 
+        private static global::GamePlay.Cards.BloodhoundView _bloodhound;
         private static global::GamePlay.Cards.CardScopeEntity _cardLocal;
         private static global::GamePlay.Cards.CardScopeEntity _cardRemote;
         private static global::GamePlay.Boards.CellView _cellOpponent;
         private static global::GamePlay.Boards.CellView _cellOwn;
+        private static global::GamePlay.Cards.ChainReactionView _chainReaction;
         private static global::GamePlay.Services.GameFloatingTextView _floatingText;
+        private static global::GamePlay.Cards.TrebuchetView _trebuchet;
 
         public static PrefabGroup Group { get; } = new Loader();
 
         public static bool IsLoaded => Group.IsLoaded;
+
+        public static global::GamePlay.Cards.BloodhoundView Bloodhound {
+            get { Group.EnsureLoaded(); return _bloodhound; }
+        }
 
         public static global::GamePlay.Cards.CardScopeEntity CardLocal {
             get { Group.EnsureLoaded(); return _cardLocal; }
@@ -34,8 +41,16 @@ namespace Internal {
             get { Group.EnsureLoaded(); return _cellOwn; }
         }
 
+        public static global::GamePlay.Cards.ChainReactionView ChainReaction {
+            get { Group.EnsureLoaded(); return _chainReaction; }
+        }
+
         public static global::GamePlay.Services.GameFloatingTextView FloatingText {
             get { Group.EnsureLoaded(); return _floatingText; }
+        }
+
+        public static global::GamePlay.Cards.TrebuchetView Trebuchet {
+            get { Group.EnsureLoaded(); return _trebuchet; }
         }
 
         private sealed class Loader : PrefabGroup {
@@ -43,19 +58,25 @@ namespace Internal {
 
             protected override async UniTask LoadGroup() {
                 await LoadAsset(AssetGuid);
+                _bloodhound = Asset.Get<global::GamePlay.Cards.BloodhoundView>("Bloodhound");
                 _cardLocal = Asset.Get<global::GamePlay.Cards.CardScopeEntity>("CardLocal");
                 _cardRemote = Asset.Get<global::GamePlay.Cards.CardScopeEntity>("CardRemote");
                 _cellOpponent = Asset.Get<global::GamePlay.Boards.CellView>("CellOpponent");
                 _cellOwn = Asset.Get<global::GamePlay.Boards.CellView>("CellOwn");
+                _chainReaction = Asset.Get<global::GamePlay.Cards.ChainReactionView>("ChainReaction");
                 _floatingText = Asset.Get<global::GamePlay.Services.GameFloatingTextView>("FloatingText");
+                _trebuchet = Asset.Get<global::GamePlay.Cards.TrebuchetView>("Trebuchet");
             }
 
             protected override void UnloadGroup() {
+                _bloodhound = null;
                 _cardLocal = null;
                 _cardRemote = null;
                 _cellOpponent = null;
                 _cellOwn = null;
+                _chainReaction = null;
                 _floatingText = null;
+                _trebuchet = null;
                 UnloadAsset();
             }
         }

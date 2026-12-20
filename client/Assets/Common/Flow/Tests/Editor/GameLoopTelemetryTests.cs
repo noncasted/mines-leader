@@ -32,7 +32,7 @@ namespace Flow.Tests
         {
             var meta = new FakeMetaState();
 
-            CreateLoop(meta, new FakeMenuLoader(_events, playFirst: false)).Start(new Lifetime());
+            CreateLoop(meta, new FakeMenuLoader(_events)).Start(new Lifetime());
 
             Assert.That(_events, Is.EqualTo(new[] { "load menu" }));
 
@@ -47,7 +47,7 @@ namespace Flow.Tests
             var meta = new FakeMetaState();
             meta.SetAuthorized();
 
-            CreateLoop(meta, new FakeMenuLoader(_events, playFirst: true)).Start(new Lifetime());
+            CreateLoop(meta, new FakeMenuLoader(_events, Match())).Start(new Lifetime());
 
             Assert.That(_events, Is.EqualTo(new[]
             {
@@ -57,6 +57,33 @@ namespace Flow.Tests
                 "session match", "load match",
                 "session menu", "load menu"
             }));
+        }
+
+        [Test]
+        public void TutorialCanBeRepeatedBeforeStartingAMatch()
+        {
+            var meta = new FakeMetaState();
+            meta.SetAuthorized();
+            var menu = new FakeMenuLoader(_events, new GameLoadData.Tutorial(), new GameLoadData.Tutorial(), Match());
+
+            CreateLoop(meta, menu).Start(new Lifetime());
+
+            Assert.That(_events, Is.EqualTo(new[]
+            {
+                "session menu", "load menu",
+                "session tutorial", "load tutorial",
+                "session menu", "load menu",
+                "session tutorial", "load tutorial",
+                "session menu", "load menu",
+                "session match", "load match",
+                "session match", "load match",
+                "session menu", "load menu"
+            }));
+        }
+
+        private static GameLoadData.Match Match()
+        {
+            return new GameLoadData.Match(new SharedMatchmaking.MatchResult { Type = GameMatchType.LastManStandingTurnBased });
         }
 
         private GameLoop CreateLoop(IMetaState meta, IMenuLoader menuLoader)
@@ -89,29 +116,23 @@ namespace Flow.Tests
             public void SendStartupTrace() => throw new InvalidOperationException();
         }
 
-        // The first load chooses a match when asked to, every other one stays open: the loop ends there.
         private class FakeMenuLoader : IMenuLoader
         {
-            public FakeMenuLoader(List<string> events, bool playFirst)
+            public FakeMenuLoader(List<string> events, params GameLoadData[] choices)
             {
                 _events = events;
-                _playFirst = playFirst;
+                _choices = new Queue<GameLoadData>(choices);
             }
 
             private readonly List<string> _events;
-            private readonly bool _playFirst;
-            private int _loads;
+            private readonly Queue<GameLoadData> _choices;
 
             public UniTask<GameLoadData> Load()
             {
                 _events.Add("load menu");
-                _loads++;
 
-                if (_loads == 1 && _playFirst == true)
-                {
-                    var result = new SharedMatchmaking.MatchResult { Type = GameMatchType.LastManStandingTurnBased };
-                    return UniTask.FromResult(new GameLoadData(result));
-                }
+                if (_choices.Count > 0)
+                    return UniTask.FromResult(_choices.Dequeue());
 
                 return new UniTaskCompletionSource<GameLoadData>().Task;
             }
@@ -128,7 +149,13 @@ namespace Flow.Tests
             private readonly List<string> _events;
             private int _loads;
 
-            public UniTask<IGameEndTransition> Load(GameLoadData gameLoadData)
+            public UniTask LoadTutorial()
+            {
+                _events.Add("load tutorial");
+                return UniTask.CompletedTask;
+            }
+
+            public UniTask<IGameEndTransition> LoadMatch(SharedMatchmaking.MatchResult session)
             {
                 _events.Add("load match");
                 _loads++;

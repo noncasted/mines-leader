@@ -1,5 +1,5 @@
 using Cysharp.Threading.Tasks;
-using Internal;
+using GamePlay.Services;
 using Shared;
 using UnityEngine;
 
@@ -7,16 +7,16 @@ namespace GamePlay.Boards
 {
     public class BoardActions : IBoardActions
     {
-        public BoardActions(INetworkConnection connection)
+        public BoardActions(IGameActionRequests requests)
         {
-            _connection = connection;
+            _requests = requests;
         }
 
-        private readonly INetworkConnection _connection;
+        private readonly IGameActionRequests _requests;
 
         public void Flag(Vector2Int position)
         {
-            _connection.Request(new SharedGameAction.SetFlag
+            _requests.Request(new SharedGameAction.SetFlag
             {
                 Position = position.ToPosition()
             }).Forget();
@@ -24,7 +24,7 @@ namespace GamePlay.Boards
 
         public void Unflag(Vector2Int position)
         {
-            _connection.Request(new SharedGameAction.RemoveFlag
+            _requests.Request(new SharedGameAction.RemoveFlag
             {
                 Position = position.ToPosition()
             }).Forget();
@@ -32,7 +32,7 @@ namespace GamePlay.Boards
 
         public void Open(Vector2Int position)
         {
-            _connection.Request(new SharedGameAction.Open
+            _requests.Request(new SharedGameAction.Open
             {
                 Position = position.ToPosition()
             }).Forget();
@@ -40,7 +40,7 @@ namespace GamePlay.Boards
 
         public void OpenMultiple(Vector2Int position)
         {
-            _connection.Request(new SharedGameAction.OpenMultiple
+            _requests.Request(new SharedGameAction.OpenMultiple
             {
                 Position = position.ToPosition()
             }).Forget();

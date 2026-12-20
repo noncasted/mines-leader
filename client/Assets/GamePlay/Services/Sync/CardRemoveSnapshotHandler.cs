@@ -11,14 +11,16 @@ namespace GamePlay.Services
 {
     public class CardRemoveSnapshotHandler : ISnapshotHandler<PlayerSnapshotRecord.CardRemove>
     {
-        public CardRemoveSnapshotHandler(IGameContext gameContext, IAudioPlayer audioPlayer)
+        public CardRemoveSnapshotHandler(IGameContext gameContext, IAudioPlayer audioPlayer, ICardResourceFloatingText floatingText)
         {
             _gameContext = gameContext;
             _audioPlayer = audioPlayer;
+            _floatingText = floatingText;
         }
 
         private readonly IGameContext _gameContext;
         private readonly IAudioPlayer _audioPlayer;
+        private readonly ICardResourceFloatingText _floatingText;
 
         public async UniTask Handle(PlayerSnapshotRecord.CardRemove record)
         {
@@ -47,6 +49,7 @@ namespace GamePlay.Services
 
             // The card is discarded from hand: it leaves the layout right away and
             // flies off the screen into the stash before being destroyed.
+            _floatingText.ShowHandChange(card.Transform.Position, player == _gameContext.Self, added: false);
             card.Hand.Remove(card);
             StashThenDestroy(card).NoAwait();
             _audioPlayer.PlaySound(GamePlayAudio.GameCardStash);

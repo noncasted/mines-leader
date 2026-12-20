@@ -1,6 +1,7 @@
 using Cysharp.Threading.Tasks;
-using GamePlay.Boards;
+using GamePlay.Loop;
 using Internal;
+using Meta;
 using Shared;
 
 namespace GamePlay.Cards
@@ -35,15 +36,22 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.SoulLink>
         {
-            public Snapshot(IBoardCellsAnimator animator)
+            public Snapshot(IGameContext context, ICardConfigs configs, ICardResourceFloatingText floatingText)
             {
-                _animator = animator;
+                _context = context;
+                _configs = configs;
+                _floatingText = floatingText;
             }
 
-            private readonly IBoardCellsAnimator _animator;
+            private readonly IGameContext _context;
+            private readonly ICardConfigs _configs;
+            private readonly ICardResourceFloatingText _floatingText;
 
             public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.SoulLink payload)
             {
+                // The target receives mirrored damage. The link itself belongs to the caster.
+                var caster = _context.Self.Id == payload.TargetPlayer ? _context.Other : _context.Self;
+                _floatingText.Show(caster.Id, Sprites.CardBuffs.SoulLink, _configs.Value.SoulLink_Normal.TurnsDuration);
                 return UniTask.CompletedTask;
             }
         }

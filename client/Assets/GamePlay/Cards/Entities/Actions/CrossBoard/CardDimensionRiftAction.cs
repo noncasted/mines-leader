@@ -102,8 +102,8 @@ namespace GamePlay.Cards
                 if (payload.TargetCells.Count > 0)
                 {
                     await UniTask.WhenAll(
-                        _animator.PlayTargetAnimation(lifetime, payload.TargetPlayer, payload.TargetCells),
-                        _animator.PlayTargetAnimation(lifetime, payload.OwnerPlayer, payload.TargetCells));
+                        _animator.ShowTargets(lifetime, payload.TargetPlayer, payload.TargetCells),
+                        _animator.ShowTargets(lifetime, payload.OwnerPlayer, payload.TargetCells));
                 }
 
                 await Apply(

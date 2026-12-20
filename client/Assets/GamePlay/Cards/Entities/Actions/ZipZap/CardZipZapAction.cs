@@ -1,10 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Cysharp.Threading.Tasks;
 using GamePlay.Boards;
-using GamePlay.Loop;
-using GamePlay.Services;
 using Internal;
 using Shared;
 using UnityEngine;
@@ -49,76 +46,24 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.ZipZap>
         {
-            public Snapshot(
-                IBoardCellsAnimator animator,
-                IGameCamera camera,
-                IGameContext context,
-                ICardVfxFactory vfxFactory)
+            public Snapshot(IBoardCellsAnimator animator, IZipZapAnimation animation)
             {
                 _animator = animator;
-                _camera = camera;
-                _context = context;
-                _vfxFactory = vfxFactory;
+                _animation = animation;
             }
 
             private readonly IBoardCellsAnimator _animator;
-            private readonly IGameCamera _camera;
-            private readonly IGameContext _context;
-            private readonly ICardVfxFactory _vfxFactory;
+            private readonly IZipZapAnimation _animation;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.ZipZap payload)
             {
-                var options = GamePlayAssets.ZipZapOptions;
+                lifetime.Token.ThrowIfCancellationRequested();
 
-                // 1. Target animation
                 if (payload.TargetCells.Count > 0)
-                    await _animator.PlayTargetAnimation(lifetime, payload.TargetPlayer, payload.TargetCells);
+                    await _animation.Play(lifetime, payload.TargetPlayer, payload.TargetCells);
 
-                // 2. Action animation
-                if (payload.OpenedCells.Count > 0)
-                {
-                    var positions = payload.OpenedCells.Select(o => o.Position).ToList();
-                    await _animator.PlayActionAnimation(lifetime, payload.TargetPlayer, positions);
-                }
-
-                var board = _context.GetPlayer(payload.TargetPlayer).Board;
-                var targets = new List<(Position Position, IBoardCell Cell)>();
-
-                foreach (var position in payload.TargetCells)
-                    targets.Add((position, board.GetSyncedCell(payload.TargetPlayer, position)));
-
-                if (targets.Count > 0)
-                {
-                    _animator.ExplodeCell(payload.TargetPlayer, targets[0].Position, CellExplosionType.ZipZap).Forget();
-                    _camera.BaseShake();
-
-                    // Lines stay on the board until the whole chain is played: they are taken from the pool
-                    // for the chain lifetime, which ends after the last segment or with the sync lifetime.
-                    var linesLifetime = lifetime.Child();
-
-                    try
-                    {
-                        for (var index = 1; index < targets.Count; index++)
-                        {
-                            if (lifetime.IsTerminated == true)
-                                break;
-
-                            var start = targets[index - 1].Cell;
-                            var target = targets[index].Cell;
-
-                            var line = _vfxFactory.Create(linesLifetime, options.LinePrefab, Vector2.zero);
-
-                            await line.Show(lifetime, start, target);
-                            _animator.ExplodeCell(payload.TargetPlayer, targets[index].Position, CellExplosionType.ZipZap).Forget();
-                            _camera.BaseShake();
-                        }
-                    }
-                    finally
-                    {
-                        linesLifetime.Terminate();
-                    }
-                }
-
+                // ExplodeCell opens the mine immediately. Keep it covered until the shared discharge clears.
+                lifetime.Token.ThrowIfCancellationRequested();
                 await _animator.OpenCells(lifetime, payload.TargetPlayer, payload.UpdatedFreeCells);
             }
         }

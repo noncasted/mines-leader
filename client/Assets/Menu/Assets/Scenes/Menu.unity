@@ -12031,6 +12031,7 @@ MonoBehaviour:
   _idleRoot: {fileID: 2118947706}
   _searchingRoot: {fileID: 2118947715}
   _search: {fileID: 2118947709}
+  _tutorialPrefab: {fileID: 2118947709, guid: 53eb62d9bce04e6e8ac23dba91d13122, type: 3}
   _cancel: {fileID: 2118947724}
   _timer: {fileID: 2118947719}
 --- !u!1 &2118947706

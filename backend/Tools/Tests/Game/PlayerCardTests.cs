@@ -166,7 +166,7 @@ public class TrebuchetAimerTests : PlayerCardTestsBase
     }
 
     [Fact]
-    public void Use_ReturnsActionData()
+    public void Use_ActionDataIncludesOwnerId()
     {
         var owner = MockPlayer();
         var configs = MockConfigs();
@@ -179,7 +179,21 @@ public class TrebuchetAimerTests : PlayerCardTestsBase
         var (_, snapshot) = new TrebuchetAimer(configs).UseCapture(owner,
             new CardUsePayload.TrebuchetAimer { Type = CardType.TrebuchetAimer });
 
-        snapshot.GetLastCardAction<CardActionSnapshot.TrebuchetAimer>().Should().NotBeNull();
+        var actionData = snapshot.GetLastCardAction<CardActionSnapshot.TrebuchetAimer>();
+        actionData.Should().NotBeNull();
+        actionData!.TargetPlayer.Should().Be(owner.User.Id);
+    }
+}
+
+public class DudTests : PlayerCardTestsBase
+{
+    [Fact]
+    public void Use_FailsWithoutRecordingAPlay()
+    {
+        var (result, snapshot) = new Dud().UseCapture(MockPlayer(), new CardUsePayload.Dud { Type = CardType.Dud });
+
+        result.Result.HasError.Should().BeTrue();
+        snapshot.Collect().Records.Should().BeEmpty();
     }
 }
 

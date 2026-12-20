@@ -1,15 +1,18 @@
+using System;
 using Cysharp.Threading.Tasks;
 using GamePlay.Loop;
+using GamePlay.Tutorial;
 using Global.Cameras;
 using Global.UI;
 using Internal;
-using Menu.Common;
+using Shared;
 
 namespace Flow.Loop
 {
     public interface IGamePlayLoader
     {
-        UniTask<IGameEndTransition> Load(GameLoadData gameLoadData);
+        UniTask<IGameEndTransition> LoadMatch(SharedMatchmaking.MatchResult session);
+        UniTask LoadTutorial();
     }
 
     public class GamePlayLoader : IGamePlayLoader
@@ -28,10 +31,25 @@ namespace Flow.Loop
         private readonly IGlobalCamera _globalCamera;
         private readonly ILoadingScreen _loadingScreen;
 
-        public async UniTask<IGameEndTransition> Load(GameLoadData gameLoadData)
+        public async UniTask<IGameEndTransition> LoadMatch(SharedMatchmaking.MatchResult session)
         {
-            // Own trace for the menu-to-match transition: the startup trace is closed by now.
-            GameProfiler.Begin("GamePlay");
+            var scope = await LoadScope("GamePlay", (loader, parent) => loader.LoadPvp(parent, session));
+            var loop = scope.Container.Resolve<IGamePlayLoop>();
+            return await loop.Process(scope.Lifetime, session);
+        }
+
+        public async UniTask LoadTutorial()
+        {
+            var scope = await LoadScope("Tutorial", TutorialScopeExtensions.LoadTutorial);
+            var loop = scope.Container.Resolve<ITutorialLoop>();
+            await loop.Process(scope.Lifetime);
+        }
+
+        private async UniTask<ILoadedScope> LoadScope(
+            string traceName,
+            Func<IServiceScopeLoader, ILoadedScope, UniTask<ILoadedScope>> load)
+        {
+            GameProfiler.Begin(traceName);
 
             ILoadedScope scope;
 
@@ -42,16 +60,11 @@ namespace Flow.Loop
 
                 _globalCamera.Enable();
 
-                scope = await _scopeLoader.Load((loader, parent) => loader.LoadPvp(parent, gameLoadData.Result));
+                scope = await _scopeLoader.Load(load);
             }
 
-            // The match itself starts next, and it lives outside the loading.
             GameProfiler.Finish();
-
-            var loop = scope.Container.Resolve<IGamePlayLoop>();
-            var transitionData = await loop.Process(scope.Lifetime, gameLoadData.Result);
-
-            return transitionData;
+            return scope;
         }
     }
 }

@@ -54,11 +54,18 @@ namespace GamePlay.Cards
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.OpponentFlagReshuffle payload)
             {
-                if (payload.TargetCells.Count > 0)
-                    await _animator.PlayTargetAnimation(lifetime, payload.TargetPlayer, payload.TargetCells);
+                if (payload.UnflaggedCells.Count == 0)
+                    await _animator.ShowTargets(lifetime, payload.TargetPlayer, payload.TargetCells);
+                else
+                    await _animator.ShowTargets(lifetime, payload.TargetPlayer, payload.UnflaggedCells);
 
                 foreach (var position in payload.UnflaggedCells)
                     _animator.UnflagCell(payload.TargetPlayer, position);
+
+                if (payload.FlaggedCells.Count > 0)
+                    await _animator.PlayActionAnimation(lifetime, payload.TargetPlayer, payload.FlaggedCells);
+
+                lifetime.Token.ThrowIfCancellationRequested();
 
                 foreach (var position in payload.FlaggedCells)
                     _animator.FlagCell(payload.TargetPlayer, position);

@@ -32,6 +32,7 @@ namespace GamePlay.Cards
             var endPosition = slot.Position;
             var startPosition = transform.Position;
             var startRotation = transform.Rotation;
+            var startScale = transform.Scale;
             var control = dropPosition ?? Vector2.Lerp(startPosition, endPosition, 0.5f);
 
             var moveCurve = options.MoveCurve.CreateInstance();
@@ -48,7 +49,7 @@ namespace GamePlay.Cards
 
                 transform.SetPosition(position);
                 transform.SetRotation(rotation);
-                transform.SetScale(Vector2.one * scaleFactor);
+                transform.SetScale(Vector2.Lerp(startScale, Vector2.one * scaleFactor, moveFactor));
             });
         }
 

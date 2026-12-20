@@ -13,18 +13,27 @@ MonoBehaviour:
   m_Name: GamePlay
   m_EditorClassIdentifier: Internal::Internal.PrefabGroupAsset
   _entries:
-  - Name: CardLocal
-    Prefab: {fileID: 5554125599856350176, guid: 75d1c8300d3c973968f9e706af7a36aa, type: 3}
-    ComponentType: GamePlay.Cards.CardScopeEntity, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-  - Name: CardRemote
-    Prefab: {fileID: 1821949025946242532, guid: 31b7b026bb3ecd47fb52d58ca1e3f05f, type: 3}
-    ComponentType: GamePlay.Cards.CardScopeEntity, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-  - Name: CellOpponent
-    Prefab: {fileID: 8473320772725604171, guid: 4bd9a26f81c7473f9e0a5c63d2184b7e, type: 3}
-    ComponentType: GamePlay.Boards.CellView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-  - Name: CellOwn
-    Prefab: {fileID: 6099645622602190580, guid: c7e41b0d92f54a6ea3b18d47f0c25a19, type: 3}
-    ComponentType: GamePlay.Boards.CellView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-  - Name: FloatingText
-    Prefab: {fileID: 5837201948372615001, guid: 3f8c1b6a52d74e0d9a1c7f4b28e60d31, type: 3}
-    ComponentType: GamePlay.Services.GameFloatingTextView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: Bloodhound
+    _prefab: {fileID: 846789753423820001, guid: dd93a18596dd4e69ad1b5d76699defe5, type: 3}
+    _componentType: GamePlay.Cards.BloodhoundView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: CardLocal
+    _prefab: {fileID: 5554125599856350176, guid: 75d1c8300d3c973968f9e706af7a36aa, type: 3}
+    _componentType: GamePlay.Cards.CardScopeEntity, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: CardRemote
+    _prefab: {fileID: 1821949025946242532, guid: 31b7b026bb3ecd47fb52d58ca1e3f05f, type: 3}
+    _componentType: GamePlay.Cards.CardScopeEntity, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: CellOpponent
+    _prefab: {fileID: 8473320772725604171, guid: 4bd9a26f81c7473f9e0a5c63d2184b7e, type: 3}
+    _componentType: GamePlay.Boards.CellView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: CellOwn
+    _prefab: {fileID: 6099645622602190580, guid: c7e41b0d92f54a6ea3b18d47f0c25a19, type: 3}
+    _componentType: GamePlay.Boards.CellView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: ChainReaction
+    _prefab: {fileID: 842019483726150001, guid: 09cb14b7fa6348b4bfe9f3c1ff7f9fab, type: 3}
+    _componentType: GamePlay.Cards.ChainReactionView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: FloatingText
+    _prefab: {fileID: 5837201948372615001, guid: 3f8c1b6a52d74e0d9a1c7f4b28e60d31, type: 3}
+    _componentType: GamePlay.Services.GameFloatingTextView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: Trebuchet
+    _prefab: {fileID: 846789753421410001, guid: c46b87f05bc34c6aab27335569d7dacf, type: 3}
+    _componentType: GamePlay.Cards.TrebuchetView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null

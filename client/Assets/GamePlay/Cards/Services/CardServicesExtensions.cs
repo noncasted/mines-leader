@@ -15,6 +15,8 @@ namespace GamePlay.Cards
             builder.Register<CardResourceFloatingText>()
                    .As<ICardResourceFloatingText>();
 
+            builder.Register<BloodhoundFeedback>().As<IBloodhoundFeedback>();
+            builder.Register<ZipZapFeedback>().As<IZipZapFeedback>();
             builder.AddAllCardActionSyncs();
             builder.Register<CardActionSyncDispatcher>()
                    .As<ICardActionSyncDispatcher>()

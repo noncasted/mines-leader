@@ -42,15 +42,8 @@ namespace GamePlay.Loop
         [ContainerScopeParent(typeof(MetaScopeExtensions), nameof(MetaScopeExtensions.Construct))]
         public static UniTask Construct(IScopeBuilder builder, SharedMatchmaking.MatchResult sessionData)
         {
-            builder.RequestSpriteGroup(Sprites.Cards);
-            builder.RequestSpriteGroup(Sprites.GameUI);
-            builder.RequestSpriteGroup(Sprites.GameUIPlate);
-            builder.RequestSpriteGroup(Sprites.GameCells);
-            builder.RequestSpriteGroup(Sprites.GameField);
+            builder.RequestGamePlayContent();
             builder.RequestSpriteGroup(Sprites.Settings);
-            builder.RequestPrefabGroup(GamePlayPrefabs.Group);
-            builder.RequestAudioGroup(GamePlayAudio.Group);
-            builder.RequestEnvAssetGroup(GamePlayAssets.Group);
 
             builder
                 .AddGamePlayServices()
@@ -116,6 +109,18 @@ namespace GamePlay.Loop
             builder.AddMatchMetrics(sessionData.SessionId);
 
             return builder.AddScene();
+        }
+
+        internal static void RequestGamePlayContent(this IScopeBuilder builder)
+        {
+            builder.RequestSpriteGroup(Sprites.Cards);
+            builder.RequestSpriteGroup(Sprites.GameUI);
+            builder.RequestSpriteGroup(Sprites.GameUIPlate);
+            builder.RequestSpriteGroup(Sprites.GameCells);
+            builder.RequestSpriteGroup(Sprites.GameField);
+            builder.RequestPrefabGroup(GamePlayPrefabs.Group);
+            builder.RequestAudioGroup(GamePlayAudio.Group);
+            builder.RequestEnvAssetGroup(GamePlayAssets.Group);
         }
 
         private static UniTask AddScene(this IScopeBuilder builder)

@@ -1,5 +1,4 @@
 using Cysharp.Threading.Tasks;
-using GamePlay.Boards;
 using Internal;
 using Shared;
 
@@ -35,15 +34,16 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.SabotageDeck>
         {
-            public Snapshot(IBoardCellsAnimator animator)
+            public Snapshot(ICardResourceFloatingText floatingText)
             {
-                _animator = animator;
+                _floatingText = floatingText;
             }
 
-            private readonly IBoardCellsAnimator _animator;
+            private readonly ICardResourceFloatingText _floatingText;
 
             public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.SabotageDeck payload)
             {
+                _floatingText.Show(payload.TargetPlayer, Sprites.CardsIcons.Dud, 1, beneficial: false);
                 return UniTask.CompletedTask;
             }
         }

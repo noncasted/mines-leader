@@ -1,0 +1,31 @@
+using System;
+using System.Collections.Generic;
+using Shared;
+
+namespace GamePlay.Tutorial
+{
+    public sealed class TutorialChange
+    {
+        internal TutorialChange(
+            TutorialStep next,
+            IReadOnlyList<OpenedCell> opened = null,
+            BoardSnapshotRecord.Flag flag = null,
+            PlayerSnapshotRecord.CardUse use = null,
+            PlayerSnapshotRecord.CardAdd grant = null)
+        {
+            Next = next;
+            Opened = opened ?? Array.Empty<OpenedCell>();
+            Flag = flag;
+            Use = use;
+            Grant = grant;
+        }
+
+        internal static TutorialChange Rejected { get; } = new(null);
+        internal TutorialStep Next { get; }
+        public bool Accepted => Next != null;
+        public IReadOnlyList<OpenedCell> Opened { get; }
+        public BoardSnapshotRecord.Flag Flag { get; }
+        public PlayerSnapshotRecord.CardUse Use { get; }
+        public PlayerSnapshotRecord.CardAdd Grant { get; }
+    }
+}

@@ -13,7 +13,7 @@ namespace Menu.Play
 {
     public interface IMenuPlay : IUIState
     {
-        IViewableDelegate<SharedMatchmaking.MatchResult> MatchFound { get; }
+        IViewableDelegate<GameLoadData> GameRequested { get; }
     }
 
     public class MenuPlay : IMenuPlay, IScopeSetup, IMetaSetupCompleted, IUIStateAsyncEnterHandler
@@ -42,7 +42,7 @@ namespace Menu.Play
         private readonly MenuPlaySearchView _searchView;
         private readonly GameObject _gameObject;
 
-        private readonly ViewableDelegate<SharedMatchmaking.MatchResult> _gameFound = new();
+        private readonly ViewableDelegate<GameLoadData> _gameRequested = new();
         private readonly List<MenuPlayGameMode> _modes = new();
 
         private readonly IMatchmaking _matchmaking;
@@ -53,10 +53,11 @@ namespace Menu.Play
         private IReadOnlyLifetime _lifetime;
         private ILifetime _searchLifetime;
         private bool _isInSearch;
+        private bool _isLeaving;
         private GameMatchType _selectedType;
         private float _time;
 
-        public IViewableDelegate<SharedMatchmaking.MatchResult> MatchFound => _gameFound;
+        public IViewableDelegate<GameLoadData> GameRequested => _gameRequested;
         public IUIConstraints Constraints { get; } = UIConstraints.Game;
 
         public void OnSetup(IReadOnlyLifetime lifetime)
@@ -70,6 +71,7 @@ namespace Menu.Play
         // Modes are built from the matchmaking config, and it arrives as a projection together with the meta.
         public void OnMetaSetupCompleted(IReadOnlyLifetime lifetime)
         {
+            _searchView.CreateTutorialButton().ListenClick(lifetime, OnTutorialClicked);
             _matchMakingConfigs.View(lifetime, options => BuildModes(lifetime, options));
         }
 
@@ -131,9 +133,18 @@ namespace Menu.Play
                 mode.SetSelected(mode.Type == type);
         }
 
+        private void OnTutorialClicked()
+        {
+            if (_isLeaving == true || _isInSearch == true)
+                return;
+
+            _isLeaving = true;
+            _gameRequested.Invoke(new GameLoadData.Tutorial());
+        }
+
         private void OnSearchClicked(IReadOnlyLifetime lifetime)
         {
-            if (_isInSearch == true)
+            if (_isLeaving == true || _isInSearch == true)
                 return;
 
             if (_modes.Count == 0)
@@ -171,16 +182,15 @@ namespace Menu.Play
             })
                     .Forget();
 
+            SharedMatchmaking.MatchResult sessionData;
             try
             {
-                var sessionData = await _matchmaking.SearchGame(searchLifetime, type);
-                _isInSearch = false;
-                _searchView.ShowIdle();
-                _gameFound.Invoke(sessionData);
+                sessionData = await _matchmaking.SearchGame(searchLifetime, type);
             }
             // The search was stopped (StopSearch or the menu is unloaded).
             catch (OperationCanceledException) when (searchLifetime.IsTerminated == true)
             {
+                return;
             }
             // The meta is down (IMetaConnection could not connect it again), the search command failed on the server
             // (NetworkRequestException) or the connection was lost during it: the search screen goes back to idle so
@@ -192,6 +202,16 @@ namespace Menu.Play
                 _searchView.ShowIdle();
                 throw;
             }
+
+            // Cancellation can race with a completed projection while the search command is still in flight.
+            if (searchLifetime.IsTerminated == true)
+                return;
+
+            _isLeaving = true;
+            _isInSearch = false;
+            searchLifetime.Terminate();
+            _searchView.ShowIdle();
+            _gameRequested.Invoke(new GameLoadData.Match(sessionData));
         }
     }
 }

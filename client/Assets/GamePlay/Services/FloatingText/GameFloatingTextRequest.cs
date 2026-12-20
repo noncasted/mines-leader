@@ -9,6 +9,12 @@ namespace GamePlay.Services
 
         public string Text;
         public Sprite Icon;
+        public float? IconHeight { get; private set; }
+
+        public void SetIconHeight(float height)
+        {
+            IconHeight = height;
+        }
 
         public Color? TextColor;
         public Color? IconColor;

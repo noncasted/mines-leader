@@ -49,11 +49,10 @@ namespace GamePlay.Cards
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.FortuneCookie payload)
             {
-                if (payload.TargetCells.Count > 0)
-                    await _animator.PlayTargetAnimation(lifetime, payload.TargetPlayer, payload.TargetCells);
-
                 var isOwned = _context.Self.Id == payload.TargetPlayer;
                 await _random.PlayDiceRoll(lifetime, payload.RevealedMines.Count, isOwned);
+
+                await _animator.ShowTargets(lifetime, payload.TargetPlayer, payload.TargetCells);
 
                 if (payload.AffectedCells == null || payload.AffectedCells.Length == 0)
                     return;

@@ -60,7 +60,7 @@ namespace GamePlay.Cards
                 var config = _configs.Value.CoinToss_Normal;
                 var moves = payload.IsHeads == true ? config.WinMoves : -config.LoseMoves;
 
-                _floatingText.Show(position, CardResource.Moves, moves);
+                _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.TurnLargeBaseFull, moves, origin: position);
             }
         }
     }

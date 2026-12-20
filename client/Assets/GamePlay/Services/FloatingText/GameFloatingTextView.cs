@@ -10,6 +10,7 @@ namespace GamePlay.Services
         [SerializeField] private TMP_Text _text;
         [SerializeField] private SpriteRenderer _icon;
 
+        private Vector3 _defaultIconScale;
         private Color _defaultTextColor;
         private Color _defaultIconColor;
         private Color _textColor;
@@ -22,6 +23,7 @@ namespace GamePlay.Services
             // A pooled view is shown many times: the colours of the prefab are the base of every show.
             _defaultTextColor = _text.color;
             _defaultIconColor = _icon.color;
+            _defaultIconScale = _icon.transform.localScale;
         }
 
         public void Setup(GameFloatingTextRequest request)
@@ -40,6 +42,9 @@ namespace GamePlay.Services
 
             _icon.gameObject.SetActive(request.Icon != null);
             _icon.sprite = request.Icon;
+            _icon.transform.localScale = request.IconHeight is float height
+                ? Vector3.one * (height / request.Icon.bounds.size.y)
+                : _defaultIconScale;
 
             _iconColor = request.IconColor ?? _defaultIconColor;
             _icon.color = _iconColor;

@@ -9,6 +9,9 @@ namespace GamePlay.Services
             builder.RequestSpriteGroup(Sprites.GameUI);
             builder.RequestPrefabGroup(GamePlayPrefabs.Group);
 
+            builder.Register<GameActionRequests>()
+                   .As<IGameActionRequests>();
+
             builder.Register<GameInput>()
                    .As<IGameInput>()
                    .As<IScopeSetup>();

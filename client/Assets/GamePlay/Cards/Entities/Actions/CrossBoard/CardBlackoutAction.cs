@@ -56,8 +56,7 @@ namespace GamePlay.Cards
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Blackout payload)
             {
-                if (payload.TargetCells.Count > 0)
-                    await _animator.PlayTargetAnimation(lifetime, payload.TargetPlayer, payload.TargetCells);
+                await _animator.ShowTargets(lifetime, payload.TargetPlayer, payload.TargetCells);
 
                 if (payload.AffectedCells == null || payload.AffectedCells.Count == 0)
                     return;

@@ -21,7 +21,10 @@ public class TrebuchetAimer : ICard<CardUsePayload.TrebuchetAimer>
         var source = new DurationModifierSource(PlayerModifier.TrebuchetBoost, config.Size, "trebuchet_aimer", -1);
         invoker.Modifiers.Add(snapshot, source);
 
-        snapshot.RecordCardUse(invoker.User.Id, context.CardId, new CardActionSnapshot.TrebuchetAimer());
+        snapshot.RecordCardUse(invoker.User.Id, context.CardId, new CardActionSnapshot.TrebuchetAimer()
+        {
+            TargetPlayer = invoker.User.Id
+        });
 
         return new CardUseResult
         {

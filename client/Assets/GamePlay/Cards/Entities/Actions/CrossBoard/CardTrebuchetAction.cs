@@ -66,22 +66,31 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.Trebuchet>
         {
-            public Snapshot(IBoardCellsAnimator animator)
+            public Snapshot(IBoardCellsAnimator animator, ITrebuchetAnimation animation)
             {
                 _animator = animator;
+                _animation = animation;
             }
 
             private readonly IBoardCellsAnimator _animator;
+            private readonly ITrebuchetAnimation _animation;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Trebuchet payload)
             {
-                if (payload.TargetCells.Count > 0)
-                    await _animator.PlayTargetAnimation(lifetime, payload.TargetPlayer, payload.TargetCells);
+                lifetime.Token.ThrowIfCancellationRequested();
+                await _animation.Play(lifetime, payload, Close, UpdateCounts);
 
-                foreach (var position in payload.TakenCells)
-                    _animator.EnsureTaken(payload.TargetPlayer, position);
+                void Close(int index)
+                {
+                    lifetime.Token.ThrowIfCancellationRequested();
+                    _animator.EnsureTaken(payload.TargetPlayer, payload.TakenCells[index]);
+                }
 
-                await _animator.OpenCells(lifetime, payload.TargetPlayer, payload.UpdatedFreeCells);
+                UniTask UpdateCounts()
+                {
+                    lifetime.Token.ThrowIfCancellationRequested();
+                    return _animator.OpenCells(lifetime, payload.TargetPlayer, payload.UpdatedFreeCells);
+                }
             }
         }
     }

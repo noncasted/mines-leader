@@ -1,0 +1,113 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using UnityEditor;
+using Object=UnityEngine.Object;
+namespace GamePlay.Tutorial
+{
+ [InitializeOnLoad]
+ public static class Preview
+ {
+  static Camera cam;
+  static RenderTexture rt;
+  static int mode,frame,last=-1,delay;
+  public static TutorialPanel Panel;
+  static RectTransform root;
+  static TMP_FontAsset font;
+  static Preview(){EditorApplication.update+=Tick;}
+  public static void Begin(){EditorApplication.delayCall+=()=>{SessionState.SetBool("preview",true);UnityEditor.SceneManagement.EditorSceneManager.playModeStartScene=AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Common/Flow/Startup/Startup.unity");EditorApplication.EnterPlaymode();};}
+  public static void Attach(Camera c){cam=c;rt=new RenderTexture(1600,900,24);cam.targetTexture=rt;cam.aspect=16f/9;}
+  static void Tick(){
+   if(!SessionState.GetBool("preview",false)||!EditorApplication.isPlaying||!Application.isPlaying||last==Time.frameCount)return;
+   last=Time.frameCount;
+   try{Run();}catch(Exception e){Debug.LogError("[PREVIEW] "+e);EditorApplication.Exit(1);}
+  }
+  static void Run(){
+   if(mode==0){
+    var button=Object.FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(b=>b.name.Contains("Menu_Tutorial_Button"));
+    if(!button || !button.isActiveAndEnabled || ++delay<30)return;
+    mode=1;delay=0;button.onClick.Invoke();return;
+   }
+   if(!Panel||!cam||++delay<30)return;
+   if(frame==0){
+    font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Art/Fonts/Ithaca-LVB75.asset");
+    foreach(Transform t in Panel.transform)t.gameObject.SetActive(false);
+   }
+   var k=frame/12;
+   if(k==4){EditorApplication.Exit(0);return;}
+   if(frame%12==0){
+    if(root)Object.DestroyImmediate(root.gameObject);
+    root=Make("Preview",Panel.transform,0,0,1920,1080);
+    Draw(k);Canvas.ForceUpdateCanvases();
+   }
+   if(frame%12==10){
+    cam.Render();var old=RenderTexture.active;RenderTexture.active=rt;
+    var tex=new Texture2D(1600,900,TextureFormat.RGB24,false);
+    tex.ReadPixels(new Rect(0,0,1600,900),0,0,false);RenderTexture.active=old;
+    File.WriteAllBytes("/tmp/lesson-design/"+(char)('A'+k)+".png",tex.EncodeToPNG());
+    Debug.Log("[PREVIEW] "+k);
+   }
+   frame++;
+  }
+  static RectTransform Make(string name,Transform parent,int x,int y,int w,int h){
+   var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
+   r.SetParent(parent,false);r.sizeDelta=new Vector2(w,h);r.anchoredPosition=new Vector2(x,y);return r;
+  }
+  static Color C(string h){UnityEngine.ColorUtility.TryParseHtmlString("#"+h,out var c);return c;}
+  static void B(int x,int y,int w,int h,string color){
+   var im=Make("Block",root,x,y,w,h).gameObject.AddComponent<Image>();im.color=C(color);im.raycastTarget=false;
+  }
+  static void T(string text,int x,int y,int w,int h,int size,string color,bool center=false){
+   var t=Make("Text",root,x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();
+   t.font=font;t.fontSize=size;t.alignment=center?TextAlignmentOptions.Center:TextAlignmentOptions.MidlineLeft;t.color=C(color);t.text=text;t.raycastTarget=false;
+  }
+  const string Ink="10141f",Gold="e8c170",White="ebede9",Blue="73bed3",Cream="e7d5b3";
+  static void Draw(int k){
+   int cx=488,cy=67;
+   for(int a=-1;a<=1;a+=2)for(int b=-1;b<=1;b+=2){
+    B(cx+a*339,cy+b*385,100,10,Gold);B(cx+a*385,cy+b*339,10,100,Gold);
+   }
+   B(16,cy,70,20,Gold);
+   for(int i=0;i<5;i++)B(39+i*8,cy,8,84-i*16,Gold);
+   B(-836,472,180,60,Ink);T("Exit tutorial",-836,474,180,58,32,White,true);
+   const string title="Your board",body="Open safe squares and flag mines.",tap="Tap the board to continue";
+   if(k==0){
+    int x=-446,y=-46;
+    for(int i=0;i<6;i++)B(-742+i*10,-285+i*14,18+i*20,18,Ink);
+    for(int i=0;i<5;i++)B(-738+i*10,-276+i*14,8+i*20,18,Cream);
+    B(x,y,712,328,Ink);B(x,y,680,360,Ink);B(x,y,696,312,Cream);B(x,y,664,344,Cream);
+    B(x,-121,620,4,"c09473");
+    T(title,-485,60,530,70,56,"4d2b32");T("1 / 10",-195,61,125,48,36,"884b2b",true);
+    T(body,x,-42,608,100,40,"341c27");T(tap,x,-163,608,60,36,"884b2b");
+   } else if(k==1){
+    B(-455,40,630,480,Ink);B(-455,46,614,454,"ad7757");B(-455,46,598,438,"172038");
+    B(-455,210,656,96,"4d2b32");B(-455,216,656,84,"884b2b");B(-455,252,656,8,Gold);
+    T(title,-455,214,566,88,56,Cream,true);
+    T(body,-455,65,530,146,44,White,true);T(tap,-455,-70,570,80,40,Gold,true);
+    for(int i=0;i<10;i++)B(-617+i*36,-134,26,10,i==0?Gold:"3c5e8b");
+    for(int i=-1;i<=1;i+=2){B(-455+i*298,214,22,22,Gold);B(-455+i*298,214,10,10,"884b2b");}
+   } else if(k==2){
+    B(-442,78,724,322,"10141f");B(-799,78,10,322,Blue);
+    B(-719,176,96,60,"253a5e");T("01",-719,176,95,60,44,"a4dddb",true);
+    T(title,-409,176,470,75,56,White);
+    T(body,-431,77,616,96,40,"c7cfcc");
+    T(tap,-431,-20,616,60,36,Blue);
+    B(-442,-80,724,6,"253a5e");B(-764,-80,80,6,Blue);
+   } else {
+    B(-450,60,752,284,"10141f");B(-450,60,740,272,"202e37");
+    B(-450,190,740,12,"577277");
+    for(int i=-1;i<=1;i+=2)for(int j=-1;j<=1;j+=2)B(-450+i*352,60+j*112,12,12,"819796");
+    B(-450,208,440,92,"4d2b32");B(-450,214,428,80,Gold);T(title,-450,214,414,80,52,"341c27",true);
+    T(body,-450,71,680,120,40,White,true);
+    B(-450,-76,626,86,Ink);B(-450,-71,610,68,"25562e");B(-450,-40,610,6,"75a743");
+    T(tap,-450,-70,600,74,40,"d0da91",true);
+    T("1 / 10",-450,-176,220,70,36,White,true);
+   }
+  }
+ }
+}
+#endif

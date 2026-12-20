@@ -729,6 +729,8 @@ byte[] bytes = readable.EncodeToPNG();
 2. **Use `sprite.rect`** to read only the specific sprite region from the atlas texture.
 3. **Never call `EncodeToPNG` on imported textures directly** — they are not readable. Use `RenderTexture` + `ReadPixels` to create a readable copy.
 4. **For `.aseprite` files**, `LoadAssetAtPath<Sprite>` may return null; fall back to `LoadAllAssetsAtPath` and find the first `Sprite` sub-asset.
+5. **Check card coverage through `CardsRegistry`.** The current `cards-info.json` omits every `icon` path, so `CardIconsExporter` skips every card. Resolve each `CardType` through the sprite catalogue.
+6. **Check imported world bounds.** Unity downscaled the old 112×102 `ThermalVision` art and its PPU together, leaving a 9.33×8.50 sprite. The corrected 32×21 source at 12 PPU fits the card.
 
 ---
 
@@ -924,3 +926,31 @@ When a `Microsoft.NET.Sdk.Web` exe becomes a class library, go through everythin
 `CopyToPublishDirectory` items (duplicate into every exe that publishes), `appsettings*.json` and `Properties/launchSettings.json`
 (the content root is the exe folder), and the static web assets manifest (`<ApplicationName>.staticwebassets.endpoints.json`
 only exists in the exe — a monolith names the console host after itself).
+
+## Lesson 26: Card playback order
+
+The old lifecycle diagram put removal and resource updates before CardUse and the effect before the drop.
+Check both `CardUseCommand.Execute` and `MoveSnapshot.Collect` before relying on record order. Resource updates
+are coalesced and sent last. Trace `CardActionSnapshotHandler` through the local and remote drop states to
+see the actual order. Only the confirmed play owns the landing cue. Menu previews and MirrorMatch can
+dispatch a payload without another card landing.
+
+## Lesson 27: Card preview dependencies and cancellation
+
+Opening ZipZap in a fresh MenuMock threw `GamePlayAssets is not loaded`. A prefab group alone does not load
+the options used by the shared action. Test new preview dependencies from a cold menu before entering a match.
+Interrupt a running action and switch cards in the same frame. A cancelled await may skip cleanup after it,
+and a late reset from the old task can clear the new board. Bind cleanup to the individual playback lifetime.
+
+## Lesson 28: Unity EditMode setup needs a compiler-generated iterator
+
+Returning `LoadPrefab().ToCoroutine()` directly from `[UnitySetUp]` caused a `NullReferenceException` in
+`EditModePcHelper.SetEnumeratorPC` before the test ran. Use `yield return LoadPrefab().ToCoroutine();`
+inside the setup method so the compiler generates the iterator state that Unity expects.
+
+## Lesson 29: Check world-space tutorial UI in the game camera
+
+The pause plate had a red face and transparent areas behind the tutorial text. At 4:3 the camera also
+cropped the board. Inspect the rendered overlay at 4:3 and 16:9 with a long hint and a card in hand.
+Verify the opaque panel, exit button, outermost cells and target marker together. A world-space canvas
+needs camera framing that preserves the authored width on narrow screens.

@@ -51,7 +51,7 @@ namespace GamePlay.Cards
                 var isOwned = _context.Self.Id == payload.TargetPlayer;
                 var position = await _random.PlayDiceRoll(lifetime, payload.RolledAmount, isOwned);
 
-                _floatingText.Show(position, CardResource.Mana, payload.RolledAmount);
+                _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.ManaLargeBaseFull, payload.RolledAmount, origin: position);
             }
         }
     }

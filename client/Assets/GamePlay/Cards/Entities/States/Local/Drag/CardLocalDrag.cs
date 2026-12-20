@@ -17,7 +17,7 @@ namespace GamePlay.Cards
     public class CardLocalDrag : ICardLocalDrag
     {
         public CardLocalDrag(
-            INetworkConnection connection,
+            IGameActionRequests requests,
             IUpdater updater,
             IGameInput input,
             ILocalCard card,
@@ -28,7 +28,7 @@ namespace GamePlay.Cards
             IPlayerTurns turns,
             IGameContext gameContext)
         {
-            _connection = connection;
+            _requests = requests;
             _updater = updater;
             _input = input;
             _card = card;
@@ -40,7 +40,7 @@ namespace GamePlay.Cards
             _gameContext = gameContext;
         }
 
-        private readonly INetworkConnection _connection;
+        private readonly IGameActionRequests _requests;
         private readonly IUpdater _updater;
         private readonly IGameInput _input;
         private readonly ILocalCard _card;
@@ -97,7 +97,7 @@ namespace GamePlay.Cards
             if (useResult.IsSuccess == true && _gameContext.IsPaused == false)
             {
                 var dropPosition = _input.World;
-                var requestResult = await _connection.Request(new SharedGameAction.CardUse()
+                var requestResult = await _requests.Request(new SharedGameAction.CardUse()
                 {
                     CardId = _card.Id,
                     Payload = useResult.Payload,

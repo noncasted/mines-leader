@@ -156,22 +156,19 @@ Each card type also has a `_Max` variant (upgraded version with enhanced effect)
 ### Card Lifecycle (Backend)
 
 ```
-CardUseCommand.Execute()
-    prefixMark = snapshot.Count                           # remember insertion point
-    ├─> ICard.Use(context)                                # card mutates state + writes records,
-    │       └─> CardUseResult { Result }                  # including its own snapshot.RecordCardUse(...)
-    ├─> using (snapshot.BeginInsertAt(prefixMark)) {
-    │       Hand.Remove + RecordCardRemove                # all inserted BEFORE the card's records
-    │       Mana.Use                                      # (auto-records ManaUpdate)
-    │       Moves.OnUsed                                  # (auto-records MovesUpdate)
-    │   }
-    └─> Stash.Add + RecordCardAdd(isStash: true)          # appended AFTER card's records
+CardUseCommand.Execute() on success
+    ├─> Card action writes CardUse and its side effects in the order chosen by Use()
+    ├─> Mana.Use and Moves.OnUsed update buffered resources
+    ├─> Hand.Remove and RecordCardRemove
+    └─> Stash.Add, RecordCardAdd(isStash: true) and RecordStashUpdate
+MoveSnapshot.Collect()
+    ├─> Ordered records including CardUse, modifier changes and hand changes
+    └─> Final mana, health and moves records in first-touch order
 ```
 
-**Final record order in snapshot**:
-`CardRemove → ManaUpdate → MovesUpdate → [card's side-effect records incl. RecordCardUse] → CardAdd(stash)`.
-
-This ordering guarantees the client-side playback matches visual choreography: card leaves hand → resources spent → card animation → card lands in stash.
+`MoveSnapshot.AppendResource` retains one final value per player and resource. A gain and the cost of the same play
+can therefore arrive as one update. Modifier records remain in the ordered stream and can precede CardUse. MirrorMatch
+folds the copied action into its own CardUse via `TakeCardUseFrom`, leaving the other records in place.
 
 `CardUseResult` carries only `EmptyResponse Result`. Cards that need an `ICardActionData` payload call `context.Snapshot.RecordCardUse(invoker.User.Id, context.CardId, new CardActionSnapshot.X(...))` **inside** `Use()`. Cards must validate before any mutation — if they return `Fail`, the snapshot must remain empty of side-effects.
 
@@ -180,17 +177,35 @@ This ordering guarantees the client-side playback matches visual choreography: c
 ### Card Lifecycle (Client)
 
 ```
-CardAddSnapshotHandler    → CardFactory.Create(lifetime, isLocal, cardId, type)
-CardActionSnapshotHandler → card.Use() → ICardActionSync.Sync()  # animator + VFX, then Drop
+CardAddSnapshotHandler    → CardFactory.Create(lifetime, isLocal, cardId, type) for hand additions
+CardActionSnapshotHandler → Hand.Remove → Reveal (remote only) → Drop.Enter
+    → CardDropMotion.Play → Dispatch → ICardActionSync.Sync → Table.Add → Dropped.Enter
+CardsStashedSnapshotHandler → Table.Collect → Stash.Enter → Destroy
 ```
 
 `CardActionSnapshotHandler` does **not** play cell animations. `ICardActionSync` owns the full sequence through injected `IBoardCellsAnimator` (`BoardCellsAnimator` in gameplay, `MenuBoardCellsAnimator` in menu preview).
+
+Menu previews dispatch supported board actions directly. `MenuScopeExtensions` loads both `GamePlayPrefabs.Group`
+and `GamePlayAssets.Group` because `ZipZapAnimation` reads `GamePlayAssets.ZipZapOptions`.
+All previews share one board. `MenuCardPreviewPlayer` ends the previous playback before starting another
+and binds `ResetPreview` to the playback lifetime so cancellation clears the board immediately.
+
+ZipZap hits the mines in `TargetCells` order every 350 ms, starting at 350 ms. The arcs stay live until
+a shared bolt hits the middle mine 200 ms after the last contact. At 600 ms after that last contact,
+`ZipZapAnimation` releases the pooled views and `CardZipZapAction.Snapshot` applies `UpdatedFreeCells`
+once through `OpenCells`. Cancelling playback releases the views and skips the update. Calling
+`ExplodeCell` for each contact would open mines early and start a second animation on the cell lifetime.
 
 Client card classes:
 - `LocalCard` — own cards, drag+drop interaction
 - `RemoteCard` — opponent's cards, display only
 - `CardLocalDrag` / `CardLocalDrop` — drag and play animation
 - `CardZipZapAction`, `CardBloodhoundAction`, etc. — visual effect per card type
+
+### Card icons
+
+`CardsRegistry` maps `CardType` to `Sprites.CardsIcons`. Preserve the aliases `BloodPact → Devil`, `CoinToss → CoinFlip` and `ManaFountain → ManaFontain`.
+After reimport, check `sprite.rect.size / sprite.pixelsPerUnit` against the 2.67 × 1.75 world-unit window in `Game_Card` (32×21 at 12 PPU or 64×42 at 24 PPU). Verify deck selection, hand and opponent reveal.
 
 ### Card ID System
 
@@ -231,7 +246,7 @@ use this to choreograph animations (flash → explosion → cell open → mana r
 | `RecordModifierUpdate(player, overview)` | Modifier source add/update/remove (`DurationalModifierOverview`) — **required** when a modifier affects derived `Max` |
 | `RecordCardAdd(playerId, cardId, type, isStash)` | Card lands in hand (default) or stash (`isStash: true`) |
 | `RecordCardRemove / RecordCardUse(...)` | Card leaves hand / card-use notification with `ICardActionData` |
-| `BeginInsertAt(index)` *(IDisposable)* | Redirects subsequent `Record*` calls to insert at `index` instead of appending — used by `CardUseCommand` to place CardRemove/Mana/Moves before the card's own records |
+| `RecordCardsStashed(player)` | Send the played cards on the table to the stash |
 | `RecordReveal(board, positions)` *(extension)* | **Non-card sites only** (OpenCellCommand, BotCellAction): reveal + `CellFree` + `MinesAround` records. Cards call `board.Revealer.Reveal` without recording. |
 
 ### SnapshotDiffGuard (dev/test)
@@ -292,10 +307,11 @@ one Menu button, then the loop goes to the menu. Snapshots after the failure are
 |---------|------------|
 | `BoardSnapshotHandler` | Cell state changes (revealed, flagged) |
 | `CardAddSnapshotHandler` | New card added to hand |
-| `CardActionSnapshotHandler` | Card used — `card.Use()` → `ICardActionSync` (animations + VFX), then Drop |
+| `CardActionSnapshotHandler` | Remove from hand, reveal remote card, drop, dispatch the action and add to table |
 | `PlayerModifierSnapshotHandler` | Applies `DurationalModifierOverview` into `PlayerModifiers.Overviews` |
 
-**CardActionSnapshotHandler** calls `card.Drop.Enter()` after effect — this is how card is removed visually.
+`CardRemoveSnapshotHandler` skips the later removal of a played card already on the table. An actual discard from
+the hand has its own flight. The played card stays visible until `CardsStashed`, even after `CardAdd(isStash: true)`.
 
 ---
 
@@ -542,3 +558,34 @@ BoardParser.AssertBoard(board, """
 | `shared/Domain/GameMatchType.cs` | Match type enum |
 | `shared/Configs/BotConfigOptions.cs` | Bot behavior thresholds |
 | `shared/Protocol/` | Network message definitions |
+
+## Local gameplay tutorial
+
+Play → Tutorial sends `GameLoadData.Tutorial` through `MenuLoop` and `GameLoop` to `GamePlayLoader.LoadTutorial`.
+`TutorialScopeExtensions` under `client/Assets/GamePlay/Tutorial/Services` creates a fresh local scope without
+matchmaking. `TutorialRequests` routes moves to `TutorialScenario`. The normal hand and card effects show the
+confirmed plays. Exit returns to the menu and discards the lesson state.
+
+The selected panel design (D) shows progress, a gold title, a hint and a green instruction. `TutorialGuidance`
+binds the outline and moving arrow to the current `TutorialFocus`. A focus change ends the step lifetime.
+A retry keeps the same target. Click or tap the indicated object for each inspection (steps 1, 2, 3 and 5).
+`TutorialScenario.Inspect` accepts only the current focus. Inspections spend no mana or turns and reveal no cells.
+
+| Step | Player action | Result |
+|------|---------------|--------|
+| 1 | Tap anywhere on the board | Identify the play area while all squares stay covered. |
+| 2 | Tap the Mana counter | Learn that cards cost mana. |
+| 3 | Tap the Turns counter | Learn that opening a square or playing a card costs one turn. |
+| 4 | Open the marked square | Reveal the starting area. |
+| 5 | Tap the highlighted 1 | Read the number of nearby mines, including diagonals. |
+| 6 | Right-click the mine or hold the same cell for 0.45 seconds | Flag the only covered neighbour of the 1. |
+| 7 | Open a safe neighbour of a 1 touching the flag | Receive Bloodhound in the empty hand. |
+| 8 | Drag Bloodhound from the hand to the marked square | Clear an area and receive ZipZap. |
+| 9 | Drag ZipZap to its marked square | Clear a chain of nearby unflagged mines. |
+| 10 | Open another safe square without a pointer | Finish the lesson and follow the arrow to Menu. |
+
+The arrow follows the available card in hand, switches to its drop target while pressed and returns to the card
+on cancellation. A cancelled drag preserves the card. Only a confirmed play advances the lesson.
+
+EditMode coverage lives in `TutorialScenarioTests`, `TutorialInputTests` and
+`GameLoopTelemetryTests.TutorialCanBeRepeatedBeforeStartingAMatch`.

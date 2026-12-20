@@ -51,6 +51,8 @@ namespace Menu.Decks
         private readonly IMenuCardPreviewCache _cache;
         private readonly ICardActionSyncDispatcher _syncDispatcher;
 
+        private ILifetime _playback = new TerminatedLifetime();
+
         public RenderTexture PreviewTexture => _menuBoard?.PreviewTexture;
 
         public bool HasPreview(CardType cardType)
@@ -63,9 +65,23 @@ namespace Menu.Decks
             if (_cache.TryGet(cardType, out var bundle) == false)
                 return;
 
-            await Show(lifetime, bundle);
+            lifetime.Token.ThrowIfCancellationRequested();
 
-            _menuBoard.ResetPreview();
+            // All previews share one board. Reset on cancellation, before another preview can start,
+            // even if the cancelled delay or action resumes on a later frame.
+            _playback.Terminate();
+            var playback = lifetime.Child();
+            _playback = playback;
+            playback.Listen(_menuBoard.ResetPreview);
+
+            try
+            {
+                await Show(playback, bundle);
+            }
+            finally
+            {
+                playback.Terminate();
+            }
         }
 
         private async UniTask Show(IReadOnlyLifetime lifetime, CardPreviewBundle bundle)

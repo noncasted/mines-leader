@@ -5,7 +5,6 @@ using Global.UI;
 using Internal;
 using Menu.Play;
 using Meta;
-using Shared;
 
 namespace Menu.Common
 {
@@ -44,7 +43,8 @@ namespace Menu.Common
 
         public async UniTask<GameLoadData> Process(IReadOnlyLifetime lifetime)
         {
-            var completion = new UniTaskCompletionSource<SharedMatchmaking.MatchResult>();
+            var completion = new UniTaskCompletionSource<GameLoadData>();
+            _play.GameRequested.Advise(lifetime, data => completion.TrySetResult(data));
 
             // The menu loads in parallel with the meta: authorization, projections and registries may not be done yet.
             // The span is parallel - the meta branches are still writing their measurements meanwhile.
@@ -64,11 +64,7 @@ namespace Menu.Common
             // The menu is built from the meta data and now waits for the player: nothing left to measure.
             GameProfiler.Finish();
 
-            _play.MatchFound.Advise(lifetime, sessionData => completion.TrySetResult(sessionData));
-
-            var result = await completion.Task;
-
-            return new GameLoadData(result);
+            return await completion.Task;
         }
     }
 }

@@ -2,13 +2,24 @@ using Shared;
 
 namespace Menu.Common
 {
-    public class GameLoadData
+    public abstract class GameLoadData
     {
-        public GameLoadData(SharedMatchmaking.MatchResult result)
+        private GameLoadData()
         {
-            Result = result;
         }
 
-        public SharedMatchmaking.MatchResult Result { get; }
+        public sealed class Tutorial : GameLoadData
+        {
+        }
+
+        public sealed class Match : GameLoadData
+        {
+            public Match(SharedMatchmaking.MatchResult result)
+            {
+                Result = result;
+            }
+
+            public SharedMatchmaking.MatchResult Result { get; }
+        }
     }
 }

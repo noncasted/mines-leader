@@ -7,11 +7,15 @@ namespace GamePlay.Cards
     {
         public static void AddAllCardActionSyncs(this IBuilder builder)
         {
+            builder.Injectable<TrebuchetView>();
+            builder.Register<TrebuchetAnimation>().As<ITrebuchetAnimation>();
             builder.AddCardActionSyncResolver<CardTrebuchetAction.Snapshot, CardActionSnapshot.Trebuchet>();
+            builder.Injectable<BloodhoundView>();
             builder.AddCardActionSyncResolver<CardBloodhoundAction.Snapshot, CardActionSnapshot.Bloodhound>();
             builder.AddCardActionSyncResolver<CardTrebuchetAimerAction.Snapshot, CardActionSnapshot.TrebuchetAimer>();
             builder.AddCardActionSyncResolver<CardErosionDozerAction.Snapshot, CardActionSnapshot.ErosionDozer>();
             builder.AddCardActionSyncResolver<CardGravediggerAction.Snapshot, CardActionSnapshot.Gravedigger>();
+            builder.Register<ZipZapAnimation>().As<IZipZapAnimation>();
             builder.AddCardActionSyncResolver<CardZipZapAction.Snapshot, CardActionSnapshot.ZipZap>();
             builder.AddCardActionSyncResolver<CardOpponentBombAction.Snapshot, CardActionSnapshot.OpponentBomb>();
             builder.AddCardActionSyncResolver<CardOpponentFlagEraseAction.Snapshot, CardActionSnapshot.OpponentFlagErase>();
@@ -20,6 +24,8 @@ namespace GamePlay.Cards
             builder.AddCardActionSyncResolver<CardMedicAction.Snapshot, CardActionSnapshot.Medic>();
             builder.AddCardActionSyncResolver<CardMinefieldScoutAction.Snapshot, CardActionSnapshot.MinefieldScout>();
             builder.AddCardActionSyncResolver<CardSiphonAction.Snapshot, CardActionSnapshot.Siphon>();
+            builder.Injectable<ChainReactionView>();
+            builder.Register<ChainReactionAnimation>().As<IChainReactionAnimation>();
             builder.AddCardActionSyncResolver<CardChainReactionAction.Snapshot, CardActionSnapshot.ChainReaction>();
             builder.AddCardActionSyncResolver<CardOverclockAction.Snapshot, CardActionSnapshot.Overclock>();
             builder.AddCardActionSyncResolver<CardFogOfWarAction.Snapshot, CardActionSnapshot.FogOfWar>();

@@ -1,6 +1,6 @@
 using Cysharp.Threading.Tasks;
-using GamePlay.Boards;
 using Internal;
+using Meta;
 using Shared;
 
 namespace GamePlay.Cards
@@ -35,15 +35,18 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.PowerSurge>
         {
-            public Snapshot(IBoardCellsAnimator animator)
+            public Snapshot(ICardConfigs configs, ICardResourceFloatingText floatingText)
             {
-                _animator = animator;
+                _configs = configs;
+                _floatingText = floatingText;
             }
 
-            private readonly IBoardCellsAnimator _animator;
+            private readonly ICardConfigs _configs;
+            private readonly ICardResourceFloatingText _floatingText;
 
             public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.PowerSurge payload)
             {
+                _floatingText.Show(payload.TargetPlayer, Sprites.CardBuffs.PowerSurge, -_configs.Value.PowerSurge_Normal.Discount, beneficial: true);
                 return UniTask.CompletedTask;
             }
         }

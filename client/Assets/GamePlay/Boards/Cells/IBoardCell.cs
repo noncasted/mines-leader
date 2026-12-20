@@ -20,7 +20,7 @@ namespace GamePlay.Boards
         string PlayingAnimation { get; }
 
         ICellTakenState EnsureTaken();
-        ICellFreeState EnsureFree();
+        ICellFreeState EnsureFree(bool animate = true);
         UniTask Explode(CellExplosionType type);
     }
 

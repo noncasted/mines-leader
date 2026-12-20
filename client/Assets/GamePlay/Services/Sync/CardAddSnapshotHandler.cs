@@ -5,7 +5,6 @@ using GamePlay.Loop;
 using Global.Audio;
 using Internal;
 using Shared;
-using UnityEngine;
 
 namespace GamePlay.Services
 {
@@ -15,6 +14,8 @@ namespace GamePlay.Services
             IReadOnlyLifetime lifetime,
             IGameContext gameContext,
             CardFactory cardFactory,
+            IReceivedSnapshots snapshots,
+            ICardResourceFloatingText floatingText,
             IAudioPlayer audioPlayer,
             ILog<CardAddSnapshotHandler> log)
         {
@@ -22,6 +23,8 @@ namespace GamePlay.Services
             _lifetime = lifetime;
             _gameContext = gameContext;
             _cardFactory = cardFactory;
+            _floatingText = floatingText;
+            snapshots.Received.Advise(lifetime, _draws.Observe);
             _audioPlayer = audioPlayer;
         }
 
@@ -29,6 +32,8 @@ namespace GamePlay.Services
         private readonly IReadOnlyLifetime _lifetime;
         private readonly IGameContext _gameContext;
         private readonly CardFactory _cardFactory;
+        private readonly ICardResourceFloatingText _floatingText;
+        private readonly CardActionDraws _draws = new();
         private readonly IAudioPlayer _audioPlayer;
 
         public async UniTask Handle(PlayerSnapshotRecord.CardAdd record)
@@ -45,9 +50,18 @@ namespace GamePlay.Services
 
             _log.Debug("Handling card add snapshot for player {PlayerId}, card {CardId}, type {Type}",
                 record.PlayerId, record.CardId, record.Type);
-            _cardFactory.Create(_lifetime, isLocal, record.CardId, record.Type).Forget();
+            Deal(record, isLocal).NoAwait();
             _audioPlayer.PlayRandomFromGroup(GamePlayAudio.GameCardSpawn);
-            await UniTask.Delay(TimeSpan.FromSeconds(0.3f));
+            await UniTask.Delay(TimeSpan.FromSeconds(0.3f), cancellationToken: _lifetime.Token);
+        }
+
+        private async UniTask Deal(PlayerSnapshotRecord.CardAdd record, bool isLocal)
+        {
+            var isActionDraw = _draws.Take(record);
+            var card = await _cardFactory.Create(_lifetime, isLocal, record.CardId, record.Type);
+
+            if (isActionDraw == true && card.Lifetime.IsTerminated == false)
+                _floatingText.ShowHandChange(card.Transform.Position, isLocal, added: true);
         }
     }
 }

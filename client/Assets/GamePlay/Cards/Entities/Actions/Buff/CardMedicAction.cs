@@ -33,30 +33,22 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.Medic>
         {
-            public Snapshot(
-                IGameRandom random,
-                IGameContext context,
-                ICardConfigs configs,
-                ICardResourceFloatingText floatingText)
+            public Snapshot(IGameContext context, ICardConfigs configs, ICardResourceFloatingText floatingText)
             {
-                _random = random;
                 _context = context;
                 _configs = configs;
                 _floatingText = floatingText;
             }
 
-            private readonly IGameRandom _random;
             private readonly IGameContext _context;
             private readonly ICardConfigs _configs;
             private readonly ICardResourceFloatingText _floatingText;
 
             public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Medic payload)
             {
-                var isOwned = _context.Self.Id == payload.TargetPlayer;
-                var position = _random.GetLandingPosition(isOwned);
-
-                _floatingText.Show(position, CardResource.Health, _configs.Value.Medic_Normal.Heal);
-
+                var health = _context.GetPlayer(payload.TargetPlayer).Health;
+                var restored = System.Math.Min(_configs.Value.Medic_Normal.Heal, health.ResultMax.Value - health.Current.Value);
+                _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.HealthLargeBaseFull, restored, beneficial: true);
                 return UniTask.CompletedTask;
             }
         }

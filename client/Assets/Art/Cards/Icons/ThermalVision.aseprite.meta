@@ -137,8 +137,8 @@ ScriptedImporter:
       serializedVersion: 2
       x: 0
       y: 0
-      width: 112
-      height: 102
+      width: 32
+      height: 21
     spriteID: ecfbddeec20372fbcba105b348fc6692
     spriteBone: []
     spriteOutline: []
@@ -169,8 +169,8 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 112
-        height: 102
+        width: 32
+        height: 21
       spriteId: ecfbddeec20372fbcba105b348fc6692
     linkedCells: []
     tileCells: []
@@ -216,5 +216,5 @@ ScriptedImporter:
     androidETC2FallbackOverride: 0
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 128, y: 128}
-  canvasSize: {x: 112, y: 102}
+  previousTextureSize: {x: 32, y: 32}
+  canvasSize: {x: 32, y: 21}

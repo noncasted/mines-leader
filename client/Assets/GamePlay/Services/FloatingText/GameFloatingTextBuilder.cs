@@ -58,6 +58,13 @@ namespace GamePlay.Services
             return this;
         }
 
+        public GameFloatingTextBuilder WithIcon(Sprite icon, float height)
+        {
+            _request.Icon = icon;
+            _request.SetIconHeight(height);
+            return this;
+        }
+
         public GameFloatingTextBuilder WithIcon(Sprite icon, Color color)
         {
             _request.Icon = icon;

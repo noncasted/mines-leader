@@ -37,7 +37,7 @@ namespace GamePlay.Cards
         private readonly ICardTargets _cardTargets;
         private readonly IContainer _parentScope;
 
-        public async UniTask Create(IReadOnlyLifetime lifetime, bool isLocal, Guid cardId, CardType cardType)
+        public async UniTask<ICard> Create(IReadOnlyLifetime lifetime, bool isLocal, Guid cardId, CardType cardType)
         {
             var gamePlayer = isLocal ? _gameContext.Self : _gameContext.Other;
             var definition = _registry.Entries[cardType];
@@ -49,16 +49,18 @@ namespace GamePlay.Cards
             {
                 var view = _cardViewFactory.Create(GamePlayPrefabs.CardLocal, spawnPoint);
                 var loadResult = await _entityScopeLoader.Load(lifetime, parentScope, view, BuildLocal);
+                var card = loadResult.Get<ICard>();
                 await loadResult.Get<ICardLocalSpawn>().Execute();
+                return card;
             }
             else
             {
                 var view = _cardViewFactory.Create(GamePlayPrefabs.CardRemote, spawnPoint);
                 var loadResult = await _entityScopeLoader.Load(lifetime, parentScope, view, BuildRemote);
+                var card = loadResult.Get<ICard>();
                 await loadResult.Get<ICardRemoteSpawn>().Execute();
+                return card;
             }
-
-            return;
 
             [ContainerScopeParent(typeof(GamePlayScopeExtensions), nameof(GamePlayScopeExtensions.Construct))]
             void BuildLocal(IEntityBuilder builder)

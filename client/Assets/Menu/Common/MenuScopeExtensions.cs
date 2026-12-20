@@ -1,4 +1,5 @@
 using Cysharp.Threading.Tasks;
+using GamePlay;
 using GamePlay.Boards;
 using GamePlay.Cards;
 using GamePlay.Loop;
@@ -50,6 +51,7 @@ namespace Menu.Common
                 scope.Measure("Scene: Menu_Board", () => builder.FindOrLoadSceneWithServices(Scenes.MenuBoard)),
                 scope.Measure("Prefabs: Menu", builder.LoadPrefabGroup(MenuPrefabs.Group)),
                 scope.Measure("Prefabs: GamePlay", builder.LoadPrefabGroup(GamePlayPrefabs.Group)),
+                scope.Measure("Assets: GamePlay", builder.LoadEnvAssetGroup(GamePlayAssets.Group)),
                 scope.Measure("Sprites: GameCells", builder.LoadSpriteGroup(Sprites.GameCells)),
                 scope.Measure("Sprites: MenuPlay", builder.LoadSpriteGroup(Sprites.MenuPlay)),
                 scope.Measure("Sprites: MenuNavigation", builder.LoadSpriteGroup(Sprites.MenuNavigation)),
@@ -120,6 +122,8 @@ namespace Menu.Common
             builder.Register<CardResourceFloatingText>()
                    .As<ICardResourceFloatingText>();
 
+            builder.Register<BloodhoundPreviewFeedback>().As<IBloodhoundFeedback>();
+            builder.Register<ZipZapPreviewFeedback>().As<IZipZapFeedback>();
             builder.AddAllCardActionSyncs();
 
         }

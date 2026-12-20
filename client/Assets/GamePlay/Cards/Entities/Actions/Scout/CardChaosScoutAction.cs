@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Cysharp.Threading.Tasks;
 using GamePlay.Boards;
 using GamePlay.Loop;
@@ -88,19 +87,10 @@ namespace GamePlay.Cards
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.ChaosScout payload)
             {
-                // 1. Target animation
-                if (payload.TargetCells.Count > 0)
-                    await _animator.PlayTargetAnimation(lifetime, payload.TargetPlayer, payload.TargetCells);
-
                 var isOwned = _context.Self.Id == payload.TargetPlayer;
                 await _random.PlayDiceRoll(lifetime, payload.ActualLength, isOwned);
 
-                // 2. Action animation
-                if (payload.OpenedCells.Count > 0)
-                {
-                    var positions = payload.OpenedCells.Select(o => o.Position).ToList();
-                    await _animator.PlayActionAnimation(lifetime, payload.TargetPlayer, positions);
-                }
+                await _animator.ShowReveal(lifetime, payload.TargetPlayer, payload.TargetCells, payload.OpenedCells);
 
                 foreach (var position in payload.FlaggedCells)
                     _animator.FlagCell(payload.TargetPlayer, position);

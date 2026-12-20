@@ -1,5 +1,4 @@
 using Cysharp.Threading.Tasks;
-using GamePlay.Loop;
 using Internal;
 using Meta;
 using Shared;
@@ -36,30 +35,18 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.Adrenaline>
         {
-            public Snapshot(
-                IGameRandom random,
-                IGameContext context,
-                ICardConfigs configs,
-                ICardResourceFloatingText floatingText)
+            public Snapshot(ICardConfigs configs, ICardResourceFloatingText floatingText)
             {
-                _random = random;
-                _context = context;
                 _configs = configs;
                 _floatingText = floatingText;
             }
 
-            private readonly IGameRandom _random;
-            private readonly IGameContext _context;
             private readonly ICardConfigs _configs;
             private readonly ICardResourceFloatingText _floatingText;
 
             public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Adrenaline payload)
             {
-                var isOwned = _context.Self.Id == payload.TargetPlayer;
-                var position = _random.GetLandingPosition(isOwned);
-
-                _floatingText.Show(position, CardResource.Moves, _configs.Value.Adrenaline_Normal.ExtraMoves);
-
+                _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.TurnLargeBaseFull, _configs.Value.Adrenaline_Normal.ExtraMoves);
                 return UniTask.CompletedTask;
             }
         }

@@ -1,5 +1,4 @@
 using Cysharp.Threading.Tasks;
-using GamePlay.Loop;
 using Internal;
 using Meta;
 using Shared;
@@ -36,35 +35,22 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.BloodPact>
         {
-            public Snapshot(
-                IGameRandom random,
-                IGameContext context,
-                ICardConfigs configs,
-                ICardResourceFloatingText floatingText)
+            public Snapshot(ICardConfigs configs, ICardResourceFloatingText floatingText)
             {
-                _random = random;
-                _context = context;
                 _configs = configs;
                 _floatingText = floatingText;
             }
 
-            private readonly IGameRandom _random;
-            private readonly IGameContext _context;
             private readonly ICardConfigs _configs;
             private readonly ICardResourceFloatingText _floatingText;
 
             public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.BloodPact payload)
             {
-                var isOwned = _context.Self.Id == payload.TargetPlayer;
-                var position = _random.GetLandingPosition(isOwned);
                 var config = _configs.Value.BloodPact_Normal;
-
                 var step = _floatingText.StepDelay;
-
-                _floatingText.Show(position, CardResource.Health, -config.HpCost);
-                _floatingText.Show(position, CardResource.Mana, config.ManaGain, step);
-                _floatingText.Show(position, CardResource.Moves, config.ExtraMoves, step * 2f);
-
+                _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.HealthLargeBaseFull, -config.HpCost);
+                _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.ManaLargeBaseFull, config.ManaGain, step);
+                _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.TurnLargeBaseFull, config.ExtraMoves, step * 2f);
                 return UniTask.CompletedTask;
             }
         }

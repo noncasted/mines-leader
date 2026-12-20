@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using System.Linq;
 using Cysharp.Threading.Tasks;
 using GamePlay.Boards;
+using GamePlay.Loop;
 using Internal;
 using Shared;
 using UnityEngine;
@@ -46,37 +46,36 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.Bloodhound>
         {
-            public Snapshot(IBoardCellsAnimator animator)
+            public Snapshot(IGameContext context, ICardVfxFactory factory, IBloodhoundFeedback feedback)
             {
-                _animator = animator;
+                _context = context;
+                _factory = factory;
+                _feedback = feedback;
             }
 
-            private readonly IBoardCellsAnimator _animator;
+            private readonly IGameContext _context;
+            private readonly ICardVfxFactory _factory;
+            private readonly IBloodhoundFeedback _feedback;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Bloodhound payload)
             {
-                // 1. Target animation
-                if (payload.TargetCells.Count > 0)
-                    await _animator.PlayTargetAnimation(lifetime, payload.TargetPlayer, payload.TargetCells);
+                lifetime.Token.ThrowIfCancellationRequested();
 
-                // 2. Action animation
-                if (payload.OpenedCells.Count > 0)
+                var player = _context.GetPlayer(payload.TargetPlayer);
+                var timeline = new BloodhoundTimeline(player.Board, payload);
+                var prefab = GamePlayPrefabs.Bloodhound;
+                var effect = lifetime.Child();
+
+                try
                 {
-                    var positions = payload.OpenedCells.Select(o => o.Position).ToList();
-                    await _animator.PlayActionAnimation(lifetime, payload.TargetPlayer, positions);
+                    await Take().Play(effect, timeline, player == _context.Self, Take, _feedback.Detonate);
+                }
+                finally
+                {
+                    effect.Terminate();
                 }
 
-                if (payload.ExplodedCells is { Count: > 0 })
-                {
-                    var explosions = new List<UniTask>(payload.ExplodedCells.Count);
-
-                    foreach (var position in payload.ExplodedCells)
-                        explosions.Add(_animator.ExplodeCell(payload.TargetPlayer, position, CellExplosionType.Mine));
-
-                    await UniTask.WhenAll(explosions);
-                }
-
-                await _animator.OpenCells(lifetime, payload.TargetPlayer, payload.UpdatedFreeCells);
+                BloodhoundView Take() => _factory.Create(effect, prefab, Vector2.zero);
             }
         }
 

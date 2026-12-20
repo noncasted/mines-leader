@@ -30,6 +30,7 @@ namespace GamePlay.Tests
 
         public IViewableProperty<ICellState> State => _state;
         public ICellEffectsState Effects => _effects;
+        public int AnimatedOpens { get; private set; }
         public CellExplosionType? Exploded { get; private set; }
 
         public ICellSelectionView Selection => throw new NotSupportedException();
@@ -47,11 +48,14 @@ namespace GamePlay.Tests
             return (FakeTakenState)_state.Value;
         }
 
-        public ICellFreeState EnsureFree()
+        public ICellFreeState EnsureFree(bool animate = true)
         {
             if (_state.Value is not FakeFreeState)
             {
                 _effects.Clear();
+                if (animate)
+                    AnimatedOpens++;
+
                 _state.Set(new FakeFreeState());
             }
 

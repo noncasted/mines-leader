@@ -86,13 +86,15 @@ namespace GamePlay.Boards
             return (CellTakenState)_state.Value;
         }
 
-        public ICellFreeState EnsureFree()
+        public ICellFreeState EnsureFree(bool animate = true)
         {
             if (_state.Value is not CellFreeState)
             {
                 _effectsState.Clear();
 
-                _cellAnimator.PlayOpen(this.GetObjectLifetime()).Forget();
+                if (animate)
+                    _cellAnimator.PlayOpen(this.GetObjectLifetime()).Forget();
+
                 var free = new CellFreeState(_boardPosition, _freeView);
                 _state.Set(free);
                 free.Construct(_state.ValueLifetime);
