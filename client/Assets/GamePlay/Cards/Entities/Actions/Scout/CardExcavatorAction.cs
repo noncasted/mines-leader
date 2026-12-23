@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using GamePlay.Boards;
+using GamePlay.Loop;
 using Internal;
 using Shared;
 using UnityEngine;
@@ -47,21 +48,47 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.Excavator>
         {
-            public Snapshot(IBoardCellsAnimator animator)
+            public Snapshot(IGameContext context, ICardVfxFactory factory, IBoardCellsAnimator animator)
             {
+                _context = context;
+                _factory = factory;
                 _animator = animator;
             }
 
+            private readonly IGameContext _context;
+            private readonly ICardVfxFactory _factory;
             private readonly IBoardCellsAnimator _animator;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Excavator payload)
             {
-                await _animator.ShowReveal(lifetime, payload.TargetPlayer, payload.TargetCells, payload.OpenedCells);
+                lifetime.Token.ThrowIfCancellationRequested();
 
-                foreach (var position in payload.FlaggedCells)
-                    _animator.FlagCell(payload.TargetPlayer, position);
+                var player = _context.GetPlayer(payload.TargetPlayer);
+                var timeline = new ExcavatorTimeline(player.Board, _animator, payload);
 
-                await _animator.OpenCells(lifetime, payload.TargetPlayer, payload.UpdatedFreeCells);
+                if (timeline.Targets.Count == 0)
+                {
+                    await timeline.Reveal(lifetime);
+                    return;
+                }
+
+                await timeline.Select(lifetime);
+
+                var prefab = GamePlayPrefabs.Excavator;
+                var effect = lifetime.Child();
+
+                try
+                {
+                    await Take().Play(effect, timeline, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
+                }
+
+                await timeline.Reveal(lifetime);
+
+                ExcavatorView Take() => _factory.Create(effect, prefab, Vector2.zero);
             }
         }
 

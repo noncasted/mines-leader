@@ -48,29 +48,54 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.ChaosFog>
         {
-            public Snapshot(IBoardCellsAnimator animator, IGameRandom random, IGameContext context)
+            public Snapshot(
+                IBoardCellsAnimator animator,
+                IGameRandom random,
+                IGameContext context,
+                ICardVfxFactory factory)
             {
                 _animator = animator;
                 _random = random;
                 _context = context;
+                _factory = factory;
             }
 
             private readonly IGameRandom _random;
             private readonly IGameContext _context;
             private readonly IBoardCellsAnimator _animator;
+            private readonly ICardVfxFactory _factory;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.ChaosFog payload)
             {
+                lifetime.Token.ThrowIfCancellationRequested();
+
                 var isOwned = _context.Self.Id == payload.TargetPlayer;
                 await _random.PlayDiceRoll(lifetime, payload.ActualSize, isOwned);
+                lifetime.Token.ThrowIfCancellationRequested();
 
-                await _animator.ShowTargets(lifetime, payload.TargetPlayer, payload.TargetCells);
+                var player = _context.GetPlayer(payload.TargetPlayer);
+                var timeline = new ChaosFogTimeline(player.Board, _animator, payload);
 
-                if (payload.AffectedCells == null || payload.AffectedCells.Length == 0)
+                await timeline.Select(lifetime);
+
+                if (timeline.End == 0)
                     return;
 
-                foreach (var position in payload.AffectedCells)
-                    _animator.AddEffect(payload.EffectId, CellEffectType.Smoke, payload.TargetPlayer, position);
+                var prefab = GamePlayPrefabs.ChaosFog;
+                var effect = lifetime.Child();
+
+                try
+                {
+                    await Take().Play(effect, timeline, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
+                }
+
+                timeline.Finish(lifetime);
+
+                ChaosFogView Take() => _factory.Create(effect, prefab, Vector2.zero);
             }
         }
 

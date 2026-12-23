@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 47e95e2d7e9b153e82e129582f18c112
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.ChaosScoutView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"553ebc2d5c7301770725d4cf257c9932\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

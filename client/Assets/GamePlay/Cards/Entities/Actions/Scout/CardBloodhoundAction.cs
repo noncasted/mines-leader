@@ -46,16 +46,22 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.Bloodhound>
         {
-            public Snapshot(IGameContext context, ICardVfxFactory factory, IBloodhoundFeedback feedback)
+            public Snapshot(
+                IGameContext context,
+                ICardVfxFactory factory,
+                IBloodhoundFeedback feedback,
+                IBoardCellsAnimator animator)
             {
                 _context = context;
                 _factory = factory;
                 _feedback = feedback;
+                _animator = animator;
             }
 
             private readonly IGameContext _context;
             private readonly ICardVfxFactory _factory;
             private readonly IBloodhoundFeedback _feedback;
+            private readonly IBoardCellsAnimator _animator;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Bloodhound payload)
             {
@@ -68,7 +74,7 @@ namespace GamePlay.Cards
 
                 try
                 {
-                    await Take().Play(effect, timeline, player == _context.Self, Take, _feedback.Detonate);
+                    await Take().Play(effect, timeline, player == _context.Self, Take, _feedback.Detonate, _animator);
                 }
                 finally
                 {

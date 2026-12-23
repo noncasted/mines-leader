@@ -140,10 +140,10 @@ When designing a new card, always validate against `fail/fail_reasons.md` first.
 
 | Card | Effect |
 |------|--------|
-| `Bloodhound` | Reveals mines in an area (does not open cells) |
-| `ErosionDozer` | Damages opponent's board — auto-opens cells |
-| `ZipZap` | Opens multiple safe cells on own board |
-| `Trebuchet` | Direct damage to opponent (opens cells) |
+| `Bloodhound` | Clears mines and opens an area on the player's board |
+| `ErosionDozer` | Clears mines and opens part of a connected covered area on the player's board |
+| `ZipZap` | Defuses a chain of unflagged mines and opens the resulting area |
+| `Trebuchet` | Closes open cells on the opponent's board and plants mines |
 | `TrebuchetAimer` | Boosts next Trebuchet if opponent is ahead |
 | `OpponentBomb` | Forces opponent to open cells in an area |
 | `OpponentFlagErase` | Removes flags from opponent's board |
@@ -151,7 +151,7 @@ When designing a new card, always validate against `fail/fail_reasons.md` first.
 | `GraveDigger` | Draws cards from discard stash |
 | `Smoke` | Conceals revealed cells on opponent's board |
 
-Each card type also has a `_Max` variant (upgraded version with enhanced effect).
+Cards with a `_Max` entry in `CardType` share the base card's snapshot handler.
 
 ### Card Lifecycle (Backend)
 
@@ -190,11 +190,25 @@ and `GamePlayAssets.Group` because `ZipZapAnimation` reads `GamePlayAssets.ZipZa
 All previews share one board. `MenuCardPreviewPlayer` ends the previous playback before starting another
 and binds `ResetPreview` to the playback lifetime so cancellation clears the board immediately.
 
-ZipZap hits the mines in `TargetCells` order every 350 ms, starting at 350 ms. The arcs stay live until
-a shared bolt hits the middle mine 200 ms after the last contact. At 600 ms after that last contact,
-`ZipZapAnimation` releases the pooled views and `CardZipZapAction.Snapshot` applies `UpdatedFreeCells`
-once through `OpenCells`. Cancelling playback releases the views and skips the update. Calling
-`ExplodeCell` for each contact would open mines early and start a second animation on the cell lifetime.
+#### Board selection and opening
+
+Apply the same rules in matches and supported previews, including `_Max` variants and copied actions.
+
+1. Mark direct targets once. Use `ShowTargets` for the standard primary selection
+   (`GameCellsHighlightSelect`). Skip it when a dedicated effect already identifies each target,
+   such as Bloodhound's claws, ZipZap's contacts, Trebuchet's sinking tiles or ChainReaction's impacts.
+2. For a reveal, await `ShowCascade` on the playback lifetime. It plays the standard secondary outline
+   (`GameCellsHighlightShow`) once per distinct position in `OpenedCells` outside `TargetCells`.
+   `ShowReveal` combines the primary and secondary steps for cards using both standard animations.
+3. After the outline finishes, use `OpenCells` for the standard tile rupture on newly opened cells.
+   `EnsureFree()` animates the transition from covered to open. Reserve `animate: false` for direct
+   targets with a custom opening effect. Never outline or break a neighbour whose count alone changed.
+   Keep count updates from `UpdatedFreeCells` and check cancellation before applying results.
+
+ZipZap hits the mines in `TargetCells` order every 350 ms, starting at 350 ms. A shared bolt strikes
+the middle mine 200 ms after the last contact. At 600 ms after that contact, `ZipZapAnimation`
+releases the pooled views. `CardZipZapAction.Snapshot` awaits the cascade outline and then applies
+`UpdatedFreeCells` once through `OpenCells`. Cancelling either phase skips the update.
 
 Client card classes:
 - `LocalCard` — own cards, drag+drop interaction

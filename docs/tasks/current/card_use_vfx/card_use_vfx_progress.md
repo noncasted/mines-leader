@@ -1,6 +1,6 @@
 ---
 task: card_use_vfx
-updated: 2026-12-20
+updated: 2026-12-23
 ---
 ## Snapshot
 
@@ -23,6 +23,30 @@ updated: 2026-12-20
 | 15 | [x] completed | User chose D, Rake, in the second Lightbox round after rejecting the first four hound animations. | — |
 | 16 | [x] completed | All 38 reconstructed frames match the study outside Unity. A single opening per tile and sound per confirmed mine. Menu playback is silent. | — |
 | 17 | [x] completed | Both boards, Max and clear area verified. Ten preview interruptions, 32 passing EditMode cases and a successful build. | — |
+| 18 | [x] completed | Direct tiles keep their claw marks. Secondary openings now use the shared outline and normal rupture. | — |
+| 19 | [x] completed | Audited all 68 types. ZipZap now highlights the cascade after discharge. Six other reveal handlers already use the common sequence. | — |
+| 20 | [x] completed | Five controlled replays verified outline positions and rupture order. All 36 focused EditMode tests passed. Eighteen preview checks left no active effects. | — |
+| 21 | [x] completed | User chose D, Heave, in the second Lightbox round after rejecting the moving pickaxe. | — |
+| 22 | [x] completed | The 104 reference frames reconstructed from the atlas and study strips match D outside Unity. In play the standard mine animation uses eight frames instead of the nine-frame study export. | — |
+| 23 | [x] completed | Five controlled replays verified. 18 preview checks and 43 passing EditMode cases. Client build passed. | — |
+| 24 | [x] completed | User chose A, Fresh Mound, in Lightbox from four distinct directions (Mound, Undead Reach, Soul Lantern, Crypt Vault). | — |
+| 25 | [x] completed | Packed 50 active frames (96x84, 12 PPU) into Gravedigger.png, wired Gravedigger.prefab (UI order 5000), GravediggerView, GravediggerPosition, CardGravediggerAction.Snapshot and grave-origin CardAdd spawn. | — |
+| 26 | [x] completed | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 151/151 PASS (including 4 new GravediggerTests), client.slnx build PASS with 0 warnings on touched files. | — |
+| 27 | [x] completed | User chose A, Falcon Flyby, in Lightbox from four distinct directions (Falcon Flyby, Sapper Probe, Spyglass Sweep, Scanner Wave). | — |
+| 28 | [x] completed | Packed 35 sprites (32x32, 12 PPU) into MinefieldScout.png, wired MinefieldScout.prefab, MinefieldScoutTimeline, MinefieldScoutView and CardMinefieldScoutAction.Snapshot with shared ShowCascade. | — |
+| 29 | [x] completed | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 154/154 PASS (including 3 new MinefieldScoutTests), client.slnx build PASS with 0 warnings on touched files. | — |
+| 30 | [x] completed | User chose A, Core Auger, in Lightbox from four distinct directions (Core Auger, Burrow Moles, Trench Shovel, Seismic Cross). | — |
+| 31 | [x] completed | Packed 39 sprites (40x40, 12 PPU) into Excavator.png, wired Excavator.prefab, ExcavatorTimeline, ExcavatorView and CardExcavatorAction.Snapshot with shared ShowCascade. | — |
+| 32 | [x] completed | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 157/157 PASS (including 3 new ExcavatorTests), client.slnx build PASS with 0 warnings on touched files. | — |
+| 33 | [x] completed | User chose B, Radar Sweep, in Lightbox from four distinct directions (Belfry Toll, Radar Sweep, Bat Echo, Tuning Ripple). | — |
+| 34 | [x] completed | Packed 11 sprites (12 PPU) into Sonar.png, wired Sonar.prefab, SonarTimeline, SonarView and CardSonarAction.Snapshot with clockwise sweep and dynamic scale. | — |
+| 35 | [x] completed | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 160/160 PASS (including 3 new SonarTests), client.slnx build PASS with 0 warnings on touched files. | — |
+| 36 | [x] completed | User selected all 10 directions across 10 sequential 4-choice Lightbox slides: OpponentBomb B, ThermalVision B, OpponentFlagErase B, OpponentFlagReshuffle B, MineCluster B, CarpetBomb C, DimensionRift C, Smoke C, Frost A, Blackout C. | — |
+| 37 | [x] completed | Packed 10 Apollo 12-PPU atlases (231 sprites total), created 10 prefabs, updated GamePlay.asset, GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, and implemented all 10 Timeline/View/Action/Test suites. | — |
+| 38 | [x] completed | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 183/183 PASS (+23 new tests), client.slnx build PASS (186 game / 13 framework warnings, 0 new warnings). Logs: /tmp/mines-leader-tests/20261223-092123. | — |
+| 39 | [x] completed | User selected all 7 remaining board cards across Lightbox slides: FogOfWar C, ChaosFog B, FortuneBlast B, ChaosDiamond D, ChaosScout D, FortuneCookie C, Purge D; rejected Medic/Shield/TrebuchetAimer as non-board cards (deferred to HUD batch). | — |
+| 40 | [x] completed | Packed 7 Apollo 12-PPU atlases (111 sprites), created 7 prefabs, updated GamePlay.asset (30 entries), GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, and implemented all 7 Timeline/View/Action sets with post-dice cancellation checks. | — |
+| 41 | [x] completed | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 196/196 PASS (+13 new tests, CardBoardPlaybackTests updated), client.slnx build PASS (186 game / 13 framework warnings, 0 new warnings). Logs: /tmp/mines-leader-tests/20261223-094933. | — |
 
 ## Notes
 - 2026-12-20 08:47 [1] in_progress Mapping existing effects
@@ -89,3 +113,38 @@ Four animated choices before implementation. Baseline capture runs in parallel.
 - 2026-12-20 10:29 Step 16. All 38 reconstructed frames match the study outside Unity. A single opening per tile and sound per confirmed mine. Menu playback is silent.
 
 - 2026-12-20 10:32 Step 17. Both boards, Max and clear area verified. Ten preview interruptions, 32 passing EditMode cases and a successful build.
+
+- 2026-12-20 10:36 Checking target, cascade and count-only cells separately.
+
+- 2026-12-20 10:37 Step 18. Direct tiles keep their claw marks. Secondary openings now use the shared outline and normal rupture.
+
+- 2026-12-20 10:37 Step 19. Audited all 68 types. ZipZap now highlights the cascade after discharge. Six other reveal handlers already use the common sequence.
+
+- 2026-12-20 10:41 Step 20. Five controlled replays verified outline positions and rupture order. All 36 focused EditMode tests passed. Eighteen preview checks left no active effects.
+
+- 2026-12-20 12:16 ErosionDozer is the next requested card.
+
+- 2026-12-20 12:23 Step 21. User chose D, Heave, in the second Lightbox round after rejecting the moving pickaxe.
+
+- 2026-12-20 12:27 Step 22. The 104 reference frames reconstructed from the atlas and study strips match D outside Unity. In play the standard mine animation uses eight frames instead of the nine-frame study export.
+
+- 2026-12-20 12:31 Step 23. Five controlled replays verified. 18 preview checks and 43 passing EditMode cases. Client build passed.
+
+- 2026-12-23 07:38 Step 24. User chose A, Fresh Mound, in Lightbox from four distinct directions.
+- 2026-12-23 07:43 Step 25. Packed 50-frame atlas, prefab, catalogues, GravediggerView/Position/Action and grave-origin draw spawning in CardActionDraws + CardAddSnapshotHandler + CardFactory.
+- 2026-12-23 07:45 Step 26. Format, ContainerGenerator.Verify, Unity EditMode (151/151 GamePlay.Tests) and client.slnx build all passed.
+- 2026-12-23 07:52 Step 27. User chose A, Falcon Flyby, in Lightbox from four distinct MinefieldScout directions.
+- 2026-12-23 07:55 Step 28. Packed 35-sprite falcon atlas, prefab, catalogues, MinefieldScoutTimeline/View/Action supporting horizontal and vertical lines with shared two-stage cascade.
+- 2026-12-23 07:59 Step 29. Format, ContainerGenerator.Verify, Unity EditMode (154/154 GamePlay.Tests) and client.slnx build all passed.
+- 2026-12-23 08:23 Step 30. User chose A, Core Auger, in Lightbox from four distinct Excavator directions.
+- 2026-12-23 08:25 Step 31. Packed 39-sprite auger atlas, prefab, catalogues, ExcavatorTimeline/View/Action supporting full/clipped/Max crosses with shared two-stage cascade.
+- 2026-12-23 08:28 Step 32. Format, ContainerGenerator.Verify, Unity EditMode (157/157 GamePlay.Tests) and client.slnx build all passed.
+- 2026-12-23 08:44 Step 33. User chose B, Radar Sweep, in Lightbox from four distinct Sonar directions.
+- 2026-12-23 08:46 Step 34. Packed 11-sprite radar atlas, prefab, catalogues, SonarTimeline/View/Action with clockwise angular flagging and dynamic scale.
+- 2026-12-23 08:48 Step 35. Format, ContainerGenerator.Verify, Unity EditMode (160/160 GamePlay.Tests) and client.slnx build all passed.
+- 2026-12-23 09:11 Step 36. Completed 10-card Lightbox selection (10 sequential 4-way slides): OpponentBomb B, ThermalVision B, OpponentFlagErase B, OpponentFlagReshuffle B, MineCluster B, CarpetBomb C, DimensionRift C, Smoke C, Frost A, Blackout C.
+- 2026-12-23 09:19 Step 37. Packed 10 atlases, created 10 prefabs + catalogues + DI registrations, implemented all 10 Timeline/View/Card*Action/Tests suites.
+- 2026-12-23 09:23 Step 38. Format, ContainerGenerator.Verify, Unity EditMode (183/183 GamePlay.Tests, +23 new) and client.slnx build all passed with 0 new warnings.
+- 2026-12-23 09:40 Step 39. Completed batch-20 Lightbox selection: FogOfWar C, ChaosFog B, FortuneBlast B, ChaosDiamond D, ChaosScout D, FortuneCookie C, Purge D; Medic, Shield, TrebuchetAimer deferred to HUD/player-side batch per user feedback.
+- 2026-12-23 09:44 Step 40. Packed 7 atlases (111 sprites), created 7 prefabs + catalogues + DI registrations, implemented all 7 Timeline/View/Card*Action sets and 7 test suites.
+- 2026-12-23 09:53 Step 41. Updated CardBoardPlaybackTests and added post-dice cancellation guards; format, ContainerGenerator.Verify, Unity EditMode (196/196 GamePlay.Tests, +13 new) and client.slnx build all passed with 0 new warnings.

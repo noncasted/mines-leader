@@ -3,7 +3,7 @@ task: card_use_vfx
 orchestrator_session: 01a2918e-ba2a-70a3-aa4e-d57c6177b023
 orchestrator_generation: 2
 architecture: false
-updated: 2026-12-20 10:32
+updated: 2026-12-20 12:31
 ---
 ## Step graph
 
@@ -26,9 +26,15 @@ updated: 2026-12-20 10:32
 | 15 | 14 | 11 | ORCH-card_use_vfx-15-g1 / /root/treb_study | 1 | completed | — |
 | 16 | 15 | 12 | ORCH-card_use_vfx-16-g1 / /root/treb_impl | 1 | completed | — |
 | 17 | 16 for final capture | 13 | ORCH-card_use_vfx-17-g1 / /root/zipcapture | 1 | completed | — |
+| 18 | 17 | 14 | ORCH-card_use_vfx-18-g1 / /root/treb_impl | 1 | completed | — |
+| 19 | 17 | 14 | ORCH-card_use_vfx-19-g1 / /root/overload | 1 | completed | — |
+| 20 | 18, 19 for final capture | 15 | ORCH-card_use_vfx-20-g1 / /root/zipcapture | 1 | completed | — |
+| 21 | 20 | 16 | ORCH-card_use_vfx-21-g1 / /root/treb_study | 1 | completed | — |
+| 22 | 21 | 17 | ORCH-card_use_vfx-22-g1 / /root/treb_impl | 1 | completed | — |
+| 23 | 22 for final capture | 18 | ORCH-card_use_vfx-23-g1 / /root/zipcapture | 1 | completed | — |
 
 ## Resources
-Unity copy and cluster only for steps 2, 6, 9, 11, 14 and 17. Step 7 owns backend tests. No shared generated asset edits.
+Unity copy and cluster only for steps 2, 6, 9, 11, 14, 17, 20 and 23. Step 7 owns backend tests. No shared generated asset edits.
 
 ## Log
 - 2026-12-20 08:47 [1] in_progress Mapping existing effects
@@ -119,3 +125,31 @@ Unity copy and cluster only for steps 2, 6, 9, 11, 14 and 17. Step 7 owns backen
 ## Totals after Bloodhound
 
 17 completed steps, 10 distinct agents, 0 blocked.
+
+- 2026-12-20 10:36 User requires common cascade cues across all card effects. Steps 18–20 started.
+
+- 2026-12-20 10:37 Step 18 completed. Direct tiles keep their claw marks. Secondary openings now use the shared outline and normal rupture.
+
+- 2026-12-20 10:37 Step 19 completed. Audited all 68 types. ZipZap now highlights the cascade after discharge. Six other reveal handlers already use the common sequence.
+
+- 2026-12-20 10:41 Step 20 completed. Five controlled replays verified outline positions and rupture order. All 36 focused EditMode tests passed. Eighteen preview checks left no active effects.
+
+## Totals after the shared reveal update
+
+20 completed steps, 10 distinct agents, 0 blocked.
+
+- 2026-12-20 12:16 ErosionDozer studies and baseline capture started. Production edits wait for selection.
+
+- 2026-12-20 12:20 Step 21. First Lightbox round rejected. Second round uses motion of the tiles themselves. Step 23 baseline captured.
+
+- 2026-12-20 12:23 Step 21 completed. User chose D, Heave, in the second Lightbox round after rejecting the moving pickaxe.
+
+- 2026-12-20 12:23 Implementing Heave and verifying against the captured baseline.
+
+- 2026-12-20 12:27 Step 22 completed. The 104 reference frames reconstructed from the atlas and study strips match D outside Unity. In play the standard mine animation uses eight frames instead of the nine-frame study export.
+
+- 2026-12-20 12:31 Step 23 completed. Five controlled replays verified. 18 preview checks and 43 passing EditMode cases. Client build passed.
+
+## Totals after ErosionDozer
+
+23 completed steps, 10 distinct agents, 0 blocked.

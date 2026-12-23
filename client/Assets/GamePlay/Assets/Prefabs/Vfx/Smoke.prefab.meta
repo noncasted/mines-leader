@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 5902b77274ec6b4d3e68d00a10839775
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.SmokeView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"a44cd88b43eb7ece4a0b31eba746d1ed\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

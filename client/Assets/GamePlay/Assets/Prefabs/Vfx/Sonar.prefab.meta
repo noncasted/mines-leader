@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 2f7a4c89b51e43d69c08a4f2e6b1d953
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.SonarView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"3a5d9f12e84b46c7a129e5f0d8c3b471\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

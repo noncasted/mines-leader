@@ -8,18 +8,44 @@ namespace Internal {
     public static class GamePlayPrefabs {
         private const string AssetGuid = "b0a1aef60c0591454860b3b7d718dc15";
 
+        private static global::GamePlay.Cards.BlackoutView _blackout;
         private static global::GamePlay.Cards.BloodhoundView _bloodhound;
         private static global::GamePlay.Cards.CardScopeEntity _cardLocal;
         private static global::GamePlay.Cards.CardScopeEntity _cardRemote;
+        private static global::GamePlay.Cards.CarpetBombView _carpetBomb;
         private static global::GamePlay.Boards.CellView _cellOpponent;
         private static global::GamePlay.Boards.CellView _cellOwn;
         private static global::GamePlay.Cards.ChainReactionView _chainReaction;
+        private static global::GamePlay.Cards.ChaosDiamondView _chaosDiamond;
+        private static global::GamePlay.Cards.ChaosFogView _chaosFog;
+        private static global::GamePlay.Cards.ChaosScoutView _chaosScout;
+        private static global::GamePlay.Cards.DimensionRiftView _dimensionRift;
+        private static global::GamePlay.Cards.ErosionDozerView _erosionDozer;
+        private static global::GamePlay.Cards.ExcavatorView _excavator;
         private static global::GamePlay.Services.GameFloatingTextView _floatingText;
+        private static global::GamePlay.Cards.FogOfWarView _fogOfWar;
+        private static global::GamePlay.Cards.FortuneBlastView _fortuneBlast;
+        private static global::GamePlay.Cards.FortuneCookieView _fortuneCookie;
+        private static global::GamePlay.Cards.FrostView _frost;
+        private static global::GamePlay.Cards.GravediggerView _gravedigger;
+        private static global::GamePlay.Cards.MineClusterView _mineCluster;
+        private static global::GamePlay.Cards.MinefieldScoutView _minefieldScout;
+        private static global::GamePlay.Cards.OpponentBombView _opponentBomb;
+        private static global::GamePlay.Cards.OpponentFlagEraseView _opponentFlagErase;
+        private static global::GamePlay.Cards.OpponentFlagReshuffleView _opponentFlagReshuffle;
+        private static global::GamePlay.Cards.PurgeView _purge;
+        private static global::GamePlay.Cards.SmokeView _smoke;
+        private static global::GamePlay.Cards.SonarView _sonar;
+        private static global::GamePlay.Cards.ThermalVisionView _thermalVision;
         private static global::GamePlay.Cards.TrebuchetView _trebuchet;
 
         public static PrefabGroup Group { get; } = new Loader();
 
         public static bool IsLoaded => Group.IsLoaded;
+
+        public static global::GamePlay.Cards.BlackoutView Blackout {
+            get { Group.EnsureLoaded(); return _blackout; }
+        }
 
         public static global::GamePlay.Cards.BloodhoundView Bloodhound {
             get { Group.EnsureLoaded(); return _bloodhound; }
@@ -31,6 +57,10 @@ namespace Internal {
 
         public static global::GamePlay.Cards.CardScopeEntity CardRemote {
             get { Group.EnsureLoaded(); return _cardRemote; }
+        }
+
+        public static global::GamePlay.Cards.CarpetBombView CarpetBomb {
+            get { Group.EnsureLoaded(); return _carpetBomb; }
         }
 
         public static global::GamePlay.Boards.CellView CellOpponent {
@@ -45,8 +75,88 @@ namespace Internal {
             get { Group.EnsureLoaded(); return _chainReaction; }
         }
 
+        public static global::GamePlay.Cards.ChaosDiamondView ChaosDiamond {
+            get { Group.EnsureLoaded(); return _chaosDiamond; }
+        }
+
+        public static global::GamePlay.Cards.ChaosFogView ChaosFog {
+            get { Group.EnsureLoaded(); return _chaosFog; }
+        }
+
+        public static global::GamePlay.Cards.ChaosScoutView ChaosScout {
+            get { Group.EnsureLoaded(); return _chaosScout; }
+        }
+
+        public static global::GamePlay.Cards.DimensionRiftView DimensionRift {
+            get { Group.EnsureLoaded(); return _dimensionRift; }
+        }
+
+        public static global::GamePlay.Cards.ErosionDozerView ErosionDozer {
+            get { Group.EnsureLoaded(); return _erosionDozer; }
+        }
+
+        public static global::GamePlay.Cards.ExcavatorView Excavator {
+            get { Group.EnsureLoaded(); return _excavator; }
+        }
+
         public static global::GamePlay.Services.GameFloatingTextView FloatingText {
             get { Group.EnsureLoaded(); return _floatingText; }
+        }
+
+        public static global::GamePlay.Cards.FogOfWarView FogOfWar {
+            get { Group.EnsureLoaded(); return _fogOfWar; }
+        }
+
+        public static global::GamePlay.Cards.FortuneBlastView FortuneBlast {
+            get { Group.EnsureLoaded(); return _fortuneBlast; }
+        }
+
+        public static global::GamePlay.Cards.FortuneCookieView FortuneCookie {
+            get { Group.EnsureLoaded(); return _fortuneCookie; }
+        }
+
+        public static global::GamePlay.Cards.FrostView Frost {
+            get { Group.EnsureLoaded(); return _frost; }
+        }
+
+        public static global::GamePlay.Cards.GravediggerView Gravedigger {
+            get { Group.EnsureLoaded(); return _gravedigger; }
+        }
+
+        public static global::GamePlay.Cards.MineClusterView MineCluster {
+            get { Group.EnsureLoaded(); return _mineCluster; }
+        }
+
+        public static global::GamePlay.Cards.MinefieldScoutView MinefieldScout {
+            get { Group.EnsureLoaded(); return _minefieldScout; }
+        }
+
+        public static global::GamePlay.Cards.OpponentBombView OpponentBomb {
+            get { Group.EnsureLoaded(); return _opponentBomb; }
+        }
+
+        public static global::GamePlay.Cards.OpponentFlagEraseView OpponentFlagErase {
+            get { Group.EnsureLoaded(); return _opponentFlagErase; }
+        }
+
+        public static global::GamePlay.Cards.OpponentFlagReshuffleView OpponentFlagReshuffle {
+            get { Group.EnsureLoaded(); return _opponentFlagReshuffle; }
+        }
+
+        public static global::GamePlay.Cards.PurgeView Purge {
+            get { Group.EnsureLoaded(); return _purge; }
+        }
+
+        public static global::GamePlay.Cards.SmokeView Smoke {
+            get { Group.EnsureLoaded(); return _smoke; }
+        }
+
+        public static global::GamePlay.Cards.SonarView Sonar {
+            get { Group.EnsureLoaded(); return _sonar; }
+        }
+
+        public static global::GamePlay.Cards.ThermalVisionView ThermalVision {
+            get { Group.EnsureLoaded(); return _thermalVision; }
         }
 
         public static global::GamePlay.Cards.TrebuchetView Trebuchet {
@@ -58,24 +168,68 @@ namespace Internal {
 
             protected override async UniTask LoadGroup() {
                 await LoadAsset(AssetGuid);
+                _blackout = Asset.Get<global::GamePlay.Cards.BlackoutView>("Blackout");
                 _bloodhound = Asset.Get<global::GamePlay.Cards.BloodhoundView>("Bloodhound");
                 _cardLocal = Asset.Get<global::GamePlay.Cards.CardScopeEntity>("CardLocal");
                 _cardRemote = Asset.Get<global::GamePlay.Cards.CardScopeEntity>("CardRemote");
+                _carpetBomb = Asset.Get<global::GamePlay.Cards.CarpetBombView>("CarpetBomb");
                 _cellOpponent = Asset.Get<global::GamePlay.Boards.CellView>("CellOpponent");
                 _cellOwn = Asset.Get<global::GamePlay.Boards.CellView>("CellOwn");
                 _chainReaction = Asset.Get<global::GamePlay.Cards.ChainReactionView>("ChainReaction");
+                _chaosDiamond = Asset.Get<global::GamePlay.Cards.ChaosDiamondView>("ChaosDiamond");
+                _chaosFog = Asset.Get<global::GamePlay.Cards.ChaosFogView>("ChaosFog");
+                _chaosScout = Asset.Get<global::GamePlay.Cards.ChaosScoutView>("ChaosScout");
+                _dimensionRift = Asset.Get<global::GamePlay.Cards.DimensionRiftView>("DimensionRift");
+                _erosionDozer = Asset.Get<global::GamePlay.Cards.ErosionDozerView>("ErosionDozer");
+                _excavator = Asset.Get<global::GamePlay.Cards.ExcavatorView>("Excavator");
                 _floatingText = Asset.Get<global::GamePlay.Services.GameFloatingTextView>("FloatingText");
+                _fogOfWar = Asset.Get<global::GamePlay.Cards.FogOfWarView>("FogOfWar");
+                _fortuneBlast = Asset.Get<global::GamePlay.Cards.FortuneBlastView>("FortuneBlast");
+                _fortuneCookie = Asset.Get<global::GamePlay.Cards.FortuneCookieView>("FortuneCookie");
+                _frost = Asset.Get<global::GamePlay.Cards.FrostView>("Frost");
+                _gravedigger = Asset.Get<global::GamePlay.Cards.GravediggerView>("Gravedigger");
+                _mineCluster = Asset.Get<global::GamePlay.Cards.MineClusterView>("MineCluster");
+                _minefieldScout = Asset.Get<global::GamePlay.Cards.MinefieldScoutView>("MinefieldScout");
+                _opponentBomb = Asset.Get<global::GamePlay.Cards.OpponentBombView>("OpponentBomb");
+                _opponentFlagErase = Asset.Get<global::GamePlay.Cards.OpponentFlagEraseView>("OpponentFlagErase");
+                _opponentFlagReshuffle = Asset.Get<global::GamePlay.Cards.OpponentFlagReshuffleView>("OpponentFlagReshuffle");
+                _purge = Asset.Get<global::GamePlay.Cards.PurgeView>("Purge");
+                _smoke = Asset.Get<global::GamePlay.Cards.SmokeView>("Smoke");
+                _sonar = Asset.Get<global::GamePlay.Cards.SonarView>("Sonar");
+                _thermalVision = Asset.Get<global::GamePlay.Cards.ThermalVisionView>("ThermalVision");
                 _trebuchet = Asset.Get<global::GamePlay.Cards.TrebuchetView>("Trebuchet");
             }
 
             protected override void UnloadGroup() {
+                _blackout = null;
                 _bloodhound = null;
                 _cardLocal = null;
                 _cardRemote = null;
+                _carpetBomb = null;
                 _cellOpponent = null;
                 _cellOwn = null;
                 _chainReaction = null;
+                _chaosDiamond = null;
+                _chaosFog = null;
+                _chaosScout = null;
+                _dimensionRift = null;
+                _erosionDozer = null;
+                _excavator = null;
                 _floatingText = null;
+                _fogOfWar = null;
+                _fortuneBlast = null;
+                _fortuneCookie = null;
+                _frost = null;
+                _gravedigger = null;
+                _mineCluster = null;
+                _minefieldScout = null;
+                _opponentBomb = null;
+                _opponentFlagErase = null;
+                _opponentFlagReshuffle = null;
+                _purge = null;
+                _smoke = null;
+                _sonar = null;
+                _thermalVision = null;
                 _trebuchet = null;
                 UnloadAsset();
             }

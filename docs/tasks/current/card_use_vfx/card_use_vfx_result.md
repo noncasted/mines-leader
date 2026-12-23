@@ -34,6 +34,30 @@
 | visualize/bloodhound/round2 | Bloodhound | 15 | User chose D, Rake, in the second Lightbox round after rejecting the first four hound animations. |
 | Bloodhound action, view, art, timing, feedback, prefab, registration, catalogues, cell opening option and tests | Bloodhound | 16 | All 38 reconstructed frames match the study outside Unity. A single opening per tile and sound per confirmed mine. Menu playback is silent. |
 | visualize/bloodhound | Bloodhound | 17 | Both boards, Max and clear area verified. Ten preview interruptions, 32 passing EditMode cases and a successful build. |
+| CardBoardPlayback and Bloodhound | Card reveals | 18 | Direct tiles keep their claw marks. Secondary openings now use the shared outline and normal rupture. |
+| ZipZap, playback tests and gameplay guidance | Card reveals | 19 | Audited all 68 types. ZipZap now highlights the cascade after discharge. Six other reveal handlers already use the common sequence. |
+| visualize/bloodhound/wave | Card reveals | 20 | Five controlled replays verified outline positions and rupture order. All 36 focused EditMode tests passed. Eighteen preview checks left no active effects. |
+| visualize/erosion_dozer/round2 | ErosionDozer | 21 | User chose D, Heave, in the second Lightbox round after rejecting the moving pickaxe. |
+| ErosionDozer action, view, timeline, art, prefab, registration, catalogues and tests | ErosionDozer | 22 | The 104 reference frames reconstructed from the atlas and study strips match D outside Unity. In play the standard mine animation uses eight frames instead of the nine-frame study export. |
+| visualize/erosion_dozer | ErosionDozer | 23 | Five controlled replays verified. 18 preview checks and 43 passing EditMode cases. Client build passed. |
+| visualize/gravedigger | Gravedigger | 24 | User chose A, Fresh Mound, in Lightbox from four distinct directions. |
+| Gravedigger atlas, prefab, GravediggerPosition, GravediggerView, CardGravediggerAction, CardActionDraws, CardAddSnapshotHandler, CardFactory, catalogues and registration | Gravedigger | 25 | 50 active frames (20 dig + 30 settle) on UI layer order 5000; recovered cards spawn straight out of the dug grave trench (face-down for opponent). |
+| GravediggerTests | Gravedigger | 26 | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 151/151 PASS, client.slnx build PASS (0 warnings on touched files). |
+| visualize/minefield_scout | MinefieldScout | 27 | User chose A, Falcon Flyby, in Lightbox from four distinct directions. |
+| MinefieldScout atlas, prefab, MinefieldScoutTimeline, MinefieldScoutView, CardMinefieldScoutAction, catalogues and registration | MinefieldScout | 28 | 35 sprites (32x32, 12 PPU); horizontal/vertical falcon swoop with feathers on safe opens, golden ring + star on flagged mines, then shared ShowCascade. |
+| MinefieldScoutTests | MinefieldScout | 29 | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 154/154 PASS, client.slnx build PASS (0 warnings on touched files). |
+| visualize/excavator | Excavator | 30 | User chose A, Core Auger, in Lightbox from four distinct directions. |
+| Excavator atlas, prefab, ExcavatorTimeline, ExcavatorView, CardExcavatorAction, catalogues and registration | Excavator | 31 | 39 sprites (40x40, 12 PPU); spinning center auger + active-arm soil crests, safe arm dust, mine metallic clink sparks, then shared ShowCascade. |
+| ExcavatorTests | Excavator | 32 | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 157/157 PASS, client.slnx build PASS (0 warnings on touched files). |
+| visualize/sonar | Sonar | 33 | User chose B, Radar Sweep, in Lightbox from four distinct directions. |
+| Sonar atlas, prefab, SonarTimeline, SonarView, CardSonarAction, catalogues and registration | Sonar | 34 | 11 sprites (96x96 grid & rotating 12-o'clock beam + 24x24 brackets & lime blips, 12 PPU); clockwise angular flagging and count-only neighbour updates. |
+| SonarTests | Sonar | 35 | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 160/160 PASS, client.slnx build PASS (0 warnings on touched files). |
+| visualize/{opponent_bomb,thermal_vision,opponent_flag_erase,opponent_flag_reshuffle,mine_cluster,carpet_bomb,dimension_rift,smoke,frost,blackout} | Batch-10 studies | 36 | User selected 10 directions across 10 sequential 4-option Lightbox slides (covering 16 CardType enum values with Max variants). |
+| 10 VFX atlases, 10 prefabs, GamePlay.asset, GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, 10 Timeline/View/Card*Action sets | Batch-10 implementation | 37 | All 10 cards implemented with Apollo 12-PPU pixel art, pooled Lifetime cleanup, Menu-safe Snapshot dependencies, dual-axis CarpetBomb, dual-board DimensionRift, and shared ShowCascade on OpponentBomb. |
+| 10 card EditMode test suites (+23 tests) | Batch-10 verification | 38 | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 183/183 PASS, client.slnx build PASS with 0 new warnings. Logs: /tmp/mines-leader-tests/20261223-092123. |
+| visualize/{fog_of_war,chaos_fog,fortune_blast,chaos_diamond,chaos_scout,fortune_cookie,purge,medic,shield,trebuchet_aimer} | Batch-20 studies | 39 | User selected all 7 remaining board cards (FogOfWar C, ChaosFog B, FortuneBlast B, ChaosDiamond D, ChaosScout D, FortuneCookie C, Purge D); deferred Medic/Shield/TrebuchetAimer as non-board cards. |
+| 7 VFX atlases, 7 prefabs, GamePlay.asset, GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, 7 Timeline/View/Card*Action sets | Batch-20 implementation | 40 | Completes 100% of board-targeting cards in Unity with Apollo 12-PPU art, preserved PlayDiceRoll + post-dice cancellation guards, dual-axis ChaosScout, and shared ShowCascade. |
+| 7 card EditMode test suites (+13 tests) + CardBoardPlaybackTests | Batch-20 verification | 41 | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 196/196 PASS, client.slnx build PASS with 0 new warnings. Logs: /tmp/mines-leader-tests/20261223-094933. |
 
 ### Decisions and deviations
 
@@ -88,3 +112,86 @@ Visual studies and baseline capture under visualize/bloodhound.
 The user chose D, Rake, in round 2. Controlled Unity replays through the game handler had 1, 1, 3 and 0 detonations respectively. All four flags remained intact. The comparison holds the last baseline frame after the shorter clip ends. Activated tiles use their own opening sequence via EnsureFree(animate: false). Existing neighbour counts reuse the Trebuchet digit sprites. The server and tutorial are unchanged for this follow-up.
 
 All 25 files matched the isolated client. Ten preview interruptions left no active effects. EditMode passed 32/32 including six new cases. After removing the capture harness, client.slnx built with 331 warnings and 0 errors. Logs in /tmp/houndplay.
+
+### Common secondary opening cue
+
+Direct targets use the standard selection or a per-cell effect that identifies them, such as claws or electric arcs. The secondary highlight uses the distinct difference between OpenedCells and TargetCells, never UpdatedFreeCells. Only after that highlight finishes can those extra tiles play GameCellsOpen.
+
+The eight server calls to Revealer.Reveal map to Bloodhound, ZipZap, ErosionDozer, OpponentBomb, MinefieldScout, Excavator, ChaosDiamond and ChaosScout. All now use ShowCascade, six via ShowReveal. Max variants use the same handlers. DimensionRift swaps cells inside the marked footprint. Trebuchet and ChainReaction close cells. A changed count, flag or cell effect is not a secondary opening. The following clips supersede the earlier Bloodhound and ZipZap results for secondary openings.
+
+[Before and after](visualize/bloodhound/wave/comparison.mp4) · [One-third speed](visualize/bloodhound/wave/slow.mp4) · [Bloodhound](visualize/bloodhound/wave/after.mp4) · [Opponent](visualize/bloodhound/wave/after_remote.mp4) · [Max](visualize/bloodhound/wave/max.mp4) · [Clear](visualize/bloodhound/wave/clear.mp4) · [ZipZap](visualize/bloodhound/wave/zip.mp4)
+
+In the controlled Unity replay, Bloodhound outlined only four diagonal tiles on frames 68–75 and ruptured those tiles on frames 76–78. The same coordinates were verified for the opponent and the clear area. Max had one secondary opening. ZipZap outlined six additional cells after its three contacts, then ruptured all nine. No flags changed. Eighteen preview cancellations left no active objects. All 36 focused EditMode tests passed. The 28 client paths matched the isolated copy. The clean client.slnx build reported 331 warnings and 0 errors. Logs in /tmp/waveplay.
+
+### ErosionDozer follow-up
+
+[First studies](visualize/erosion_dozer/erosion_dozer_variants.gif) · [Round 2](visualize/erosion_dozer/round2/erosion_dozer_variants.gif) · [Comparison](visualize/erosion_dozer/comparison.mp4) · [Own](visualize/erosion_dozer/after.mp4) · [Opponent](visualize/erosion_dozer/after_remote.mp4) · [Five targets](visualize/erosion_dozer/max.mp4) · [Clear](visualize/erosion_dozer/clear.mp4) · [Edge](visualize/erosion_dozer/edge.mp4)
+
+The user chose D, Heave. Controlled Unity playback on the own board selected three tiles on frames 46–55. Soil motion began on frames 56, 58 and 61. The mine exploded on frames 71–86. Only the six additional openings were outlined on frames 87–96 and ruptured on frames 97–100. Four flags stayed put. The red field uses a red tile surface and the shared opening particles remain green. The trailing still of the study does not delay the next action.
+
+The five-target clip uses a synthetic snapshot matching the Max client configuration. The server action currently reads ErosionDozer_Normal.Size for both types. The visual follows actual targets. No server changes were made.
+
+All 14 client paths matched. 18 preview checks, 43 focused EditMode cases passed. Clean client.slnx build with 331 warnings and 0 errors. Logs in /tmp/dozerplay.
+
+### Gravedigger follow-up
+
+[Four directions](visualize/gravedigger/gravedigger_variants.gif) · [Summary sheet](visualize/gravedigger/gravedigger_variants.png). The user chose A, Fresh Mound.
+
+`Gravedigger.png` packs 50 active 96×84 sprites (12 PPU, Apollo palette): 20 dig frames (0.80 s — mound + tombstone rise, two shovel scoops with flying earth clods and dust) followed by 30 settle frames (1.20 s — debris scatter, mound/tombstone sink into landing dust) that play concurrently on a child lifetime while the actual recovered card spawns directly at `GravediggerPosition.Resolve` via `CardActionDraws` + `CardAddSnapshotHandler` + `CardFactory`. Opponent recoveries use `RemoteCard` (card back only) at the opponent's top-center grave spot; local recoveries use `LocalCard` at the bottom-center grave spot. Rapid repeat plays cleanly terminate any previous settle, and match teardown terminates all active effects immediately.
+
+`tools/scripts/check-format.sh` and `UNITY_TEST_FILTER="GamePlay.Tests" tools/scripts/run-tests.sh --skip-backend` passed cleanly: format PASS, ContainerGenerator.Verify PASS, Unity EditMode 151/151 passed (including 4 new `GravediggerTests`), `client.slnx` build PASS with zero warnings on touched files. Logs in `/tmp/mines-leader-tests/20261223-074404`.
+
+### MinefieldScout follow-up
+
+[Four directions](visualize/minefield_scout/minefield_scout_variants.gif) · [Summary sheet](visualize/minefield_scout/minefield_scout_variants.png). The user chose A, Falcon Flyby.
+
+`MinefieldScout.png` packs 35 crisp 32×32 sprites (12 PPU, Apollo palette): 4-frame flapping white scout falcon, ground shadow, 4-frame wind slipstream, 8-frame golden mine-sight ring, 6-frame golden star glint, and 12-frame fluttering feathers. `MinefieldScoutTimeline` infers horizontal (`0°`) or vertical (`90°`) orientation from actual `TargetCells` (supporting Max length and gaps), runs `ShowTargets` primary yellow selection, sweeps the falcon along the line triggering per-cell safe opens (`EnsureFree(animate: true)`) and mine flags (`FlagCell`) in exact flyover order, and then runs the shared secondary `ShowCascade` white outline and `OpenCells` rupture on `OpenedCells \ TargetCells`.
+
+`tools/scripts/check-format.sh` and `UNITY_TEST_FILTER="GamePlay.Tests" tools/scripts/run-tests.sh --skip-backend` passed cleanly: format PASS, ContainerGenerator.Verify PASS, Unity EditMode 154/154 passed (including 3 new `MinefieldScoutTests`), `client.slnx` build PASS with zero warnings on touched files. Logs in `/tmp/mines-leader-tests/20261223-075705`.
+
+### Excavator follow-up
+
+[Four directions](visualize/excavator/excavator_variants.gif) · [Summary sheet](visualize/excavator/excavator_variants.png). The user chose A, Core Auger.
+
+`Excavator.png` packs 39 crisp 40×40 sprites (12 PPU, Apollo palette): 4-frame spinning steel auger with T-handle, churning soil crest, 12-frame center earth debris burst, 8-frame arm dust kick, 8-frame metallic spark burst and 6-frame mine contact hit star. `ExcavatorTimeline` resolves the cross center via coordinate mode (supporting clipped edge crosses, missing-center crosses, and Max radius 3+), computes exact reaches for each active arm, runs `ShowTargets` primary yellow selection, drives radial ring-by-ring opens (`EnsureFree(animate: true)`) and mine flags (`FlagCell`), and then runs the shared secondary `ShowCascade` white outline and `OpenCells` rupture on `OpenedCells \ TargetCells`.
+
+`tools/scripts/check-format.sh` and `UNITY_TEST_FILTER="GamePlay.Tests" tools/scripts/run-tests.sh --skip-backend` passed cleanly: format PASS, ContainerGenerator.Verify PASS, Unity EditMode 157/157 passed (including 3 new `ExcavatorTests`), `client.slnx` build PASS with zero warnings on touched files. Logs in `/tmp/mines-leader-tests/20261223-082613`.
+
+### Sonar follow-up
+
+[Four directions](visualize/sonar/sonar_variants.gif) · [Summary sheet](visualize/sonar/sonar_variants.png). The user chose B, Radar Sweep.
+
+`Sonar.png` packs 11 crisp sprites (12 PPU, Apollo palette): 96×96 circular phosphor-lime radar grid, 96×96 12-o'clock sweep beam with 45° fading trailing wedge, 3 locking corner bracket stages (`24×24`), and 6 phosphor-lime blip frames (`24×24`). `SonarTimeline` computes the bounding-box midpoint and dynamic radar scale of `FlaggedCells`, orders discovered mines clockwise from north (`+Y`), flags each mine via `FlagCell` at the exact beam sweep frame with brackets and blip, and refreshes count-only `UpdatedFreeCells` via `OpenCells` without opening any closed tiles.
+
+`tools/scripts/check-format.sh` and `UNITY_TEST_FILTER="GamePlay.Tests" tools/scripts/run-tests.sh --skip-backend` passed cleanly: format PASS, ContainerGenerator.Verify PASS, Unity EditMode 160/160 passed (including 3 new `SonarTests`), `client.slnx` build PASS with zero warnings on touched files. Logs in `/tmp/mines-leader-tests/20261223-084609`.
+
+### Batch-10 board cards follow-up (16 CardType values with Max)
+
+Ten sequential 4-direction studies presented in Lightbox, covering 10 card families (16 `CardType` enum values):
+
+1. `OpponentBomb` — **B, Falling Bomb** (`OpponentBomb.png`, 24 sprites): cast-iron bomb drops onto the target cell, explodes mines (`ExplodeMines`) or opens safe cells with shared two-stage `ShowCascade` + `OpenCells`.
+2. `ThermalVision` / `_Max` — **B, Thermal Scan** (`ThermalVision.png`, 9 sprites): horizontal cyan/amber scanner bar sweeps top-to-bottom across `TargetCells`, illuminating mines with frames, glow bursts and `CellEffectType.MineHighlight`.
+3. `OpponentFlagErase` / `_Max` — **B, Flag Scorch** (`OpponentFlagErase.png`, 24 sprites): staggered sparks, fire tongues and dark smoke burn away `UnflaggedCells`, with fallback burst when no flags were present.
+4. `OpponentFlagReshuffle` / `_Max` — **B, Dust Twister** (`OpponentFlagReshuffle.png`, 26 sprites): swirling dark smoke cloud, dust ring and orbiting puffs unflag old positions mid-spin and plant new flags as the twister settles.
+5. `MineCluster` / `_Max` — **B, Cluster Mortar** (`MineCluster.png`, 20 sprites): central mortar shell lands with dust, splits into arcing sub-bombs along active cross arms, closes `TakenCells` outward by ring via `EnsureTaken`.
+6. `CarpetBomb` / `_Max` — **C, Stone Roller** (`CarpetBomb.png`, 23 sprites): spinning stone roller detects horizontal (`0 deg`) or vertical (`90 deg`) backend line orientation, kicks earth debris and dust while closing `TakenCells`.
+7. `DimensionRift` — **C, Twin Vortices** (`DimensionRift.png`, 37 sprites): counter-rotating arcane sigil vortices spin simultaneously on both `OwnerPlayer` and `TargetPlayer` boards, synchronizing the swap (`EnsureTaken`, `UnflagCell`, `FlagCell`, `OpenCells`) on `SwapFrame` with void ring, flash and star.
+8. `Smoke` / `_Max` — **C, Ground Vent** (`Smoke.png`, 18 sprites): grey ground puffs and rising smoke plumes erupt outward ring-by-ring across `AffectedCells`, applying `CellEffectType.Smoke`.
+9. `Frost` / `_Max` — **A, Ice Spikes** (`Frost.png`, 33 sprites): central ice spikes and shatter mist erupt while per-cell growing crystals and frost flashes expand outward across `AffectedCells`, applying `CellEffectType.Frost`.
+10. `Blackout` / `_Max` — **C, Shadow Swarm** (`Blackout.png`, 21 sprites): imploding void ring and curving violet shadow wisps converge onto `AffectedCells` with void smoke puffs, applying `CellEffectType.Blackout` (safely handling null/empty `AffectedCells`).
+
+`tools/scripts/check-format.sh` and `UNITY_TEST_FILTER="GamePlay.Tests" tools/scripts/run-tests.sh --skip-backend` passed cleanly: format PASS, ContainerGenerator.Verify PASS, Unity EditMode 183/183 passed (+23 new tests across 10 test suites), `client.slnx` build PASS (186 game / 13 framework FWR warnings, 0 new warnings). Logs in `/tmp/mines-leader-tests/20261223-092123`.
+
+### Batch-20 remaining board cards follow-up (100% board-card coverage)
+
+Ten sequential 4-direction studies presented in Lightbox. All 7 remaining board-targeting cards were approved and implemented; 3 non-board cards (`Medic`, `Shield`, `TrebuchetAimer`) were deferred per user feedback because they apply to the player/HUD rather than board tiles:
+
+1. `FogOfWar` / `_Max` — **C, Seam Mist** (`FogOfWar.png`, 18 sprites): pale ground wisps and rising seam mist expand ring-by-ring across `AffectedCells`, applying `CellEffectType.Fog`.
+2. `ChaosFog` — **B, Chaotic Breaches** (`ChaosFog.png`, 16 sprites): after `PlayDiceRoll`, irregular arcane breaches erupt into dark smoke across `AffectedCells`, applying `CellEffectType.Smoke`.
+3. `FortuneBlast` — **B, Jackpot Coins** (`FortuneBlast.png`, 16 sprites): after `PlayDiceRoll`, spinning gold coins drop onto `TakenCells` with golden hit stars and sparks, closing cells via `EnsureTaken` before `OpenCells`.
+4. `ChaosDiamond` — **D, Prism Pulse** (`ChaosDiamond.png`, 15 sprites): after `PlayDiceRoll`, an expanding cyan/white diamond prism outline + ice flash sweeps outward from center, flagging mines and opening direct safe cells before shared two-stage `ShowCascade` + `OpenCells`.
+5. `ChaosScout` — **D, Rolling Die** (`ChaosScout.png`, 18 sprites): after `PlayDiceRoll`, a bouncing spinning die rolls along horizontal or vertical `TargetCells`, kicking earth dust on safe opens and gold sparks on flagged mines before shared `ShowCascade` + `OpenCells`.
+6. `FortuneCookie` — **C, Golden Pillars** (`FortuneCookie.png`, 7 sprites): after `PlayDiceRoll`, staggered warm golden light shafts + impact stars illuminate each mine in `AffectedCells` with `CellEffectType.MineHighlight`.
+7. `Purge` — **D, Emerald Cleanse** (`Purge.png`, 21 sprites): an emerald shockwave ring and flash expand from the center of debuffed cells with lime cleanse stars over each affected cell (or a center board pulse if no debuffs are active).
+
+`tools/scripts/check-format.sh` and `UNITY_TEST_FILTER="GamePlay.Tests" tools/scripts/run-tests.sh --skip-backend` passed cleanly: format PASS, ContainerGenerator.Verify PASS, Unity EditMode 196/196 passed (+13 new tests + updated `CardBoardPlaybackTests`), `client.slnx` build PASS (186 game / 13 framework FWR warnings, 0 new warnings). Logs in `/tmp/mines-leader-tests/20261223-094933`.

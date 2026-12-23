@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 0ec2664535e6f40d4dba036513093450
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.ChaosFogView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"1b5c273eac0127e5da2be70b557fa1c6\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

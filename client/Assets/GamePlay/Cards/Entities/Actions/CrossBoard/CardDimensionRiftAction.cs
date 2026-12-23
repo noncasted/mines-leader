@@ -90,61 +90,45 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.DimensionRift>
         {
-            public Snapshot(IBoardCellsAnimator animator)
+            public Snapshot(IGameContext context, ICardVfxFactory factory, IBoardCellsAnimator animator)
             {
+                _context = context;
+                _factory = factory;
                 _animator = animator;
             }
 
+            private readonly IGameContext _context;
+            private readonly ICardVfxFactory _factory;
             private readonly IBoardCellsAnimator _animator;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.DimensionRift payload)
             {
-                if (payload.TargetCells.Count > 0)
+                lifetime.Token.ThrowIfCancellationRequested();
+
+                var owner = _context.GetPlayer(payload.OwnerPlayer);
+                var target = _context.GetPlayer(payload.TargetPlayer);
+                var timeline = new DimensionRiftTimeline(owner.Board, target.Board, _animator, payload);
+
+                await timeline.Select(lifetime);
+
+                if (timeline.End > 0)
                 {
-                    await UniTask.WhenAll(
-                        _animator.ShowTargets(lifetime, payload.TargetPlayer, payload.TargetCells),
-                        _animator.ShowTargets(lifetime, payload.OwnerPlayer, payload.TargetCells));
+                    var prefab = GamePlayPrefabs.DimensionRift;
+                    var effect = lifetime.Child();
+
+                    try
+                    {
+                        await Take().Play(effect, timeline, Take);
+                    }
+                    finally
+                    {
+                        effect.Terminate();
+                    }
+
+                    DimensionRiftView Take() => _factory.Create(effect, prefab, Vector2.zero);
                 }
 
-                await Apply(
-                    lifetime,
-                    payload.OwnerPlayer,
-                    payload.OwnerTakenCells,
-                    payload.OwnerFlaggedCells,
-                    payload.OwnerUnflaggedCells,
-                    payload.OwnerOpenedCells,
-                    payload.OwnerUpdatedFreeCells);
-
-                await Apply(
-                    lifetime,
-                    payload.TargetPlayer,
-                    payload.TargetTakenCells,
-                    payload.TargetFlaggedCells,
-                    payload.TargetUnflaggedCells,
-                    payload.TargetOpenedCells,
-                    payload.TargetUpdatedFreeCells);
-            }
-
-            private async UniTask Apply(
-                IReadOnlyLifetime lifetime,
-                Guid player,
-                IReadOnlyList<Position> taken,
-                IReadOnlyList<Position> flagged,
-                IReadOnlyList<Position> unflagged,
-                IReadOnlyList<OpenedCell> opened,
-                IReadOnlyList<OpenedCell> updatedFreeCells)
-            {
-                foreach (var position in taken)
-                    _animator.EnsureTaken(player, position);
-
-                foreach (var position in unflagged)
-                    _animator.UnflagCell(player, position);
-
-                foreach (var position in flagged)
-                    _animator.FlagCell(player, position);
-
-                await _animator.OpenCells(lifetime, player, opened);
-                await _animator.OpenCells(lifetime, player, updatedFreeCells);
+                await timeline.Finish(lifetime);
             }
         }
     }

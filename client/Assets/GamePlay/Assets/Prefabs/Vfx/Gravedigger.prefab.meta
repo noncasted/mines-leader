@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 9a4f2c81d60e47b38519c2e04f7a3d85
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.GravediggerView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"4e9a1c72b85f40329d61a3f07c2e8b54\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

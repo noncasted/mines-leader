@@ -62,8 +62,8 @@ namespace GamePlay.Cards
                 if (payload.TargetCells.Count > 0)
                     await _animation.Play(lifetime, payload.TargetPlayer, payload.TargetCells);
 
-                // ExplodeCell opens the mine immediately. Keep it covered until the shared discharge clears.
-                lifetime.Token.ThrowIfCancellationRequested();
+                // The arcs already mark the direct hits. Outline only the cells opened by the cascade.
+                await _animator.ShowCascade(lifetime, payload.TargetPlayer, payload.TargetCells, payload.OpenedCells);
                 await _animator.OpenCells(lifetime, payload.TargetPlayer, payload.UpdatedFreeCells);
             }
         }

@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: ce5cd2c1fd23283dfa6e006793ce448a
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.OpponentBombView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"3d289c63ce54b4b01ffc5521746d8dc8\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

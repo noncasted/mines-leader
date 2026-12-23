@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: b0ea394aa80dcb76ee3327db2c39fe3f
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.OpponentFlagEraseView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"f07f3d2f19f3e6f3a35712b245dd6680\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

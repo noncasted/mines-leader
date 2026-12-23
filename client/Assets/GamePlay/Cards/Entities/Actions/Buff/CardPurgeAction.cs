@@ -1,9 +1,9 @@
-using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using GamePlay.Boards;
 using GamePlay.Loop;
 using Internal;
 using Shared;
+using UnityEngine;
 
 namespace GamePlay.Cards
 {
@@ -34,27 +34,43 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.Purge>
         {
-            public Snapshot(IBoardCellsAnimator animator, IGameContext context)
+            public Snapshot(IBoardCellsAnimator animator, IGameContext context, ICardVfxFactory factory)
             {
                 _animator = animator;
                 _context = context;
+                _factory = factory;
             }
 
             private readonly IBoardCellsAnimator _animator;
             private readonly IGameContext _context;
+            private readonly ICardVfxFactory _factory;
 
-            public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Purge payload)
+            public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Purge payload)
             {
-                // The individual EffectRemoved records follow CardUse. Highlight each affected cell once.
+                lifetime.Token.ThrowIfCancellationRequested();
+
+                // The individual EffectRemoved records follow CardUse. Highlight and pulse affected cells once.
                 var board = _context.GetPlayer(payload.TargetPlayer).Board;
-                var positions = new List<Position>();
-                foreach (var cell in board.Cells.Values)
+                var timeline = new PurgeTimeline(board, _animator, payload);
+
+                await timeline.Select(lifetime);
+
+                if (timeline.End == 0)
+                    return;
+
+                var prefab = GamePlayPrefabs.Purge;
+                var effect = lifetime.Child();
+
+                try
                 {
-                    if (cell.Effects.Active.Count > 0)
-                        positions.Add(cell.BoardPosition.ToPosition());
+                    await Take().Play(effect, timeline, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
                 }
 
-                return _animator.ShowTargets(lifetime, payload.TargetPlayer, positions);
+                PurgeView Take() => _factory.Create(effect, prefab, Vector2.zero);
             }
         }
     }

@@ -23,9 +23,10 @@ the rectangles and pivots in the checked-in PNG metadata. Keep the row layout in
 Frames start at zero and last 50 ms each. With three mines the contacts land on frames 7, 14 and 21.
 The bolt starts descending on frame 21. The arcs thicken on frame 23, all mines discharge from
 frame 24 and the bolt strikes the middle mine on frame 25. The arcs clear on frame 27 and the
-last sparks fade through frame 32. Unity applies the updated cells together at frame 33 (1.65 s).
+last sparks fade through frame 32. At frame 33 (1.65 s) Unity outlines any cells opened beyond
+the chain, then opens the tiles and updates neighbouring counts. With no cascade the update is immediate.
 The concept animation starts opening the targets on frame 31 and holds the result through frame 47.
 
-For N targets, the final contact falls on frame 7 × N and playback ends 12 frames later.
+For N targets, the final contact falls on frame 7 × N and the lightning ends 12 frames later.
 The bolt uses the target at zero-based index `N / 2` with integer division. A single target receives
 the same final strike without a connecting arc.

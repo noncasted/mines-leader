@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: GamePlay
   m_EditorClassIdentifier: Internal::Internal.PrefabGroupAsset
   _entries:
+  - _name: Blackout
+    _prefab: {fileID: 846789753427000001, guid: e96a6654ef67eb21b38e27ad7b8d32ca, type: 3}
+    _componentType: GamePlay.Cards.BlackoutView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
   - _name: Bloodhound
     _prefab: {fileID: 846789753423820001, guid: dd93a18596dd4e69ad1b5d76699defe5, type: 3}
     _componentType: GamePlay.Cards.BloodhoundView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
@@ -22,6 +25,9 @@ MonoBehaviour:
   - _name: CardRemote
     _prefab: {fileID: 1821949025946242532, guid: 31b7b026bb3ecd47fb52d58ca1e3f05f, type: 3}
     _componentType: GamePlay.Cards.CardScopeEntity, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: CarpetBomb
+    _prefab: {fileID: 846789753426600001, guid: c4b6913f4003f24492c4fb72480290a9, type: 3}
+    _componentType: GamePlay.Cards.CarpetBombView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
   - _name: CellOpponent
     _prefab: {fileID: 8473320772725604171, guid: 4bd9a26f81c7473f9e0a5c63d2184b7e, type: 3}
     _componentType: GamePlay.Boards.CellView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
@@ -31,9 +37,69 @@ MonoBehaviour:
   - _name: ChainReaction
     _prefab: {fileID: 842019483726150001, guid: 09cb14b7fa6348b4bfe9f3c1ff7f9fab, type: 3}
     _componentType: GamePlay.Cards.ChainReactionView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: ChaosDiamond
+    _prefab: {fileID: 846789753428400001, guid: 86a8e5810de9235638986043f9ff575b, type: 3}
+    _componentType: GamePlay.Cards.ChaosDiamondView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: ChaosFog
+    _prefab: {fileID: 846789753428200001, guid: 0ec2664535e6f40d4dba036513093450, type: 3}
+    _componentType: GamePlay.Cards.ChaosFogView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: ChaosScout
+    _prefab: {fileID: 846789753428500001, guid: 47e95e2d7e9b153e82e129582f18c112, type: 3}
+    _componentType: GamePlay.Cards.ChaosScoutView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: DimensionRift
+    _prefab: {fileID: 846789753426700001, guid: b8e107d9c0e651d224fac61d92e445f2, type: 3}
+    _componentType: GamePlay.Cards.DimensionRiftView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: ErosionDozer
+    _prefab: {fileID: 846789753424530001, guid: df182e0a8bbb4762907b39ce176aeb16, type: 3}
+    _componentType: GamePlay.Cards.ErosionDozerView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: Excavator
+    _prefab: {fileID: 846789753425300001, guid: 5f9a3d17e48c4260b715a9c2e8d4f036, type: 3}
+    _componentType: GamePlay.Cards.ExcavatorView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
   - _name: FloatingText
     _prefab: {fileID: 5837201948372615001, guid: 3f8c1b6a52d74e0d9a1c7f4b28e60d31, type: 3}
     _componentType: GamePlay.Services.GameFloatingTextView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: FogOfWar
+    _prefab: {fileID: 846789753428100001, guid: 8b70f222b42661a914776637272f32af, type: 3}
+    _componentType: GamePlay.Cards.FogOfWarView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: FortuneBlast
+    _prefab: {fileID: 846789753428300001, guid: ae08b1fe47b7447c322e2978ad5d60cd, type: 3}
+    _componentType: GamePlay.Cards.FortuneBlastView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: FortuneCookie
+    _prefab: {fileID: 846789753428600001, guid: 84aeed178e15cdf9982c987dfa309418, type: 3}
+    _componentType: GamePlay.Cards.FortuneCookieView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: Frost
+    _prefab: {fileID: 846789753426900001, guid: 82eb3be0351be069a01c468d23a4e62a, type: 3}
+    _componentType: GamePlay.Cards.FrostView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: Gravedigger
+    _prefab: {fileID: 846789753425100001, guid: 9a4f2c81d60e47b38519c2e04f7a3d85, type: 3}
+    _componentType: GamePlay.Cards.GravediggerView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: MineCluster
+    _prefab: {fileID: 846789753426500001, guid: 926b5310b8bfd769face160d62d829a1, type: 3}
+    _componentType: GamePlay.Cards.MineClusterView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: MinefieldScout
+    _prefab: {fileID: 846789753425200001, guid: 6e1d9b47c52a4f038b74d2a91c6e8f25, type: 3}
+    _componentType: GamePlay.Cards.MinefieldScoutView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: OpponentBomb
+    _prefab: {fileID: 846789753426100001, guid: ce5cd2c1fd23283dfa6e006793ce448a, type: 3}
+    _componentType: GamePlay.Cards.OpponentBombView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: OpponentFlagErase
+    _prefab: {fileID: 846789753426300001, guid: b0ea394aa80dcb76ee3327db2c39fe3f, type: 3}
+    _componentType: GamePlay.Cards.OpponentFlagEraseView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: OpponentFlagReshuffle
+    _prefab: {fileID: 846789753426400001, guid: 09ee5db9669368039e7d0ad3f97e4705, type: 3}
+    _componentType: GamePlay.Cards.OpponentFlagReshuffleView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: Purge
+    _prefab: {fileID: 846789753428700001, guid: e420513afd555f983f147093026b6e64, type: 3}
+    _componentType: GamePlay.Cards.PurgeView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: Smoke
+    _prefab: {fileID: 846789753426800001, guid: 5902b77274ec6b4d3e68d00a10839775, type: 3}
+    _componentType: GamePlay.Cards.SmokeView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: Sonar
+    _prefab: {fileID: 846789753425400001, guid: 2f7a4c89b51e43d69c08a4f2e6b1d953, type: 3}
+    _componentType: GamePlay.Cards.SonarView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - _name: ThermalVision
+    _prefab: {fileID: 846789753426200001, guid: 213ed610b45663aefc622bcd4a846382, type: 3}
+    _componentType: GamePlay.Cards.ThermalVisionView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
   - _name: Trebuchet
     _prefab: {fileID: 846789753421410001, guid: c46b87f05bc34c6aab27335569d7dacf, type: 3}
     _componentType: GamePlay.Cards.TrebuchetView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null

@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 86a8e5810de9235638986043f9ff575b
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.ChaosDiamondView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"e15f95b8efe935d7aa6527736bbe5203\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

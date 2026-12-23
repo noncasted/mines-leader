@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 84aeed178e15cdf9982c987dfa309418
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.FortuneCookieView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"fc8f5136d72d18e3b33d0302693bb913\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

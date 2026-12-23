@@ -33,20 +33,37 @@ namespace GamePlay.Cards
         {
             await animator.ShowTargets(lifetime, player, targets);
 
+            await animator.ShowCascade(lifetime, player, targets, opened);
+        }
+
+        public static async UniTask<IReadOnlyList<OpenedCell>> ShowCascade(
+            this IBoardCellsAnimator animator,
+            IReadOnlyLifetime lifetime,
+            Guid player,
+            IReadOnlyList<Position> targets,
+            IReadOnlyList<OpenedCell> opened)
+        {
+            lifetime.Token.ThrowIfCancellationRequested();
+
             // Only a cascade beyond the selected area needs a second wave. Neighbour counts update silently.
             var seen = new HashSet<Position>(targets);
-            var cascade = new List<Position>();
+            var positions = new List<Position>();
+            var cascade = new List<OpenedCell>();
 
             foreach (var cell in opened)
             {
-                if (seen.Add(cell.Position))
-                    cascade.Add(cell.Position);
+                if (seen.Add(cell.Position) == false)
+                    continue;
+
+                positions.Add(cell.Position);
+                cascade.Add(cell);
             }
 
             if (cascade.Count > 0)
-                await animator.PlayActionAnimation(lifetime, player, cascade);
+                await animator.PlayActionAnimation(lifetime, player, positions);
 
             lifetime.Token.ThrowIfCancellationRequested();
+            return cascade;
         }
 
         public static async UniTask ExplodeMines(

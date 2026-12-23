@@ -48,28 +48,54 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.FortuneBlast>
         {
-            public Snapshot(IBoardCellsAnimator animator, IGameRandom random, IGameContext context)
+            public Snapshot(
+                IBoardCellsAnimator animator,
+                IGameRandom random,
+                IGameContext context,
+                ICardVfxFactory factory)
             {
                 _animator = animator;
                 _random = random;
                 _context = context;
+                _factory = factory;
             }
 
             private readonly IGameRandom _random;
             private readonly IGameContext _context;
             private readonly IBoardCellsAnimator _animator;
+            private readonly ICardVfxFactory _factory;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.FortuneBlast payload)
             {
+                lifetime.Token.ThrowIfCancellationRequested();
+
                 var isOwned = _context.Self.Id == payload.TargetPlayer;
                 await _random.PlayDiceRoll(lifetime, payload.ActualSize, isOwned);
+                lifetime.Token.ThrowIfCancellationRequested();
 
-                await _animator.ShowTargets(lifetime, payload.TargetPlayer, payload.TargetCells);
+                var player = _context.GetPlayer(payload.TargetPlayer);
+                var timeline = new FortuneBlastTimeline(player.Board, _animator, payload);
 
-                foreach (var position in payload.TakenCells)
-                    _animator.EnsureTaken(payload.TargetPlayer, position);
+                await timeline.Select(lifetime);
 
-                await _animator.OpenCells(lifetime, payload.TargetPlayer, payload.UpdatedFreeCells);
+                if (timeline.End > 0)
+                {
+                    var prefab = GamePlayPrefabs.FortuneBlast;
+                    var effect = lifetime.Child();
+
+                    try
+                    {
+                        await Take().Play(effect, timeline, Take);
+                    }
+                    finally
+                    {
+                        effect.Terminate();
+                    }
+
+                    FortuneBlastView Take() => _factory.Create(effect, prefab, Vector2.zero);
+                }
+
+                await timeline.Finish(lifetime);
             }
         }
 

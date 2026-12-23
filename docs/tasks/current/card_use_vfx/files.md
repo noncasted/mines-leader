@@ -176,3 +176,20 @@ Only the changes for card use are listed. The shared knowledge base also has con
 - [client/Assets/GamePlay/Tests/Cards/BloodhoundTests.cs](../../../../client/Assets/GamePlay/Tests/Cards/BloodhoundTests.cs)
 - [client/Assets/GamePlay/Tests/Cards/BloodhoundTests.cs.meta](../../../../client/Assets/GamePlay/Tests/Cards/BloodhoundTests.cs.meta)
 - [client/Assets/Menu/Common/MenuScopeExtensions.cs](../../../../client/Assets/Menu/Common/MenuScopeExtensions.cs)
+
+### ErosionDozer D, Heave
+
+- [client/Assets/Art/Game/Vfx/ErosionDozer.png](../../../../client/Assets/Art/Game/Vfx/ErosionDozer.png)
+- [client/Assets/Art/Game/Vfx/ErosionDozer.png.meta](../../../../client/Assets/Art/Game/Vfx/ErosionDozer.png.meta)
+- [client/Assets/Common/Internal/Runtime/Catalogues/Prefabs/GamePlay.asset](../../../../client/Assets/Common/Internal/Runtime/Catalogues/Prefabs/GamePlay.asset)
+- [client/Assets/GamePlay/Assets/Generated/GamePlayPrefabs.cs](../../../../client/Assets/GamePlay/Assets/Generated/GamePlayPrefabs.cs)
+- [client/Assets/GamePlay/Assets/Prefabs/Vfx/ErosionDozer.prefab](../../../../client/Assets/GamePlay/Assets/Prefabs/Vfx/ErosionDozer.prefab)
+- [client/Assets/GamePlay/Assets/Prefabs/Vfx/ErosionDozer.prefab.meta](../../../../client/Assets/GamePlay/Assets/Prefabs/Vfx/ErosionDozer.prefab.meta)
+- [client/Assets/GamePlay/Cards/Entities/Actions/Common/CardActionSyncRegistrationExtensions.cs](../../../../client/Assets/GamePlay/Cards/Entities/Actions/Common/CardActionSyncRegistrationExtensions.cs)
+- [client/Assets/GamePlay/Cards/Entities/Actions/Scout/CardErosionDozerAction.cs](../../../../client/Assets/GamePlay/Cards/Entities/Actions/Scout/CardErosionDozerAction.cs)
+- [client/Assets/GamePlay/Cards/Entities/Actions/Scout/ErosionDozerTimeline.cs](../../../../client/Assets/GamePlay/Cards/Entities/Actions/Scout/ErosionDozerTimeline.cs)
+- [client/Assets/GamePlay/Cards/Entities/Actions/Scout/ErosionDozerTimeline.cs.meta](../../../../client/Assets/GamePlay/Cards/Entities/Actions/Scout/ErosionDozerTimeline.cs.meta)
+- [client/Assets/GamePlay/Cards/Entities/Actions/Scout/ErosionDozerView.cs](../../../../client/Assets/GamePlay/Cards/Entities/Actions/Scout/ErosionDozerView.cs)
+- [client/Assets/GamePlay/Cards/Entities/Actions/Scout/ErosionDozerView.cs.meta](../../../../client/Assets/GamePlay/Cards/Entities/Actions/Scout/ErosionDozerView.cs.meta)
+- [client/Assets/GamePlay/Tests/Cards/ErosionDozerTests.cs](../../../../client/Assets/GamePlay/Tests/Cards/ErosionDozerTests.cs)
+- [client/Assets/GamePlay/Tests/Cards/ErosionDozerTests.cs.meta](../../../../client/Assets/GamePlay/Tests/Cards/ErosionDozerTests.cs.meta)

@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: df182e0a8bbb4762907b39ce176aeb16
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.ErosionDozerView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"b3fc9162330c449b97920d6a7ebebfda\"\n  }\n}"
+  assetBundleName:
+  assetBundleVariant:

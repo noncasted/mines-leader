@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 82eb3be0351be069a01c468d23a4e62a
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.FrostView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"e11bd14f742b1fcc5204b2b726dd0dcc\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

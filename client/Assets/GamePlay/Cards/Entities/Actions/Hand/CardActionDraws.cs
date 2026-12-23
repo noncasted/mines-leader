@@ -8,14 +8,15 @@ namespace GamePlay.Cards
     public sealed class CardActionDraws
     {
         private readonly HashSet<PlayerSnapshotRecord.CardAdd> _draws = new();
+        private readonly HashSet<PlayerSnapshotRecord.CardAdd> _graveDraws = new();
 
         public void Observe(SharedMoveSnapshot snapshot)
         {
             foreach (var record in snapshot.Records)
             {
-                if (record is PlayerSnapshotRecord.CardUse)
+                if (record is PlayerSnapshotRecord.CardUse use)
                 {
-                    RememberDraws(snapshot);
+                    RememberDraws(snapshot, IsGravedigger(use.Data));
                     return;
                 }
             }
@@ -23,17 +24,39 @@ namespace GamePlay.Cards
 
         public bool Take(PlayerSnapshotRecord.CardAdd record)
         {
+            return Take(record, out _);
+        }
+
+        public bool Take(PlayerSnapshotRecord.CardAdd record, out bool fromGrave)
+        {
+            fromGrave = _graveDraws.Remove(record);
             return _draws.Remove(record);
         }
 
-        private void RememberDraws(SharedMoveSnapshot snapshot)
+        private void RememberDraws(SharedMoveSnapshot snapshot, bool fromGrave)
         {
             // MirrorMatch can place the copied action's draws before its own CardUse.
             foreach (var record in snapshot.Records)
             {
                 if (record is PlayerSnapshotRecord.CardAdd { IsStash: false } draw)
+                {
                     _draws.Add(draw);
+
+                    if (fromGrave == true)
+                        _graveDraws.Add(draw);
+                }
             }
+        }
+
+        private static bool IsGravedigger(ICardActionData data)
+        {
+            if (data is CardActionSnapshot.Gravedigger)
+                return true;
+
+            if (data is CardActionSnapshot.MirrorMatch mirror && mirror.CopiedAction != null)
+                return IsGravedigger(mirror.CopiedAction);
+
+            return false;
         }
     }
 }

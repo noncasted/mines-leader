@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 09ee5db9669368039e7d0ad3f97e4705
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.OpponentFlagReshuffleView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"49f60c0322a3b4993a12bd4603e996e8\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

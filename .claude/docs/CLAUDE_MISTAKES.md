@@ -954,3 +954,13 @@ The pause plate had a red face and transparent areas behind the tutorial text. A
 cropped the board. Inspect the rendered overlay at 4:3 and 16:9 with a long hint and a card in hand.
 Verify the opaque panel, exit button, outermost cells and target marker together. A world-space canvas
 needs camera framing that preserves the authored width on narrow screens.
+
+## Lesson 30: Preserve the board's two selection animations in custom card effects
+
+Bloodhound and ZipZap made the direct hits visible but skipped the secondary outline on cells opened
+by the cascade. For every new card, use the standard primary selection unless the effect clearly marks
+each direct target. Await `CardBoardPlayback.ShowCascade` for the remaining newly opened cells before
+their standard tile rupture. Use `ShowReveal` when both selections are standard. Derive the cascade from
+`OpenedCells` minus `TargetCells`. Using `UpdatedFreeCells` would also mark neighbours with only a count
+change. Test a direct hit, a cascade cell and a count-only neighbour together, then cancel during the
+outline and verify that no later opening runs. See `GAMEPLAY.md`, Board selection and opening.

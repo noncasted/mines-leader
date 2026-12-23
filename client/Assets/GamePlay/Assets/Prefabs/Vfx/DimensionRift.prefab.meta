@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: b8e107d9c0e651d224fac61d92e445f2
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.DimensionRiftView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"8953d5689af21008d7fe5f020963e4d2\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

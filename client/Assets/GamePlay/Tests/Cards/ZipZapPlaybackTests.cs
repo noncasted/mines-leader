@@ -20,11 +20,14 @@ namespace GamePlay.Tests
         {
             _lifetime = new Lifetime();
             _probe = new Probe();
+            var targets = new[] { new Position(4, 2), new Position(2, 1), new Position(3, 2) };
+            var direct = Array.ConvertAll(targets, position => new OpenedCell { Position = position });
             _payload = new CardActionSnapshot.ZipZap
             {
                 TargetPlayer = Guid.NewGuid(),
-                TargetCells = new[] { new Position(4, 2), new Position(2, 1), new Position(3, 2) },
-                UpdatedFreeCells = new[] { new OpenedCell { Position = new Position(4, 2), MinesAround = 2 } }
+                TargetCells = targets,
+                OpenedCells = direct,
+                UpdatedFreeCells = direct
             };
         }
 
@@ -62,6 +65,41 @@ namespace GamePlay.Tests
             play.GetAwaiter().GetResult();
 
             Assert.AreEqual(1, _probe.Opens);
+            Assert.AreEqual(0, _probe.Waves);
+            Assert.AreSame(_payload.UpdatedFreeCells, _probe.Opened);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AfterDischarge_OutlineOnlyNewCellsBeforeOpening(bool cancelDuringOutline)
+        {
+            var first = new OpenedCell { Position = new Position(4, 1) };
+            var second = new OpenedCell { Position = new Position(3, 1) };
+            var neighbour = new OpenedCell { Position = new Position(2, 2), MinesAround = 2 };
+            var direct = _payload.OpenedCells;
+            _payload.OpenedCells = new[] { first, direct[0], second, direct[1], first, direct[2] };
+            _payload.UpdatedFreeCells = new[] { direct[0], direct[1], direct[2], first, second, neighbour };
+
+            var play = Start();
+            Assert.AreEqual(0, _probe.Waves);
+            _probe.Finish();
+            Assert.AreEqual(1, _probe.Waves);
+            CollectionAssert.AreEqual(new[] { first.Position, second.Position }, _probe.Cascade);
+            Assert.AreEqual(0, _probe.Opens);
+
+            if (cancelDuringOutline)
+                _lifetime.Terminate();
+
+            _probe.FinishWave();
+            if (cancelDuringOutline)
+            {
+                Assert.Throws<OperationCanceledException>(() => play.GetAwaiter().GetResult());
+                Assert.AreEqual(0, _probe.Opens);
+                return;
+            }
+
+            play.GetAwaiter().GetResult();
+            Assert.AreEqual(1, _probe.Opens);
             Assert.AreSame(_payload.UpdatedFreeCells, _probe.Opened);
         }
 
@@ -90,9 +128,12 @@ namespace GamePlay.Tests
         private sealed class Probe : IZipZapAnimation, IZipZapFeedback, IBoardCellsAnimator
         {
             private readonly UniTaskCompletionSource _end = new();
+            private readonly UniTaskCompletionSource _wave = new();
 
             public Guid Player { get; private set; }
             public IReadOnlyList<Position> Route { get; private set; }
+            public IReadOnlyList<Position> Cascade { get; private set; }
+            public int Waves { get; private set; }
             public IReadOnlyList<OpenedCell> Opened { get; private set; }
             public int Opens { get; private set; }
             public int Impacts { get; private set; }
@@ -106,6 +147,7 @@ namespace GamePlay.Tests
             }
 
             public void Finish() => _end.TrySetResult();
+            public void FinishWave() => _wave.TrySetResult();
             public void Impact() => Impacts++;
             public void Discharge() => Discharges++;
 
@@ -121,7 +163,12 @@ namespace GamePlay.Tests
                 => throw new NotSupportedException();
 
             public UniTask PlayActionAnimation(IReadOnlyLifetime lifetime, Guid targetPlayer, IReadOnlyList<Position> positions)
-                => throw new NotSupportedException();
+            {
+                Assert.AreEqual(Player, targetPlayer);
+                Waves++;
+                Cascade = positions;
+                return _wave.Task;
+            }
 
             public UniTask ExplodeCell(Guid targetPlayer, Position position, CellExplosionType type)
                 => throw new NotSupportedException();

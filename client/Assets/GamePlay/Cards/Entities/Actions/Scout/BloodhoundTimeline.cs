@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using GamePlay.Boards;
 using Internal;
 using Shared;
@@ -11,6 +12,7 @@ namespace GamePlay.Cards
     {
         public BloodhoundTimeline(IBoard board, CardActionSnapshot.Bloodhound payload)
         {
+            _payload = payload;
             var targets = payload.TargetCells;
             var min = targets[0].ToVector();
             var max = min;
@@ -48,9 +50,8 @@ namespace GamePlay.Cards
             foreach (var cell in payload.OpenedCells)
             {
                 var pos = cell.Position;
-                var frame = reveal.TryGetValue(pos, out var delay) ? delay : CascadeDelay;
-                _opened.Add((Resolve(pos), Detonation + frame, cell.MinesAround));
-                opened.Add(pos);
+                if (opened.Add(pos) && reveal.TryGetValue(pos, out var delay))
+                    _opened.Add((Resolve(pos), Detonation + delay, cell.MinesAround));
             }
 
             foreach (var cell in payload.UpdatedFreeCells)
@@ -64,9 +65,10 @@ namespace GamePlay.Cards
 
         public const int Detonation = 17;
         public const int CountStart = Detonation + 5;
-        public const int CascadeStart = Detonation + CascadeDelay;
+        public const int CascadeStart = Detonation + 6;
         public const int FrameCount = 38;
-        private const int CascadeDelay = 6;
+
+        private readonly CardActionSnapshot.Bloodhound _payload;
 
         private readonly List<(IBoardCell Cell, int Strike)> _targets = new();
         private readonly List<IBoardCell> _mines = new();
@@ -84,7 +86,7 @@ namespace GamePlay.Cards
             lifetime.Token.ThrowIfCancellationRequested();
 
             // Traverse crossed beats so slow frames cannot skip or repeat a detonation or a reveal.
-            for (var beat = Mathf.Max(_previous + 1, Detonation); beat <= Mathf.Min(frame, CascadeStart); beat++)
+            for (var beat = Mathf.Max(_previous + 1, Detonation); beat <= Mathf.Min(frame, CountStart); beat++)
             {
                 if (beat == Detonation)
                 {
@@ -106,6 +108,15 @@ namespace GamePlay.Cards
             }
 
             _previous = frame;
+        }
+
+        public async UniTask RevealCascade(IReadOnlyLifetime lifetime, IBoardCellsAnimator animator)
+        {
+            var player = _payload.TargetPlayer;
+            var cells = await animator.ShowCascade(lifetime, player, _payload.TargetCells, _payload.OpenedCells);
+
+            if (cells.Count > 0)
+                await animator.OpenCells(lifetime, player, cells);
         }
 
         // Project any footprint onto the five strokes of the study, independently of hidden contents.

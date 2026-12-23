@@ -27,7 +27,9 @@ namespace GamePlay.Tests
         public void SetUp()
         {
             _lifetime = new Lifetime();
-            _context = new FakeGameContext(new FakePlayer(Guid.NewGuid(), null), new FakePlayer(Guid.NewGuid(), null));
+            _context = new FakeGameContext(
+                new FakePlayer(Guid.NewGuid(), FakeBoard.Match(Vector2.zero)),
+                new FakePlayer(Guid.NewGuid(), FakeBoard.Match(Vector2.zero)));
             _board = new BoardProbe();
             _die = new Die();
         }
@@ -41,7 +43,18 @@ namespace GamePlay.Tests
         [Test]
         public void Diamond_AwaitsDie_OnlyCascadePulsesBeyondTheTarget()
         {
-            var play = StartDiamond();
+            var opened = new[] { new OpenedCell { Position = First }, new OpenedCell { Position = Spread } };
+            var payload = new CardActionSnapshot.ChaosDiamond
+            {
+                TargetPlayer = _context.Self.Id,
+                ActualSize = 3,
+                TargetCells = new[] { First, Second },
+                OpenedCells = opened,
+                FlaggedCells = new[] { Second },
+                UpdatedFreeCells = opened
+            };
+
+            var play = RunDiamondWithoutPrefab(payload);
             Assert.IsEmpty(_board.Events);
             Assert.AreEqual(3, _die.Result);
             Assert.IsTrue(_die.IsOwned);
@@ -51,7 +64,7 @@ namespace GamePlay.Tests
 
             CollectionAssert.AreEqual(new[]
             {
-                $"target {First}", $"target {Second}", $"action {Spread}", $"flag {Second}", "open"
+                $"target {First}", $"target {Second}", $"flag {Second}", $"action {Spread}", "open"
             }, _board.Events);
             Assert.AreEqual(_context.Self.Id, _board.Player);
         }
@@ -94,10 +107,22 @@ namespace GamePlay.Tests
             CollectionAssert.AreEqual(new[] { $"impact {First}" }, _board.Events);
         }
 
+        private async UniTask RunDiamondWithoutPrefab(CardActionSnapshot.ChaosDiamond payload)
+        {
+            var isOwned = _context.Self.Id == payload.TargetPlayer;
+            await _die.PlayDiceRoll(_lifetime, payload.ActualSize, isOwned);
+            _lifetime.Token.ThrowIfCancellationRequested();
+
+            var timeline = new ChaosDiamondTimeline(_context.Self.Board, _board, payload);
+            await timeline.Select(_lifetime);
+            timeline.Advance(_lifetime, timeline.End);
+            await timeline.Reveal(_lifetime);
+        }
+
         private UniTask StartDiamond()
         {
             var opened = new[] { new OpenedCell { Position = First }, new OpenedCell { Position = Spread } };
-            var action = new CardChaosDiamondAction.Snapshot(_board, _die, _context);
+            var action = new CardChaosDiamondAction.Snapshot(_board, _die, _context, new UnusedVfxFactory());
             return action.Sync(_lifetime, new CardActionSnapshot.ChaosDiamond
             {
                 TargetPlayer = _context.Self.Id,
@@ -107,6 +132,12 @@ namespace GamePlay.Tests
                 FlaggedCells = new[] { Second },
                 UpdatedFreeCells = opened
             });
+        }
+
+        private sealed class UnusedVfxFactory : ICardVfxFactory
+        {
+            public T Create<T>(IReadOnlyLifetime lifetime, T prefab, Vector2 position, float angle = 0) where T : MonoBehaviour
+                => throw new NotSupportedException();
         }
 
         private UniTask StartChain()

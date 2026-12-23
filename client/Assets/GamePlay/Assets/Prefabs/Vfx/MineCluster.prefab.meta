@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 926b5310b8bfd769face160d62d829a1
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.MineClusterView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"7e766fe9e901d530a6e37df67691a0fb\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

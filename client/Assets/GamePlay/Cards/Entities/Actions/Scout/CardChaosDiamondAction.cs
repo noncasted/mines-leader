@@ -48,28 +48,54 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.ChaosDiamond>
         {
-            public Snapshot(IBoardCellsAnimator animator, IGameRandom random, IGameContext context)
+            public Snapshot(
+                IBoardCellsAnimator animator,
+                IGameRandom random,
+                IGameContext context,
+                ICardVfxFactory factory)
             {
                 _random = random;
                 _context = context;
                 _animator = animator;
+                _factory = factory;
             }
 
             private readonly IGameRandom _random;
             private readonly IGameContext _context;
             private readonly IBoardCellsAnimator _animator;
+            private readonly ICardVfxFactory _factory;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.ChaosDiamond payload)
             {
+                lifetime.Token.ThrowIfCancellationRequested();
+
                 var isOwned = _context.Self.Id == payload.TargetPlayer;
                 await _random.PlayDiceRoll(lifetime, payload.ActualSize, isOwned);
+                lifetime.Token.ThrowIfCancellationRequested();
 
-                await _animator.ShowReveal(lifetime, payload.TargetPlayer, payload.TargetCells, payload.OpenedCells);
+                var player = _context.GetPlayer(payload.TargetPlayer);
+                var timeline = new ChaosDiamondTimeline(player.Board, _animator, payload);
 
-                foreach (var position in payload.FlaggedCells)
-                    _animator.FlagCell(payload.TargetPlayer, position);
+                await timeline.Select(lifetime);
 
-                await _animator.OpenCells(lifetime, payload.TargetPlayer, payload.UpdatedFreeCells);
+                if (timeline.End > 0)
+                {
+                    var prefab = GamePlayPrefabs.ChaosDiamond;
+                    var effect = lifetime.Child();
+
+                    try
+                    {
+                        await Take().Play(effect, timeline, Take);
+                    }
+                    finally
+                    {
+                        effect.Terminate();
+                    }
+
+                    ChaosDiamondView Take() => _factory.Create(effect, prefab, Vector2.zero);
+                }
+
+                await timeline.Reveal(lifetime);
             }
         }
 

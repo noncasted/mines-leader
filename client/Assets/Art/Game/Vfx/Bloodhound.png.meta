@@ -96,15 +96,6 @@ TextureImporter:
       213: 21300060
     second: OpponentReveal_2
   - first:
-      213: 21300062
-    second: OpponentCascade_0
-  - first:
-      213: 21300064
-    second: OpponentCascade_1
-  - first:
-      213: 21300066
-    second: OpponentCascade_2
-  - first:
       213: 21300068
     second: OwnScratch_0
   - first:
@@ -137,15 +128,6 @@ TextureImporter:
   - first:
       213: 21300088
     second: OwnReveal_2
-  - first:
-      213: 21300090
-    second: OwnCascade_0
-  - first:
-      213: 21300092
-    second: OwnCascade_1
-  - first:
-      213: 21300094
-    second: OwnCascade_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -938,72 +920,6 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: OpponentCascade_0
-      rect:
-        serializedVersion: 2
-        x: 72
-        y: 48
-        width: 12
-        height: 12
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e5305410000000000800000000000000
-      internalID: 21300062
-      vertices: []
-      indices:
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: OpponentCascade_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 48
-        width: 12
-        height: 12
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 06305410000000000800000000000000
-      internalID: 21300064
-      vertices: []
-      indices:
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: OpponentCascade_2
-      rect:
-        serializedVersion: 2
-        x: 96
-        y: 48
-        width: 12
-        height: 12
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 26305410000000000800000000000000
-      internalID: 21300066
-      vertices: []
-      indices:
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: OwnScratch_0
       rect:
         serializedVersion: 2
@@ -1245,72 +1161,6 @@ TextureImporter:
       indices:
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: OwnCascade_0
-      rect:
-        serializedVersion: 2
-        x: 72
-        y: 24
-        width: 12
-        height: 12
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a7305410000000000800000000000000
-      internalID: 21300090
-      vertices: []
-      indices:
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: OwnCascade_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 24
-        width: 12
-        height: 12
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c7305410000000000800000000000000
-      internalID: 21300092
-      vertices: []
-      indices:
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: OwnCascade_2
-      rect:
-        serializedVersion: 2
-        x: 96
-        y: 24
-        width: 12
-        height: 12
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e7305410000000000800000000000000
-      internalID: 21300094
-      vertices: []
-      indices:
-      edges: []
-      weights: []
     outline: []
     customData:
     physicsShape: []
@@ -1354,9 +1204,6 @@ TextureImporter:
       OpponentReveal_0: 21300056
       OpponentReveal_1: 21300058
       OpponentReveal_2: 21300060
-      OpponentCascade_0: 21300062
-      OpponentCascade_1: 21300064
-      OpponentCascade_2: 21300066
       OwnScratch_0: 21300068
       OwnScratch_1: 21300070
       OwnScratch_2: 21300072
@@ -1368,9 +1215,6 @@ TextureImporter:
       OwnReveal_0: 21300084
       OwnReveal_1: 21300086
       OwnReveal_2: 21300088
-      OwnCascade_0: 21300090
-      OwnCascade_1: 21300092
-      OwnCascade_2: 21300094
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:

@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 8b70f222b42661a914776637272f32af
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.FogOfWarView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"dad231e6368ae45733f2c22bff561e79\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

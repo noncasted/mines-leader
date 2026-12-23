@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 6e1d9b47c52a4f038b74d2a91c6e8f25
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.MinefieldScoutView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"5c7a3e90d14b482f9a62c1e87b3d5041\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

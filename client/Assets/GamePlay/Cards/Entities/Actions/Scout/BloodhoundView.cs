@@ -1,5 +1,6 @@
 using System;
 using Cysharp.Threading.Tasks;
+using GamePlay.Boards;
 using Internal;
 using UnityEngine;
 
@@ -18,8 +19,6 @@ namespace GamePlay.Cards
         [SerializeField] private Sprite[] _ownPressed;
         [SerializeField] private Sprite[] _opponentReveal;
         [SerializeField] private Sprite[] _ownReveal;
-        [SerializeField] private Sprite[] _opponentCascade;
-        [SerializeField] private Sprite[] _ownCascade;
         [SerializeField] private Sprite[] _opponentCounts;
         [SerializeField] private Sprite[] _ownCounts;
 
@@ -33,17 +32,17 @@ namespace GamePlay.Cards
             _baseOrder = _renderer.sortingOrder;
         }
 
-        public UniTask Play(
+        public async UniTask Play(
             IReadOnlyLifetime lifetime,
             BloodhoundTimeline timeline,
             bool own,
             Func<BloodhoundView> take,
-            Action explode)
+            Action explode,
+            IBoardCellsAnimator animator)
         {
             var scratch = own ? _ownScratch : _opponentScratch;
             var held = own ? _ownPressed[0] : _opponentPressed[0];
             var reveal = own ? _ownReveal : _opponentReveal;
-            var cascade = own ? _ownCascade : _opponentCascade;
             var counts = own ? _ownCounts : _opponentCounts;
             var targets = timeline.Targets;
             var opened = timeline.Opened;
@@ -62,11 +61,22 @@ namespace GamePlay.Cards
             for (var i = 0; i < blasts.Length; i++)
                 blasts[i] = take();
 
-            const int length = BloodhoundTimeline.FrameCount;
             var previous = -1;
-            Draw(0);
-            return _updater.Progression(lifetime, length * _frameTime, progress =>
-                Draw(Mathf.Min(Mathf.FloorToInt(progress * length), length - 1)));
+            await Run(0, BloodhoundTimeline.CascadeStart);
+            lifetime.Token.ThrowIfCancellationRequested();
+
+            // Keep the embers moving while the board outlines and opens the additional cells.
+            var tail = Run(BloodhoundTimeline.CascadeStart, BloodhoundTimeline.FrameCount);
+            var cascade = timeline.RevealCascade(lifetime, animator);
+            await UniTask.WhenAll(tail, cascade);
+
+            UniTask Run(int start, int end)
+            {
+                Draw(start);
+                var length = end - start;
+                return _updater.Progression(lifetime, length * _frameTime, progress =>
+                    Draw(start + Mathf.Min(Mathf.FloorToInt(progress * length), length - 1)));
+            }
 
             void Draw(int frame)
             {
@@ -102,12 +112,11 @@ namespace GamePlay.Cards
                     {
                         var tile = opened[i];
                         var age = frame - tile.Frame;
-                        var spill = tile.Frame == BloodhoundTimeline.CascadeStart;
 
-                        if (age < 0 && !spill)
+                        if (age < 0)
                             layers[i].Show(held, tile.Cell.WorldPosition, 0);
-                        else if (age >= 0 && age < reveal.Length)
-                            layers[i].Show(spill ? cascade[age] : reveal[age], tile.Cell.WorldPosition, 0);
+                        else if (age < reveal.Length)
+                            layers[i].Show(reveal[age], tile.Cell.WorldPosition, 0);
                     }
 
                     var lift = frame - BloodhoundTimeline.CountStart;

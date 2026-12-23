@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
 using GamePlay.Boards;
+using GamePlay.Loop;
 using Internal;
 using Shared;
 using UnityEngine;
@@ -46,18 +47,38 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.ErosionDozer>
         {
-            public Snapshot(IBoardCellsAnimator animator)
+            public Snapshot(IGameContext context, ICardVfxFactory factory, IBoardCellsAnimator animator)
             {
+                _context = context;
+                _factory = factory;
                 _animator = animator;
             }
 
+            private readonly IGameContext _context;
+            private readonly ICardVfxFactory _factory;
             private readonly IBoardCellsAnimator _animator;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.ErosionDozer payload)
             {
-                await _animator.ShowReveal(lifetime, payload.TargetPlayer, payload.TargetCells, payload.OpenedCells);
-                await _animator.ExplodeMines(lifetime, payload.TargetPlayer, payload.ExplodedCells);
-                await _animator.OpenCells(lifetime, payload.TargetPlayer, payload.UpdatedFreeCells);
+                lifetime.Token.ThrowIfCancellationRequested();
+
+                var player = _context.GetPlayer(payload.TargetPlayer);
+                var timeline = new ErosionDozerTimeline(player.Board, _animator, payload);
+                await timeline.Select(lifetime);
+
+                var prefab = GamePlayPrefabs.ErosionDozer;
+                var effect = lifetime.Child();
+
+                try
+                {
+                    await Take().Play(effect, timeline, player == _context.Self, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
+                }
+
+                ErosionDozerView Take() => _factory.Create(effect, prefab, Vector2.zero);
             }
         }
 

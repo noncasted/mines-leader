@@ -83,10 +83,6 @@ MonoBehaviour:
   - {fileID: 21300056, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
   - {fileID: 21300058, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
   - {fileID: 21300060, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
-  _opponentCascade:
-  - {fileID: 21300062, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
-  - {fileID: 21300064, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
-  - {fileID: 21300066, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
   _ownScratch:
   - {fileID: 21300068, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
   - {fileID: 21300070, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
@@ -101,10 +97,6 @@ MonoBehaviour:
   - {fileID: 21300084, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
   - {fileID: 21300086, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
   - {fileID: 21300088, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
-  _ownCascade:
-  - {fileID: 21300090, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
-  - {fileID: 21300092, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
-  - {fileID: 21300094, guid: e8baccc1cb3d4734a0da1b59d5cd60a4, type: 3}
   _ownCounts:
   - {fileID: 21300132, guid: 5988596afa124e2b9b1a717319c82256, type: 3}
   - {fileID: 21300134, guid: 5988596afa124e2b9b1a717319c82256, type: 3}

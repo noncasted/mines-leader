@@ -5,6 +5,7 @@ using GamePlay.Loop;
 using Global.Audio;
 using Internal;
 using Shared;
+using UnityEngine;
 
 namespace GamePlay.Services
 {
@@ -57,8 +58,11 @@ namespace GamePlay.Services
 
         private async UniTask Deal(PlayerSnapshotRecord.CardAdd record, bool isLocal)
         {
-            var isActionDraw = _draws.Take(record);
-            var card = await _cardFactory.Create(_lifetime, isLocal, record.CardId, record.Type);
+            var isActionDraw = _draws.Take(record, out var fromGrave);
+            Vector2? spawnPosition = fromGrave
+                ? GravediggerPosition.Resolve(_gameContext, record.PlayerId)
+                : null;
+            var card = await _cardFactory.Create(_lifetime, isLocal, record.CardId, record.Type, spawnPosition);
 
             if (isActionDraw == true && card.Lifetime.IsTerminated == false)
                 _floatingText.ShowHandChange(card.Transform.Position, isLocal, added: true);

@@ -1,5 +1,7 @@
+using System;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
-using GamePlay.Boards;
+using GamePlay.Loop;
 using Internal;
 using Shared;
 
@@ -32,15 +34,55 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.Gravedigger>
         {
-            public Snapshot(IBoardCellsAnimator animator)
+            public Snapshot(IGameContext context, ICardVfxFactory factory)
             {
-                _animator = animator;
+                _context = context;
+                _factory = factory;
             }
 
-            private readonly IBoardCellsAnimator _animator;
+            private readonly IGameContext _context;
+            private readonly ICardVfxFactory _factory;
+            private readonly Dictionary<Guid, ILifetime> _activeSettles = new();
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Gravedigger payload)
             {
+                lifetime.Token.ThrowIfCancellationRequested();
+
+                if (_activeSettles.Remove(payload.TargetPlayer, out var previous) == true)
+                    previous.Terminate();
+
+                var position = GravediggerPosition.Resolve(_context, payload.TargetPlayer);
+                var effect = lifetime.Child();
+                var view = _factory.Create(effect, GamePlayPrefabs.Gravedigger, position);
+                effect.Listen(view.Clear);
+
+                try
+                {
+                    await view.PlayDig(effect);
+                }
+                catch
+                {
+                    effect.Terminate();
+                    throw;
+                }
+
+                _activeSettles[payload.TargetPlayer] = effect;
+                Settle(payload.TargetPlayer, effect, view).NoAwait();
+            }
+
+            private async UniTask Settle(Guid playerId, ILifetime effect, GravediggerView view)
+            {
+                try
+                {
+                    await view.PlaySettle(effect).SuppressCancellationThrow();
+                }
+                finally
+                {
+                    if (_activeSettles.TryGetValue(playerId, out var current) == true && current == effect)
+                        _activeSettles.Remove(playerId);
+
+                    effect.Terminate();
+                }
             }
         }
     }

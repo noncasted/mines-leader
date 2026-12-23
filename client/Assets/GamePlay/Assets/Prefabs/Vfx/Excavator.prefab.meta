@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 5f9a3d17e48c4260b715a9c2e8d4f036
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.ExcavatorView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"7d2f4a86c19e4350a8b3e1c7f604d928\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

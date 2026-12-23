@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: e96a6654ef67eb21b38e27ad7b8d32ca
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.BlackoutView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"086341339633543b8469e22556bf184a\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

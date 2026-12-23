@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using GamePlay.Boards;
+using GamePlay.Loop;
 using Internal;
 using Shared;
 using UnityEngine;
@@ -50,24 +51,44 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.Smoke>
         {
-            public Snapshot(IBoardCellsAnimator animator)
+            public Snapshot(IGameContext context, ICardVfxFactory factory, IBoardCellsAnimator animator)
             {
+                _context = context;
+                _factory = factory;
                 _animator = animator;
             }
 
+            private readonly IGameContext _context;
+            private readonly ICardVfxFactory _factory;
             private readonly IBoardCellsAnimator _animator;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Smoke payload)
             {
-                await _animator.ShowTargets(lifetime, payload.TargetPlayer, payload.TargetCells);
+                lifetime.Token.ThrowIfCancellationRequested();
 
-                if (payload.AffectedCells.Length == 0)
+                var player = _context.GetPlayer(payload.TargetPlayer);
+                var timeline = new SmokeTimeline(player.Board, _animator, payload);
+
+                await timeline.Select(lifetime);
+
+                if (timeline.End == 0)
                     return;
 
-                foreach (var position in payload.AffectedCells)
-                    _animator.AddEffect(payload.EffectId, CellEffectType.Smoke, payload.TargetPlayer, position);
+                var prefab = GamePlayPrefabs.Smoke;
+                var effect = lifetime.Child();
 
-                return;
+                try
+                {
+                    await Take().Play(effect, timeline, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
+                }
+
+                timeline.Finish(lifetime);
+
+                SmokeView Take() => _factory.Create(effect, prefab, Vector2.zero);
             }
         }
 

@@ -37,13 +37,18 @@ namespace GamePlay.Cards
         private readonly ICardTargets _cardTargets;
         private readonly IContainer _parentScope;
 
-        public async UniTask<ICard> Create(IReadOnlyLifetime lifetime, bool isLocal, Guid cardId, CardType cardType)
+        public async UniTask<ICard> Create(
+            IReadOnlyLifetime lifetime,
+            bool isLocal,
+            Guid cardId,
+            CardType cardType,
+            Vector2? spawnPosition = null)
         {
             var gamePlayer = isLocal ? _gameContext.Self : _gameContext.Other;
             var definition = _registry.Entries[cardType];
 
             var parentScope = isLocal ? _gameContext.Self.Scope : _parentScope;
-            var spawnPoint = isLocal ? _cardTargets.LocalSpawn : _cardTargets.RemoteSpawn;
+            var spawnPoint = spawnPosition ?? (isLocal ? _cardTargets.LocalSpawn : _cardTargets.RemoteSpawn);
 
             if (isLocal == true)
             {

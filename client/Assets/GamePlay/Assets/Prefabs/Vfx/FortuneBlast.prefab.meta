@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: ae08b1fe47b7447c322e2978ad5d60cd
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.FortuneBlastView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"75df117f4a48e681e74a0249a7fdc310\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 
