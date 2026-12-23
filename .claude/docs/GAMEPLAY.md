@@ -210,6 +210,14 @@ the middle mine 200 ms after the last contact. At 600 ms after that contact, `Zi
 releases the pooled views. `CardZipZapAction.Snapshot` awaits the cascade outline and then applies
 `UpdatedFreeCells` once through `OpenCells`. Cancelling either phase skips the update.
 
+#### Per-card pixel-art VFX
+
+Every playable card family (51/51 playable families; `Dud` is unplayable) has a dedicated Apollo 12-PPU atlas (`client/Assets/Art/Game/Vfx/*.png`), prefab (`client/Assets/GamePlay/Assets/Prefabs/Vfx/*.prefab`, catalogued in `GamePlayPrefabs`), and `[DisallowMultipleComponent]` view registered via `builder.Injectable<*View>()` in `CardActionSyncRegistrationExtensions`.
+
+- **Board VFX** use the `Field` sorting layer (`order = 4`) and drive cell transitions via `IBoardCellsAnimator`.
+- **HUD / player-side VFX** (buffs, resources, hand/deck, `Gravedigger`) use the `UI` sorting layer (`order = 5000`, between `DroppedOrder = 100` and `HandOrder = 10000`) and resolve anchors through `PlayerHudAnchor` (`Center`, `King`, `Buffs`) / `GravediggerPosition` so they work in both matches and Menu shared-board previews.
+- Each `Snapshot.Sync` spawns view layers on a child lifetime (`var effect = lifetime.Child(); ... finally { effect.Terminate(); }`) and checks `if (lifetime.IsTerminated == true) return;` after awaiting `PlayCoinFlip`, `PlayDiceRoll`, or `MirrorMatch`'s pre-copy flash.
+
 Client card classes:
 - `LocalCard` — own cards, drag+drop interaction
 - `RemoteCard` — opponent's cards, display only
