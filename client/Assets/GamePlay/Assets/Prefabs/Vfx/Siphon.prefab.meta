@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: abdaa4b3fc0c2cde3d535ecb4d05fbfa
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.SiphonView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"6ee6058efffa5c01dddcf3173a4f61c5\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

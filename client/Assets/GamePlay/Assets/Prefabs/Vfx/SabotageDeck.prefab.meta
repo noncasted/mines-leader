@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: e67518108dba69bdd9dc19a97ce4f53e
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.SabotageDeckView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"63d8caa0a0eb2b4d9baa77972bd02f9c\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

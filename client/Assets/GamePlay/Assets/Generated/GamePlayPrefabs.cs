@@ -10,9 +10,11 @@ namespace Internal {
 
         private static global::GamePlay.Cards.AdrenalineView _adrenaline;
         private static global::GamePlay.Cards.BlackoutView _blackout;
+        private static global::GamePlay.Cards.BloodPactView _bloodPact;
         private static global::GamePlay.Cards.BloodhoundView _bloodhound;
         private static global::GamePlay.Cards.CardScopeEntity _cardLocal;
         private static global::GamePlay.Cards.CardScopeEntity _cardRemote;
+        private static global::GamePlay.Cards.CardThiefView _cardThief;
         private static global::GamePlay.Cards.CarpetBombView _carpetBomb;
         private static global::GamePlay.Boards.CellView _cellOpponent;
         private static global::GamePlay.Boards.CellView _cellOwn;
@@ -22,6 +24,7 @@ namespace Internal {
         private static global::GamePlay.Cards.ChaosScoutView _chaosScout;
         private static global::GamePlay.Cards.CoinTossView _coinToss;
         private static global::GamePlay.Cards.DimensionRiftView _dimensionRift;
+        private static global::GamePlay.Cards.DoubleOrNothingView _doubleOrNothing;
         private static global::GamePlay.Cards.EmbargoView _embargo;
         private static global::GamePlay.Cards.ErosionDozerView _erosionDozer;
         private static global::GamePlay.Cards.ExcavatorView _excavator;
@@ -31,18 +34,29 @@ namespace Internal {
         private static global::GamePlay.Cards.FortuneBlastView _fortuneBlast;
         private static global::GamePlay.Cards.FortuneCookieView _fortuneCookie;
         private static global::GamePlay.Cards.FrostView _frost;
+        private static global::GamePlay.Cards.GamblersRuinView _gamblersRuin;
         private static global::GamePlay.Cards.GravediggerView _gravedigger;
+        private static global::GamePlay.Cards.HandScrambleView _handScramble;
         private static global::GamePlay.Cards.LockdownView _lockdown;
+        private static global::GamePlay.Cards.ManaFountainView _manaFountain;
+        private static global::GamePlay.Cards.ManaSurgeView _manaSurge;
         private static global::GamePlay.Cards.MedicView _medic;
         private static global::GamePlay.Cards.MineClusterView _mineCluster;
         private static global::GamePlay.Cards.MinefieldScoutView _minefieldScout;
+        private static global::GamePlay.Cards.MirrorMatchView _mirrorMatch;
+        private static global::GamePlay.Cards.MysticDrawView _mysticDraw;
         private static global::GamePlay.Cards.OpponentBombView _opponentBomb;
         private static global::GamePlay.Cards.OpponentFlagEraseView _opponentFlagErase;
         private static global::GamePlay.Cards.OpponentFlagReshuffleView _opponentFlagReshuffle;
         private static global::GamePlay.Cards.OverclockView _overclock;
         private static global::GamePlay.Cards.PowerSurgeView _powerSurge;
         private static global::GamePlay.Cards.PurgeView _purge;
+        private static global::GamePlay.Cards.RecyclerView _recycler;
+        private static global::GamePlay.Cards.SabotageDeckView _sabotageDeck;
+        private static global::GamePlay.Cards.SalvageView _salvage;
+        private static global::GamePlay.Cards.ScavengerView _scavenger;
         private static global::GamePlay.Cards.ShieldView _shield;
+        private static global::GamePlay.Cards.SiphonView _siphon;
         private static global::GamePlay.Cards.SmokeView _smoke;
         private static global::GamePlay.Cards.SonarView _sonar;
         private static global::GamePlay.Cards.SoulLinkView _soulLink;
@@ -62,6 +76,10 @@ namespace Internal {
             get { Group.EnsureLoaded(); return _blackout; }
         }
 
+        public static global::GamePlay.Cards.BloodPactView BloodPact {
+            get { Group.EnsureLoaded(); return _bloodPact; }
+        }
+
         public static global::GamePlay.Cards.BloodhoundView Bloodhound {
             get { Group.EnsureLoaded(); return _bloodhound; }
         }
@@ -72,6 +90,10 @@ namespace Internal {
 
         public static global::GamePlay.Cards.CardScopeEntity CardRemote {
             get { Group.EnsureLoaded(); return _cardRemote; }
+        }
+
+        public static global::GamePlay.Cards.CardThiefView CardThief {
+            get { Group.EnsureLoaded(); return _cardThief; }
         }
 
         public static global::GamePlay.Cards.CarpetBombView CarpetBomb {
@@ -110,6 +132,10 @@ namespace Internal {
             get { Group.EnsureLoaded(); return _dimensionRift; }
         }
 
+        public static global::GamePlay.Cards.DoubleOrNothingView DoubleOrNothing {
+            get { Group.EnsureLoaded(); return _doubleOrNothing; }
+        }
+
         public static global::GamePlay.Cards.EmbargoView Embargo {
             get { Group.EnsureLoaded(); return _embargo; }
         }
@@ -146,12 +172,28 @@ namespace Internal {
             get { Group.EnsureLoaded(); return _frost; }
         }
 
+        public static global::GamePlay.Cards.GamblersRuinView GamblersRuin {
+            get { Group.EnsureLoaded(); return _gamblersRuin; }
+        }
+
         public static global::GamePlay.Cards.GravediggerView Gravedigger {
             get { Group.EnsureLoaded(); return _gravedigger; }
         }
 
+        public static global::GamePlay.Cards.HandScrambleView HandScramble {
+            get { Group.EnsureLoaded(); return _handScramble; }
+        }
+
         public static global::GamePlay.Cards.LockdownView Lockdown {
             get { Group.EnsureLoaded(); return _lockdown; }
+        }
+
+        public static global::GamePlay.Cards.ManaFountainView ManaFountain {
+            get { Group.EnsureLoaded(); return _manaFountain; }
+        }
+
+        public static global::GamePlay.Cards.ManaSurgeView ManaSurge {
+            get { Group.EnsureLoaded(); return _manaSurge; }
         }
 
         public static global::GamePlay.Cards.MedicView Medic {
@@ -164,6 +206,14 @@ namespace Internal {
 
         public static global::GamePlay.Cards.MinefieldScoutView MinefieldScout {
             get { Group.EnsureLoaded(); return _minefieldScout; }
+        }
+
+        public static global::GamePlay.Cards.MirrorMatchView MirrorMatch {
+            get { Group.EnsureLoaded(); return _mirrorMatch; }
+        }
+
+        public static global::GamePlay.Cards.MysticDrawView MysticDraw {
+            get { Group.EnsureLoaded(); return _mysticDraw; }
         }
 
         public static global::GamePlay.Cards.OpponentBombView OpponentBomb {
@@ -190,8 +240,28 @@ namespace Internal {
             get { Group.EnsureLoaded(); return _purge; }
         }
 
+        public static global::GamePlay.Cards.RecyclerView Recycler {
+            get { Group.EnsureLoaded(); return _recycler; }
+        }
+
+        public static global::GamePlay.Cards.SabotageDeckView SabotageDeck {
+            get { Group.EnsureLoaded(); return _sabotageDeck; }
+        }
+
+        public static global::GamePlay.Cards.SalvageView Salvage {
+            get { Group.EnsureLoaded(); return _salvage; }
+        }
+
+        public static global::GamePlay.Cards.ScavengerView Scavenger {
+            get { Group.EnsureLoaded(); return _scavenger; }
+        }
+
         public static global::GamePlay.Cards.ShieldView Shield {
             get { Group.EnsureLoaded(); return _shield; }
+        }
+
+        public static global::GamePlay.Cards.SiphonView Siphon {
+            get { Group.EnsureLoaded(); return _siphon; }
         }
 
         public static global::GamePlay.Cards.SmokeView Smoke {
@@ -225,9 +295,11 @@ namespace Internal {
                 await LoadAsset(AssetGuid);
                 _adrenaline = Asset.Get<global::GamePlay.Cards.AdrenalineView>("Adrenaline");
                 _blackout = Asset.Get<global::GamePlay.Cards.BlackoutView>("Blackout");
+                _bloodPact = Asset.Get<global::GamePlay.Cards.BloodPactView>("BloodPact");
                 _bloodhound = Asset.Get<global::GamePlay.Cards.BloodhoundView>("Bloodhound");
                 _cardLocal = Asset.Get<global::GamePlay.Cards.CardScopeEntity>("CardLocal");
                 _cardRemote = Asset.Get<global::GamePlay.Cards.CardScopeEntity>("CardRemote");
+                _cardThief = Asset.Get<global::GamePlay.Cards.CardThiefView>("CardThief");
                 _carpetBomb = Asset.Get<global::GamePlay.Cards.CarpetBombView>("CarpetBomb");
                 _cellOpponent = Asset.Get<global::GamePlay.Boards.CellView>("CellOpponent");
                 _cellOwn = Asset.Get<global::GamePlay.Boards.CellView>("CellOwn");
@@ -237,6 +309,7 @@ namespace Internal {
                 _chaosScout = Asset.Get<global::GamePlay.Cards.ChaosScoutView>("ChaosScout");
                 _coinToss = Asset.Get<global::GamePlay.Cards.CoinTossView>("CoinToss");
                 _dimensionRift = Asset.Get<global::GamePlay.Cards.DimensionRiftView>("DimensionRift");
+                _doubleOrNothing = Asset.Get<global::GamePlay.Cards.DoubleOrNothingView>("DoubleOrNothing");
                 _embargo = Asset.Get<global::GamePlay.Cards.EmbargoView>("Embargo");
                 _erosionDozer = Asset.Get<global::GamePlay.Cards.ErosionDozerView>("ErosionDozer");
                 _excavator = Asset.Get<global::GamePlay.Cards.ExcavatorView>("Excavator");
@@ -246,18 +319,29 @@ namespace Internal {
                 _fortuneBlast = Asset.Get<global::GamePlay.Cards.FortuneBlastView>("FortuneBlast");
                 _fortuneCookie = Asset.Get<global::GamePlay.Cards.FortuneCookieView>("FortuneCookie");
                 _frost = Asset.Get<global::GamePlay.Cards.FrostView>("Frost");
+                _gamblersRuin = Asset.Get<global::GamePlay.Cards.GamblersRuinView>("GamblersRuin");
                 _gravedigger = Asset.Get<global::GamePlay.Cards.GravediggerView>("Gravedigger");
+                _handScramble = Asset.Get<global::GamePlay.Cards.HandScrambleView>("HandScramble");
                 _lockdown = Asset.Get<global::GamePlay.Cards.LockdownView>("Lockdown");
+                _manaFountain = Asset.Get<global::GamePlay.Cards.ManaFountainView>("ManaFountain");
+                _manaSurge = Asset.Get<global::GamePlay.Cards.ManaSurgeView>("ManaSurge");
                 _medic = Asset.Get<global::GamePlay.Cards.MedicView>("Medic");
                 _mineCluster = Asset.Get<global::GamePlay.Cards.MineClusterView>("MineCluster");
                 _minefieldScout = Asset.Get<global::GamePlay.Cards.MinefieldScoutView>("MinefieldScout");
+                _mirrorMatch = Asset.Get<global::GamePlay.Cards.MirrorMatchView>("MirrorMatch");
+                _mysticDraw = Asset.Get<global::GamePlay.Cards.MysticDrawView>("MysticDraw");
                 _opponentBomb = Asset.Get<global::GamePlay.Cards.OpponentBombView>("OpponentBomb");
                 _opponentFlagErase = Asset.Get<global::GamePlay.Cards.OpponentFlagEraseView>("OpponentFlagErase");
                 _opponentFlagReshuffle = Asset.Get<global::GamePlay.Cards.OpponentFlagReshuffleView>("OpponentFlagReshuffle");
                 _overclock = Asset.Get<global::GamePlay.Cards.OverclockView>("Overclock");
                 _powerSurge = Asset.Get<global::GamePlay.Cards.PowerSurgeView>("PowerSurge");
                 _purge = Asset.Get<global::GamePlay.Cards.PurgeView>("Purge");
+                _recycler = Asset.Get<global::GamePlay.Cards.RecyclerView>("Recycler");
+                _sabotageDeck = Asset.Get<global::GamePlay.Cards.SabotageDeckView>("SabotageDeck");
+                _salvage = Asset.Get<global::GamePlay.Cards.SalvageView>("Salvage");
+                _scavenger = Asset.Get<global::GamePlay.Cards.ScavengerView>("Scavenger");
                 _shield = Asset.Get<global::GamePlay.Cards.ShieldView>("Shield");
+                _siphon = Asset.Get<global::GamePlay.Cards.SiphonView>("Siphon");
                 _smoke = Asset.Get<global::GamePlay.Cards.SmokeView>("Smoke");
                 _sonar = Asset.Get<global::GamePlay.Cards.SonarView>("Sonar");
                 _soulLink = Asset.Get<global::GamePlay.Cards.SoulLinkView>("SoulLink");
@@ -269,9 +353,11 @@ namespace Internal {
             protected override void UnloadGroup() {
                 _adrenaline = null;
                 _blackout = null;
+                _bloodPact = null;
                 _bloodhound = null;
                 _cardLocal = null;
                 _cardRemote = null;
+                _cardThief = null;
                 _carpetBomb = null;
                 _cellOpponent = null;
                 _cellOwn = null;
@@ -281,6 +367,7 @@ namespace Internal {
                 _chaosScout = null;
                 _coinToss = null;
                 _dimensionRift = null;
+                _doubleOrNothing = null;
                 _embargo = null;
                 _erosionDozer = null;
                 _excavator = null;
@@ -290,18 +377,29 @@ namespace Internal {
                 _fortuneBlast = null;
                 _fortuneCookie = null;
                 _frost = null;
+                _gamblersRuin = null;
                 _gravedigger = null;
+                _handScramble = null;
                 _lockdown = null;
+                _manaFountain = null;
+                _manaSurge = null;
                 _medic = null;
                 _mineCluster = null;
                 _minefieldScout = null;
+                _mirrorMatch = null;
+                _mysticDraw = null;
                 _opponentBomb = null;
                 _opponentFlagErase = null;
                 _opponentFlagReshuffle = null;
                 _overclock = null;
                 _powerSurge = null;
                 _purge = null;
+                _recycler = null;
+                _sabotageDeck = null;
+                _salvage = null;
+                _scavenger = null;
                 _shield = null;
+                _siphon = null;
                 _smoke = null;
                 _sonar = null;
                 _soulLink = null;

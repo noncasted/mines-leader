@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: e8d84fb29db73e4378616dbd45042146
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.SalvageView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"ebf651138000ff321d6e3ed7036a5eb0\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

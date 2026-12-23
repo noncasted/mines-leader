@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 660767b3d8bdd0590a017d28b50ac098
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.MysticDrawView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"ebde9b515ade7322d4cdfbb0bf1fa463\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

@@ -61,6 +61,9 @@
 | visualize/{medic,shield,adrenaline,overclock,coin_toss,lockdown,focus,power_surge,embargo,trebuchet_aimer,soul_link} | Batch-Buffs HUD studies | 42 | User selected all 11 player-effect cards on the real 12-PPU HUD strip (Round 1 + Round 2 for Shield and Adrenaline) with notes on Overclock, CoinToss, Lockdown and Embargo. |
 | 11 UI-layer VFX atlases, 11 prefabs, PlayerHudAnchor.cs, GamePlay.asset (41 entries), GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, 11 View/Card*Action sets | Batch-Buffs implementation | 43 | All 11 player-effect cards (13 CardType values with Max) implemented on UI layer order 5000 with pooled Lifetime cleanup, Menu-safe DI, preserved _floatingText and CoinToss PlayCoinFlip guard. |
 | PlayerBuffVfxTests.cs (+2 tests) | Batch-Buffs verification | 44 | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 198/198 PASS, client.slnx build PASS (186 game / 13 framework warnings, 0 new warnings). Logs: /tmp/mines-leader-tests/20261223-104018. |
+| visualize/{blood_pact,double_or_nothing,gamblers_ruin,mana_fountain,mana_surge,siphon,card_thief,hand_scramble,mirror_match,mystic_draw,recycler,sabotage_deck,salvage,scavenger} | Batch-Final HUD studies | 45 | User selected all 14 remaining playable cards in one Lightbox pass (with no-fire note on SabotageDeck D). |
+| 14 UI-layer VFX atlases, 14 prefabs, GamePlay.asset (55 entries), GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, 14 View/Card*Action sets | Batch-Final implementation | 46 | Completes 100% playable card VFX coverage across the entire game (51/51 playable families, 67/67 playable CardType values; Dud is unplayable). |
+| Full client verification gate | Batch-Final verification | 47 | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 198/198 PASS, client.slnx build PASS (186 game / 13 framework warnings, 0 new warnings). Logs: /tmp/mines-leader-tests/20261223-111420. |
 
 ### Decisions and deviations
 
@@ -216,3 +219,24 @@ All 11 player-effect / buff / debuff cards studied over the real 512x288 HUD bac
 11. `SoulLink` — **B, Crimson-Violet Chain between Kings** (`SoulLink.png`, 16 sprites): undulating 16-link crimson-violet arcane chain spans `PlayerHudAnchor.King(caster)` to `PlayerHudAnchor.King(target)` with void shockwave rings and arcane bursts on both Kings.
 
 `tools/scripts/check-format.sh` and `UNITY_TEST_FILTER="GamePlay.Tests" tools/scripts/run-tests.sh --skip-backend` passed cleanly: format PASS, ContainerGenerator.Verify PASS, Unity EditMode 198/198 passed (+2 `PlayerBuffVfxTests`), `client.slnx` build PASS (186 game / 13 framework FWR warnings, 0 new warnings). Logs in `/tmp/mines-leader-tests/20261223-104018`.
+
+### Batch-Final Resource & Hand/Deck cards follow-up (100% playable card VFX coverage)
+
+All 14 remaining playable cards (6 Resource + 8 Hand/Deck; `Dud` is unplayable and injected by `SabotageDeck`) approved across 14 sequential 4-option Lightbox slides and implemented on the `UI` overlay layer (`order = 5000`, 12 PPU, Apollo palette):
+
+1. `BloodPact` — **B, Split Heart -> Resources** (`BloodPact.png`, 13 sprites): heart shivers and splits into left/right halves with fire sparks while 3 mana orbs and 2 Turn pips orbit upward.
+2. `DoubleOrNothing` — **A, Mana Crystal Split x2 / Shatter x0** (`DoubleOrNothing.png`, 26 sprites): after `PlayCoinFlip` (with cancellation guard), splits a swelling crystal into 2 bright crystals inside cyan ring + gold sparks on heads, or shatters into dimmed shards + smoke ring on tails.
+3. `GamblersRuin` — **C, Golden Roulette Wheel** (`GamblersRuin.png`, 20 sprites): after `PlayCoinFlip` (with cancellation guard), spins a golden roulette wheel that bursts into 3 gold cards + 2 mana orbs on heads, or smoke ring + 2 falling dim cards on tails.
+4. `ManaFountain` — **B, Arcane Well Ripples -> 1..5 Crystals** (`ManaFountain.png`, 15 sprites): after `PlayDiceRoll` (with cancellation guard), opens dual cyan well ripples and lifts `RolledAmount` (clamped 1..5) mana crystals.
+5. `ManaSurge` — **B, Triple Mana Crystal Triad** (`ManaSurge.png`, 15 sprites): expands cyan shockwave ring + ice star while 3 mana crystals rise in a triad.
+6. `Siphon` — **D, King-to-King Mana Drain Arc** (`Siphon.png`, 19 sprites): violet-cyan arched siphon wave with 3 travelling mana orbs drains from `PlayerHudAnchor.King(victim)` (void ring) to `PlayerHudAnchor.King(recipient)` (cyan ring).
+7. `CardThief` — **D, Twin Shadow Portals** (`CardThief.png`, 16 sprites): shadow portal at opponent's hand swallows a red card and a second shadow portal at caster's hand pops out a glowing gold card with star burst.
+8. `HandScramble` — **C, Chaos Scatter & Snap Back** (`HandScramble.png`, 15 sprites): violet chaos ring scatters 5 spinning cards above opponent's hand and snaps them back with a void hit star.
+9. `MirrorMatch` — **A, Vertical Cyan Mirror Beam** (`MirrorMatch.png`, 9 sprites): snappy 0.5 s vertical cyan mirror beam reflects a red card into a blue card with an ice flash right before dispatching `payload.CopiedAction` (with cancellation guard).
+10. `MysticDraw` — **A, Mystic Portal** (`MysticDraw.png`, 24 sprites): after `PlayCoinFlip` (with cancellation guard), opens a violet portal emitting 2 golden cards + star on heads or pulling 2 dimmed cards into smoke on tails.
+11. `Recycler` — **D, Renewal Bloom** (`Recycler.png`, 16 sprites): old dim card tumbles away left while a lime ring blooms and 2 fresh lime cards pop up right.
+12. `SabotageDeck` — **D, Deck Slip (no fire)** (`SabotageDeck.png`, 10 sprites): opponent's red deck parts sideways, skull `Dud` card slides into the gap, and the deck snaps shut with a subtle dark smoke ring (no flames per user note).
+13. `Salvage` — **A, 3-Card Selection Fan** (`Salvage.png`, 16 sprites): 3 cards fan out above hand; the card at `payload.ChosenIndex` flares gold with star + cyan ring and rises while the other 2 fade.
+14. `Scavenger` — **A, Sparkling Card Fan** (`Scavenger.png`, 17 sprites): blue/lime/red card fan opens inside a golden ring with twin golden hit-star sparkles.
+
+`tools/scripts/check-format.sh` and `UNITY_TEST_FILTER="GamePlay.Tests" tools/scripts/run-tests.sh --skip-backend` passed cleanly: format PASS, ContainerGenerator.Verify PASS, Unity EditMode 198/198 passed, `client.slnx` build PASS (186 game / 13 framework FWR warnings, 0 new warnings). Logs in `/tmp/mines-leader-tests/20261223-111420`.

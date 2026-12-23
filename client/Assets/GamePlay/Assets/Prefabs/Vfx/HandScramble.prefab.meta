@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: b3790c854c77ab9971c869619aead138
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.HandScrambleView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"ada268872a4b48b976432d539ddf2729\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

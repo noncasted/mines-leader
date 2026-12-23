@@ -35,21 +35,30 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.DoubleOrNothing>
         {
-            public Snapshot(IGameRandom random, IGameContext context, ICardResourceFloatingText floatingText)
+            public Snapshot(
+                IGameRandom random,
+                IGameContext context,
+                ICardResourceFloatingText floatingText,
+                ICardVfxFactory vfxFactory)
             {
                 _random = random;
                 _context = context;
                 _floatingText = floatingText;
+                _vfxFactory = vfxFactory;
             }
 
             private readonly IGameRandom _random;
             private readonly IGameContext _context;
             private readonly ICardResourceFloatingText _floatingText;
+            private readonly ICardVfxFactory _vfxFactory;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.DoubleOrNothing payload)
             {
                 var isOwned = _context.Self.Id == payload.TargetPlayer;
                 var position = await _random.PlayCoinFlip(lifetime, payload.IsHeads, isOwned);
+
+                if (lifetime.IsTerminated == true)
+                    return;
 
                 // Heads doubles the current mana, tails zeroes it: the exact delta is
                 // only known on the server, so the multiplier is shown instead.
@@ -57,6 +66,20 @@ namespace GamePlay.Cards
                     _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.ManaLargeBaseFull, "x2", true, origin: position);
                 else
                     _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.ManaLargeBaseFull, "x0", false, origin: position);
+
+                var center = PlayerHudAnchor.Center(_context, payload.TargetPlayer);
+                var cellSize = PlayerHudAnchor.CellSize(_context.Self.Board);
+                var effect = lifetime.Child();
+
+                try
+                {
+                    DoubleOrNothingView Take() => _vfxFactory.Create(effect, GamePlayPrefabs.DoubleOrNothing, center);
+                    await Take().Play(effect, center, cellSize, payload.IsHeads, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
+                }
             }
         }
     }

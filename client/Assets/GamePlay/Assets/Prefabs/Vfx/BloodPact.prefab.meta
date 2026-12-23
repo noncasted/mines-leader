@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 32ed1f6ad6f312ac4f7e0b3ea5fecfca
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.BloodPactView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"32f1987bbb050afe413445964e6c0db4\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

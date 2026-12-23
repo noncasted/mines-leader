@@ -50,6 +50,9 @@ updated: 2026-12-23
 | 42 | [x] completed | User selected all 11 player-effect cards across HUD Lightbox Round 1 + Round 2 (Shield R2 A, Adrenaline R2 B): Medic C, Shield R2 A, Adrenaline R2 B, Overclock C (+turn emblem), CoinToss C (5 Turn pips), Lockdown A (centered), Focus C, PowerSurge C, Embargo C (centered), TrebuchetAimer A, SoulLink B. | — |
 | 43 | [x] completed | Packed 11 Apollo 12-PPU atlases (178 sprites), created 11 UI-layer prefabs (order 5000), updated GamePlay.asset (41 entries), GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, added PlayerHudAnchor.cs, and implemented all 11 View/Action sets. | — |
 | 44 | [x] completed | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 198/198 PASS (+2 PlayerBuffVfxTests), client.slnx build PASS (186 game / 13 framework warnings, 0 new warnings). Logs: /tmp/mines-leader-tests/20261223-104018. | — |
+| 45 | [x] completed | User selected all 14 remaining playable cards in one Lightbox pass: BloodPact B, DoubleOrNothing A, GamblersRuin C, ManaFountain B, ManaSurge B, Siphon D, CardThief D, HandScramble C, MirrorMatch A, MysticDraw A, Recycler D, SabotageDeck D (no fire), Salvage A, Scavenger A. | — |
+| 46 | [x] completed | Packed 14 Apollo 12-PPU atlases (231 sprites), created 14 UI-layer prefabs (order 5000), updated GamePlay.asset (55 entries), GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, and implemented all 14 View/Action sets. | — |
+| 47 | [x] completed | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 198/198 PASS, client.slnx build PASS (186 game / 13 framework warnings, 0 new warnings). Logs: /tmp/mines-leader-tests/20261223-111420. | — |
 
 ## Notes
 - 2026-12-20 08:47 [1] in_progress Mapping existing effects
@@ -154,3 +157,6 @@ Four animated choices before implementation. Baseline capture runs in parallel.
 - 2026-12-23 10:20 Step 42. Completed HUD Lightbox selection for all 11 player-effect cards (Round 1 + Round 2 for Shield and Adrenaline), incorporating user notes for Overclock (+turn emblem), CoinToss (Turn pips), Lockdown (centered) and Embargo (centered).
 - 2026-12-23 10:36 Step 43. Packed 11 Apollo 12-PPU atlases (178 sprites), created 11 UI-layer prefabs (order 5000), updated GamePlay.asset (41 entries), GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, added PlayerHudAnchor.cs, and implemented all 11 View/Card*Action sets.
 - 2026-12-23 10:42 Step 44. Added PlayerBuffVfxTests; format, ContainerGenerator.Verify, Unity EditMode (198/198 GamePlay.Tests, +2 new) and client.slnx build all passed with 0 new warnings. Logs: /tmp/mines-leader-tests/20261223-104018.
+- 2026-12-23 11:06 Step 45. Completed Lightbox selection for all 14 remaining playable cards (6 Resource + 8 Hand/Deck), with user note to remove fire ring from SabotageDeck D.
+- 2026-12-23 11:14 Step 46. Packed 14 atlases (231 sprites), created 14 UI-layer prefabs, updated GamePlay.asset (55 entries), GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, and implemented all 14 View/Card*Action sets with 100% GUID and serialized-field cross-check.
+- 2026-12-23 11:16 Step 47. Format, ContainerGenerator.Verify, Unity EditMode (198/198 GamePlay.Tests) and client.slnx build all passed with 0 new warnings. Logs: /tmp/mines-leader-tests/20261223-111420. 100% playable card VFX coverage complete.

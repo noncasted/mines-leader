@@ -1,5 +1,5 @@
 using Cysharp.Threading.Tasks;
-using GamePlay.Boards;
+using GamePlay.Loop;
 using Internal;
 using Shared;
 
@@ -35,16 +35,32 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.CardThief>
         {
-            public Snapshot(IBoardCellsAnimator animator)
+            public Snapshot(IGameContext context, ICardVfxFactory vfxFactory)
             {
-                _animator = animator;
+                _context = context;
+                _vfxFactory = vfxFactory;
             }
 
-            private readonly IBoardCellsAnimator _animator;
+            private readonly IGameContext _context;
+            private readonly ICardVfxFactory _vfxFactory;
 
-            public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.CardThief payload)
+            public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.CardThief payload)
             {
-                return UniTask.CompletedTask;
+                var recipient = _context.Self.Id == payload.TargetPlayer ? _context.Other : _context.Self;
+                var fromCenter = PlayerHudAnchor.Center(_context, payload.TargetPlayer);
+                var toCenter = PlayerHudAnchor.Center(_context, recipient.Id);
+                var cellSize = PlayerHudAnchor.CellSize(_context.Self.Board);
+                var effect = lifetime.Child();
+
+                try
+                {
+                    CardThiefView Take() => _vfxFactory.Create(effect, GamePlayPrefabs.CardThief, fromCenter);
+                    await Take().Play(effect, fromCenter, toCenter, cellSize, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
+                }
             }
         }
     }

@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 9a0f8aa4a01e63e2a6d0a314c28194c9
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.MirrorMatchView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"261ef519a28baf6c994a2122da9310a8\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

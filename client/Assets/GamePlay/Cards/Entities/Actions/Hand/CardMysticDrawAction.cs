@@ -35,20 +35,39 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.MysticDraw>
         {
-            public Snapshot(IGameRandom random, IGameContext context)
+            public Snapshot(IGameRandom random, IGameContext context, ICardVfxFactory vfxFactory)
             {
                 _random = random;
                 _context = context;
+                _vfxFactory = vfxFactory;
             }
 
             private readonly IGameRandom _random;
             private readonly IGameContext _context;
+            private readonly ICardVfxFactory _vfxFactory;
 
             public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.MysticDraw payload)
             {
                 var isOwned = _context.Self.Id == payload.TargetPlayer;
                 // CardAdd and CardRemove show the actual result after the flip.
                 await _random.PlayCoinFlip(lifetime, payload.IsHeads, isOwned);
+
+                if (lifetime.IsTerminated == true)
+                    return;
+
+                var center = PlayerHudAnchor.Center(_context, payload.TargetPlayer);
+                var cellSize = PlayerHudAnchor.CellSize(_context.Self.Board);
+                var effect = lifetime.Child();
+
+                try
+                {
+                    MysticDrawView Take() => _vfxFactory.Create(effect, GamePlayPrefabs.MysticDraw, center);
+                    await Take().Play(effect, center, cellSize, payload.IsHeads, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
+                }
             }
         }
     }

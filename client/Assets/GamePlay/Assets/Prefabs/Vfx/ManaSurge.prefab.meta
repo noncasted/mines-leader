@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 77f78aeb3c85efbc9eb86c073002c57f
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.ManaSurgeView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"3d441f5b6f2536633891d2319dc7b276\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

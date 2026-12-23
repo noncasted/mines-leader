@@ -1,4 +1,5 @@
 using Cysharp.Threading.Tasks;
+using GamePlay.Loop;
 using Internal;
 using Shared;
 
@@ -34,17 +35,37 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.SabotageDeck>
         {
-            public Snapshot(ICardResourceFloatingText floatingText)
+            public Snapshot(
+                IGameContext context,
+                ICardResourceFloatingText floatingText,
+                ICardVfxFactory vfxFactory)
             {
+                _context = context;
                 _floatingText = floatingText;
+                _vfxFactory = vfxFactory;
             }
 
+            private readonly IGameContext _context;
             private readonly ICardResourceFloatingText _floatingText;
+            private readonly ICardVfxFactory _vfxFactory;
 
-            public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.SabotageDeck payload)
+            public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.SabotageDeck payload)
             {
                 _floatingText.Show(payload.TargetPlayer, Sprites.CardsIcons.Dud, 1, beneficial: false);
-                return UniTask.CompletedTask;
+
+                var center = PlayerHudAnchor.Center(_context, payload.TargetPlayer);
+                var cellSize = PlayerHudAnchor.CellSize(_context.Self.Board);
+                var effect = lifetime.Child();
+
+                try
+                {
+                    SabotageDeckView Take() => _vfxFactory.Create(effect, GamePlayPrefabs.SabotageDeck, center);
+                    await Take().Play(effect, center, cellSize, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
+                }
             }
         }
     }

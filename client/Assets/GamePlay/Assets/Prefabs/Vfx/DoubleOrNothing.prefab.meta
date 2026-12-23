@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 0cc3fb2204f0aa8c73abf111b2249b54
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.DoubleOrNothingView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"0a30bea18d19050e4aadd36e3150757c\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

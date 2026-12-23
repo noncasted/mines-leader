@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 32c4f12555887c69798e3b784b0d4b13
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.ScavengerView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"ec279c99e39619c08b9ddf52cb141d56\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 1de563041f37bf7c703e98ef44048c4b
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.ManaFountainView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"f3875ece233a21e7130fdb7c0b69c07e\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

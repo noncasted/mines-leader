@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: c537fa162ab8bd53fb93392f141585eb
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.RecyclerView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"38fdf3512bed131c61c354090a6ac42e\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

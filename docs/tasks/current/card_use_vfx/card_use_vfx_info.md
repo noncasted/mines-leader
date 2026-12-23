@@ -1,11 +1,11 @@
 ---
 task: card_use_vfx
 status: completed
-phase: result
+phase: completed
 created: 2026-12-20
 updated: 2026-12-23
-total_steps: 44
-completed_steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]
+total_steps: 47
+completed_steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
 blocked_steps: []
 ---
 ## Task: Make card plays legible
@@ -481,4 +481,35 @@ Sequential 4-choice Lightbox studies on the real 12-PPU HUD strip (`backdrop_512
 - **Files:** client/Assets/GamePlay/Tests/Cards/PlayerBuffVfxTests.cs
 - **Check:** 198/198 `GamePlay.Tests` PASS, ContainerGenerator.Verify PASS, client.slnx PASS (186 game / 13 framework FWR warnings, 0 new warnings).
 - **Depends on:** 43
+- **Blocks:** —
+
+### Batch-Final Resource & Hand/Deck Cards (14 playable card families — 100% full-game coverage)
+
+Sequential 4-choice Lightbox studies covering all remaining 6 Resource cards and 8 playable Hand/Deck cards (`Dud` is unplayable and injected by `SabotageDeck`). User selected all 14/14 in one pass: BloodPact (B), DoubleOrNothing (A), GamblersRuin (C), ManaFountain (B), ManaSurge (B), Siphon (D), CardThief (D), HandScramble (C), MirrorMatch (A), MysticDraw (A), Recycler (D), SabotageDeck (D without fire ring), Salvage (A), and Scavenger (A).
+
+#### [45] Study all 14 remaining Resource and Hand/Deck cards in Lightbox
+- **Status:** [x] completed
+- **Goal:** Present 14 sequential 4-option Lightbox slides over real 12-PPU HUD strips (and full screen for Siphon and CardThief).
+- **How:** Render 40-frame studies under `visualize/{blood_pact,double_or_nothing,gamblers_ruin,mana_fountain,mana_surge,siphon,card_thief,hand_scramble,mirror_match,mystic_draw,recycler,sabotage_deck,salvage,scavenger}` and capture all 14 Lightbox answers.
+- **Files:** docs/tasks/current/card_use_vfx/visualize/*
+- **Check:** All 14 selections and user note on SabotageDeck (no fire) recorded cleanly.
+- **Depends on:** 44
+- **Blocks:** 46
+
+#### [46] Pack 14 UI-layer atlases, prefabs and implement all 14 VFX in Unity
+- **Status:** [x] completed
+- **Goal:** Complete 100% playable card VFX coverage on the UI overlay layer (`order = 5000`) with pooled Lifetime cleanup, Menu-safe DI, preserved `_floatingText.Show(...)`, post-random cancellation guards on `DoubleOrNothing`/`GamblersRuin`/`ManaFountain`/`MysticDraw`, snappy pre-copy mirror flash on `MirrorMatch`, `ChosenIndex` highlighting on `Salvage`, and smoke-only snap (no fire) on `SabotageDeck`.
+- **How:** Pack 14 atlases (231 sprites total), create 14 UI-layer prefabs, update `GamePlay.asset` (55 entries), `GamePlayPrefabs.cs`, `CardActionSyncRegistrationExtensions.cs`, and write 14 `*View.cs` + `Card*Action.cs` sets.
+- **Files:** client/Assets/Art/Game/Vfx/*.png, client/Assets/GamePlay/Assets/Prefabs/Vfx/*.prefab, client/Assets/GamePlay/Cards/Entities/Actions/{Resource/*,Hand/*}.cs, GamePlay.asset, GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs
+- **Check:** 100% prefab/GUID/serialized-field cross-check across 1358 project meta files.
+- **Depends on:** 45
+- **Blocks:** 47
+
+#### [47] Pass full client verification gate for all 14 final cards
+- **Status:** [x] completed
+- **Goal:** Pass formatting, ContainerGenerator.Verify, Unity EditMode tests, and client.slnx build with zero new warnings.
+- **How:** Run `check-format.sh` and `UNITY_TEST_FILTER="GamePlay.Tests" tools/scripts/run-tests.sh --skip-backend`.
+- **Files:** client/Assets/GamePlay/*
+- **Check:** Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 198/198 PASS, client.slnx PASS (186 game / 13 framework FWR warnings, 0 new warnings).
+- **Depends on:** 46
 - **Blocks:** —

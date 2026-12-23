@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 5b28e87815d0408e8b6ee8552058c6be
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.GamblersRuinView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"81d4a3fde63cf1cf0f9e442b323edc29\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

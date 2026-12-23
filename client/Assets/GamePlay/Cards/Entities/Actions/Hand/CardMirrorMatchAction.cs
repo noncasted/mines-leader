@@ -1,5 +1,6 @@
 using System;
 using Cysharp.Threading.Tasks;
+using GamePlay.Loop;
 using Internal;
 using Shared;
 
@@ -35,23 +36,47 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.MirrorMatch>
         {
-            public Snapshot(ICardActionSyncDispatcher syncDispatcher)
+            public Snapshot(
+                IGameContext context,
+                ICardVfxFactory vfxFactory,
+                ICardActionSyncDispatcher syncDispatcher)
             {
+                _context = context;
+                _vfxFactory = vfxFactory;
                 _syncDispatcher = syncDispatcher;
             }
 
+            private readonly IGameContext _context;
+            private readonly ICardVfxFactory _vfxFactory;
             private readonly ICardActionSyncDispatcher _syncDispatcher;
 
             /// <summary>
             /// The backend folds the copied card's own CardUse record into this payload, so the
             /// visuals of the copied action have to be played from here.
             /// </summary>
-            public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.MirrorMatch payload)
+            public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.MirrorMatch payload)
             {
                 if (payload.CopiedAction == null)
                     throw new InvalidOperationException($"Mirror Match of {payload.CopiedCard} came without the copied action");
 
-                return _syncDispatcher.Dispatch(lifetime, payload.CopiedAction);
+                var center = PlayerHudAnchor.Center(_context, payload.TargetPlayer);
+                var cellSize = PlayerHudAnchor.CellSize(_context.Self.Board);
+                var effect = lifetime.Child();
+
+                try
+                {
+                    MirrorMatchView Take() => _vfxFactory.Create(effect, GamePlayPrefabs.MirrorMatch, center);
+                    await Take().Play(effect, center, cellSize, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
+                }
+
+                if (lifetime.IsTerminated == true)
+                    return;
+
+                await _syncDispatcher.Dispatch(lifetime, payload.CopiedAction);
             }
         }
     }

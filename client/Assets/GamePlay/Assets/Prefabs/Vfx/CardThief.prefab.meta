@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 9db8b982d4d1cbbb354b93af3c67a989
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.CardThiefView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"d005bac1a4f389211fe45c2ce3a51685\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,4 +1,5 @@
 using Cysharp.Threading.Tasks;
+using GamePlay.Loop;
 using Internal;
 using Meta;
 using Shared;
@@ -35,19 +36,40 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.ManaSurge>
         {
-            public Snapshot(ICardConfigs configs, ICardResourceFloatingText floatingText)
+            public Snapshot(
+                IGameContext context,
+                ICardConfigs configs,
+                ICardResourceFloatingText floatingText,
+                ICardVfxFactory vfxFactory)
             {
+                _context = context;
                 _configs = configs;
                 _floatingText = floatingText;
+                _vfxFactory = vfxFactory;
             }
 
+            private readonly IGameContext _context;
             private readonly ICardConfigs _configs;
             private readonly ICardResourceFloatingText _floatingText;
+            private readonly ICardVfxFactory _vfxFactory;
 
-            public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.ManaSurge payload)
+            public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.ManaSurge payload)
             {
                 _floatingText.Show(payload.TargetPlayer, Sprites.GameUI.ManaLargeBaseFull, _configs.Value.ManaSurge_Normal.ManaGain);
-                return UniTask.CompletedTask;
+
+                var center = PlayerHudAnchor.Center(_context, payload.TargetPlayer);
+                var cellSize = PlayerHudAnchor.CellSize(_context.Self.Board);
+                var effect = lifetime.Child();
+
+                try
+                {
+                    ManaSurgeView Take() => _vfxFactory.Create(effect, GamePlayPrefabs.ManaSurge, center);
+                    await Take().Play(effect, center, cellSize, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
+                }
             }
         }
     }
