@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: c5b2f7892a92e28cea72e2eb10dc2ff4
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.TrebuchetAimerView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"58ff2f5ada95ad0a1b1f3805aa5bdf8d\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

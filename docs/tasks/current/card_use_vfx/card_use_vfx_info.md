@@ -4,8 +4,8 @@ status: completed
 phase: result
 created: 2026-12-20
 updated: 2026-12-23
-total_steps: 35
-completed_steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+total_steps: 44
+completed_steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]
 blocked_steps: []
 ---
 ## Task: Make card plays legible
@@ -450,4 +450,35 @@ Ten sequential 4-choice Lightbox studies presented. User selected all 7 board ca
 - **Files:** client/Assets/GamePlay/Tests/Cards/{FogOfWar,ChaosFog,FortuneBlast,ChaosDiamond,ChaosScout,FortuneCookie,Purge}Tests.cs, CardBoardPlaybackTests.cs
 - **Check:** 196/196 `GamePlay.Tests` PASS, ContainerGenerator.Verify PASS, client.slnx PASS with 0 new warnings.
 - **Depends on:** 40
+- **Blocks:** —
+
+### Batch-Buffs Player-Effect Cards (11 card families, 13 CardType values with Max)
+
+Sequential 4-choice Lightbox studies on the real 12-PPU HUD strip (`backdrop_512.png`), plus Round 2 studies for `Shield` and `Adrenaline`. User approved all 11 player-effect cards: Medic (C), Shield (R2 A), Adrenaline/_Max (R2 B), Overclock (C + turn-plus emblem), CoinToss (C + 5 visual Turn pips), Lockdown (A centered above hand), Focus (C), PowerSurge (C), Embargo (C centered above hand), TrebuchetAimer/_Max (A center-to-Buffs arc), and SoulLink (B crimson-violet chain between both Kings).
+
+#### [42] Study all 11 player-effect cards on the real HUD strip in Lightbox
+- **Status:** [x] completed
+- **Goal:** Present 4 distinct HUD/player-side directions per card (Round 1: 11 cards, Round 2: Shield and Adrenaline) at 12 PPU in Apollo palette.
+- **How:** Render 48-frame studies over the real 512x288 HUD backdrop under `visualize/{medic,shield,adrenaline,overclock,coin_toss,lockdown,focus,power_surge,embargo,trebuchet_aimer,soul_link}` and record all Lightbox selections and notes.
+- **Files:** docs/tasks/current/card_use_vfx/visualize/*
+- **Check:** All 11 selections and user notes captured cleanly (centered Lockdown/Embargo, turn-plus Overclock, Turn-pip CoinToss, R2 Shield & Adrenaline).
+- **Depends on:** 41
+- **Blocks:** 43
+
+#### [43] Pack 11 HUD atlases, prefabs and implement all 11 player-effect VFX in Unity
+- **Status:** [x] completed
+- **Goal:** Implement all 11 approved player-effect cards on the UI overlay layer (`order = 5000`, same layer as Gravedigger) with shared `PlayerHudAnchor`, pooled child Lifetime cleanup, Menu-safe Snapshot dependencies, preserved `_floatingText.Show(...)`, and preserved `PlayCoinFlip` + post-flip cancellation guard on `CoinToss`.
+- **How:** Pack 11 atlases (178 sprites total), create 11 UI-layer prefabs, update `GamePlay.asset` (41 entries), `GamePlayPrefabs.cs`, `CardActionSyncRegistrationExtensions.cs`, add `PlayerHudAnchor.cs`, and write 11 `*View.cs` + `Card*Action.cs` sets.
+- **Files:** client/Assets/Art/Game/Vfx/*.png, client/Assets/GamePlay/Assets/Prefabs/Vfx/*.prefab, client/Assets/GamePlay/Cards/Entities/Actions/{Common/PlayerHudAnchor,Buff/*,Resource/*,CrossBoard/TrebuchetAimer*}.cs, GamePlay.asset, GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs
+- **Check:** GUID/sprite/catalogue cross-check 100%, formatting clean, Menu-safe DI.
+- **Depends on:** 42
+- **Blocks:** 44
+
+#### [44] Add PlayerBuffVfxTests and pass client verification gate
+- **Status:** [x] completed
+- **Goal:** Cover `PlayerHudAnchor` match and Menu shared-board preview geometry and pass format, ContainerGenerator, EditMode and client build.
+- **How:** Add `PlayerBuffVfxTests.cs` (+2 tests) and run `check-format.sh` + `UNITY_TEST_FILTER="GamePlay.Tests" tools/scripts/run-tests.sh --skip-backend`.
+- **Files:** client/Assets/GamePlay/Tests/Cards/PlayerBuffVfxTests.cs
+- **Check:** 198/198 `GamePlay.Tests` PASS, ContainerGenerator.Verify PASS, client.slnx PASS (186 game / 13 framework FWR warnings, 0 new warnings).
+- **Depends on:** 43
 - **Blocks:** —

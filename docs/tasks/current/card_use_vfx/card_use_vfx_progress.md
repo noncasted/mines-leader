@@ -47,6 +47,9 @@ updated: 2026-12-23
 | 39 | [x] completed | User selected all 7 remaining board cards across Lightbox slides: FogOfWar C, ChaosFog B, FortuneBlast B, ChaosDiamond D, ChaosScout D, FortuneCookie C, Purge D; rejected Medic/Shield/TrebuchetAimer as non-board cards (deferred to HUD batch). | — |
 | 40 | [x] completed | Packed 7 Apollo 12-PPU atlases (111 sprites), created 7 prefabs, updated GamePlay.asset (30 entries), GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, and implemented all 7 Timeline/View/Action sets with post-dice cancellation checks. | — |
 | 41 | [x] completed | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 196/196 PASS (+13 new tests, CardBoardPlaybackTests updated), client.slnx build PASS (186 game / 13 framework warnings, 0 new warnings). Logs: /tmp/mines-leader-tests/20261223-094933. | — |
+| 42 | [x] completed | User selected all 11 player-effect cards across HUD Lightbox Round 1 + Round 2 (Shield R2 A, Adrenaline R2 B): Medic C, Shield R2 A, Adrenaline R2 B, Overclock C (+turn emblem), CoinToss C (5 Turn pips), Lockdown A (centered), Focus C, PowerSurge C, Embargo C (centered), TrebuchetAimer A, SoulLink B. | — |
+| 43 | [x] completed | Packed 11 Apollo 12-PPU atlases (178 sprites), created 11 UI-layer prefabs (order 5000), updated GamePlay.asset (41 entries), GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, added PlayerHudAnchor.cs, and implemented all 11 View/Action sets. | — |
+| 44 | [x] completed | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 198/198 PASS (+2 PlayerBuffVfxTests), client.slnx build PASS (186 game / 13 framework warnings, 0 new warnings). Logs: /tmp/mines-leader-tests/20261223-104018. | — |
 
 ## Notes
 - 2026-12-20 08:47 [1] in_progress Mapping existing effects
@@ -148,3 +151,6 @@ Four animated choices before implementation. Baseline capture runs in parallel.
 - 2026-12-23 09:40 Step 39. Completed batch-20 Lightbox selection: FogOfWar C, ChaosFog B, FortuneBlast B, ChaosDiamond D, ChaosScout D, FortuneCookie C, Purge D; Medic, Shield, TrebuchetAimer deferred to HUD/player-side batch per user feedback.
 - 2026-12-23 09:44 Step 40. Packed 7 atlases (111 sprites), created 7 prefabs + catalogues + DI registrations, implemented all 7 Timeline/View/Card*Action sets and 7 test suites.
 - 2026-12-23 09:53 Step 41. Updated CardBoardPlaybackTests and added post-dice cancellation guards; format, ContainerGenerator.Verify, Unity EditMode (196/196 GamePlay.Tests, +13 new) and client.slnx build all passed with 0 new warnings.
+- 2026-12-23 10:20 Step 42. Completed HUD Lightbox selection for all 11 player-effect cards (Round 1 + Round 2 for Shield and Adrenaline), incorporating user notes for Overclock (+turn emblem), CoinToss (Turn pips), Lockdown (centered) and Embargo (centered).
+- 2026-12-23 10:36 Step 43. Packed 11 Apollo 12-PPU atlases (178 sprites), created 11 UI-layer prefabs (order 5000), updated GamePlay.asset (41 entries), GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, added PlayerHudAnchor.cs, and implemented all 11 View/Card*Action sets.
+- 2026-12-23 10:42 Step 44. Added PlayerBuffVfxTests; format, ContainerGenerator.Verify, Unity EditMode (198/198 GamePlay.Tests, +2 new) and client.slnx build all passed with 0 new warnings. Logs: /tmp/mines-leader-tests/20261223-104018.

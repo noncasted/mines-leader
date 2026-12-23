@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 92bcdbae1a13c23c26d9d719c8b0a734
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.ShieldView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"7027ccc7d74f5df04600890bbedaba23\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

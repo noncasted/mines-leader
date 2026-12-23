@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: f36d262645a5a2aa1e437fc8c0612be8
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.MedicView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"9c734d4ab5296abc9e7e2678f885fd4b\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

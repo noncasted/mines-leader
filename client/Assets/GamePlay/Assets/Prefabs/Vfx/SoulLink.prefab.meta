@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 38ca73e1b010f8bdb0a909b98516e9a3
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.SoulLinkView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"b89bf2f78bdf64e67db1e3cd93afcbad\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

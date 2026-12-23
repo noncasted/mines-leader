@@ -1,14 +1,9 @@
-# 10 · TrebuchetAimer
+# 10 · TrebuchetAimer (+Trebuchet Size)
 
-Sheet: `trebuchet_aimer_variants.png`, `trebuchet_aimer_variants.gif` (48 frames @ 40 ms, native 108x84 px, 12 PPU Apollo).
+Four distinct HUD-anchored VFX directions on the real 12-PPU game screen:
+- **A** (`A_hand_to_buff`): Прицел над рукой -> метка в Buffs (иконка)
+- **B** (`B_hand_boulder`): Осадный валун с прицелом над рукой
+- **C** (`C_king_flare`): Сигнальная ракета от Короля
+- **D** (`D_king_banner`): Осадный штандарт у Короля
 
-| Variant | Idea | Source |
-|---|---|---|
-| A | Красный перекрёсток (иконка) | A_crosshair |
-| B | Сигнальная ракета | B_flare |
-| C | Осадный штандарт | C_banner |
-| D | Дальномер | D_caliper |
-
-Choice:
-
-Deferred: user noted this card does not target the board; needs a HUD/player-side study instead of board tiles.
+Chosen direction: **A** (A_hand_to_buff (Red crosshair calibrates above hand -> marker arcs into Buffs)).

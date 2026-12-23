@@ -1,7 +1,9 @@
 using Cysharp.Threading.Tasks;
+using GamePlay.Loop;
 using Internal;
 using Meta;
 using Shared;
+using UnityEngine;
 
 namespace GamePlay.Cards
 {
@@ -35,19 +37,43 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.Embargo>
         {
-            public Snapshot(ICardConfigs configs, ICardResourceFloatingText floatingText)
+            public Snapshot(
+                IGameContext context,
+                ICardConfigs configs,
+                ICardResourceFloatingText floatingText,
+                ICardVfxFactory factory)
             {
+                _context = context;
                 _configs = configs;
                 _floatingText = floatingText;
+                _factory = factory;
             }
 
+            private readonly IGameContext _context;
             private readonly ICardConfigs _configs;
             private readonly ICardResourceFloatingText _floatingText;
+            private readonly ICardVfxFactory _factory;
 
-            public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Embargo payload)
+            public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Embargo payload)
             {
+                lifetime.Token.ThrowIfCancellationRequested();
+
                 _floatingText.Show(payload.TargetPlayer, Sprites.CardBuffs.Embargo, _configs.Value.Embargo_Normal.CostIncrease, beneficial: false);
-                return UniTask.CompletedTask;
+
+                var center = PlayerHudAnchor.Center(_context, payload.TargetPlayer);
+                var prefab = GamePlayPrefabs.Embargo;
+                var effect = lifetime.Child();
+
+                try
+                {
+                    await Take().Play(effect, center, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
+                }
+
+                EmbargoView Take() => _factory.Create(effect, prefab, Vector2.zero);
             }
         }
     }

@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 7f9c7e7fbf9541da3a30f98457da797c
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.FocusView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"2f861cda7d1b9f285662f9acbd2bb5c7\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,14 +1,9 @@
-# 8 · Medic
+# 1 · Medic (HP Heal)
 
-Sheet: `medic_variants.png`, `medic_variants.gif` (48 frames @ 40 ms, native 108x84 px, 12 PPU Apollo).
+Four distinct HUD-anchored VFX directions on the real 12-PPU game screen:
+- **A** (`A_king_elixir`): Зелье Королю (иконка)
+- **B** (`B_hp_stream`): Поток в строку HP
+- **C** (`C_heart_beacon`): Сердце-маяк над рукой
+- **D** (`D_king_beam`): Луч исцеления на Короля
 
-| Variant | Idea | Source |
-|---|---|---|
-| A | Сердце-крест (иконка) | A_heart |
-| B | Зелёные плюсы | B_pluses |
-| C | Эликсир жизни | C_elixir |
-| D | Аура феникса | D_aura |
-
-Choice:
-
-Deferred: user noted this card does not target the board; needs a HUD/player-side study instead of board tiles.
+Chosen direction: **C** (C_heart_beacon (Heart Beacon above hand)).

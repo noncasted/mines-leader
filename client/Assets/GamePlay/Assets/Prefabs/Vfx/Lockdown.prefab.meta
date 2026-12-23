@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: e66ac74bb037ed3eee2b68f701ecfe11
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.LockdownView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"b836b027c5e263f9dc05df2ce567e9ee\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

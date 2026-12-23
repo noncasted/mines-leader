@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: a21ae6f68c88621404c02c8ec09a0725
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.PowerSurgeView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"457b033db36aa915d3e67193f9189fc3\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

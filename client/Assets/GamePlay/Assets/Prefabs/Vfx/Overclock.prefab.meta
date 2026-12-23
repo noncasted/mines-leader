@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: afc2a688bc2865d32d4eb428c9273662
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.OverclockView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"472b72181b20a18b839b08ddae91ed76\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

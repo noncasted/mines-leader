@@ -1,7 +1,9 @@
 using Cysharp.Threading.Tasks;
+using GamePlay.Loop;
 using Internal;
 using Meta;
 using Shared;
+using UnityEngine;
 
 namespace GamePlay.Cards
 {
@@ -35,19 +37,43 @@ namespace GamePlay.Cards
 
         public class Snapshot : ICardActionSync<CardActionSnapshot.Focus>
         {
-            public Snapshot(ICardConfigs configs, ICardResourceFloatingText floatingText)
+            public Snapshot(
+                IGameContext context,
+                ICardConfigs configs,
+                ICardResourceFloatingText floatingText,
+                ICardVfxFactory factory)
             {
+                _context = context;
                 _configs = configs;
                 _floatingText = floatingText;
+                _factory = factory;
             }
 
+            private readonly IGameContext _context;
             private readonly ICardConfigs _configs;
             private readonly ICardResourceFloatingText _floatingText;
+            private readonly ICardVfxFactory _factory;
 
-            public UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Focus payload)
+            public async UniTask Sync(IReadOnlyLifetime lifetime, CardActionSnapshot.Focus payload)
             {
+                lifetime.Token.ThrowIfCancellationRequested();
+
                 _floatingText.Show(payload.TargetPlayer, Sprites.CardBuffs.Focus, -_configs.Value.Focus_Normal.Discount, beneficial: true);
-                return UniTask.CompletedTask;
+
+                var center = PlayerHudAnchor.Center(_context, payload.TargetPlayer);
+                var prefab = GamePlayPrefabs.Focus;
+                var effect = lifetime.Child();
+
+                try
+                {
+                    await Take().Play(effect, center, Take);
+                }
+                finally
+                {
+                    effect.Terminate();
+                }
+
+                FocusView Take() => _factory.Create(effect, prefab, Vector2.zero);
             }
         }
     }

@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 9b80841868c1bca92c182d0680a5518d
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.AdrenalineView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"1f26a4273a036640b5bd188b7292a90d\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

@@ -58,6 +58,9 @@
 | visualize/{fog_of_war,chaos_fog,fortune_blast,chaos_diamond,chaos_scout,fortune_cookie,purge,medic,shield,trebuchet_aimer} | Batch-20 studies | 39 | User selected all 7 remaining board cards (FogOfWar C, ChaosFog B, FortuneBlast B, ChaosDiamond D, ChaosScout D, FortuneCookie C, Purge D); deferred Medic/Shield/TrebuchetAimer as non-board cards. |
 | 7 VFX atlases, 7 prefabs, GamePlay.asset, GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, 7 Timeline/View/Card*Action sets | Batch-20 implementation | 40 | Completes 100% of board-targeting cards in Unity with Apollo 12-PPU art, preserved PlayDiceRoll + post-dice cancellation guards, dual-axis ChaosScout, and shared ShowCascade. |
 | 7 card EditMode test suites (+13 tests) + CardBoardPlaybackTests | Batch-20 verification | 41 | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 196/196 PASS, client.slnx build PASS with 0 new warnings. Logs: /tmp/mines-leader-tests/20261223-094933. |
+| visualize/{medic,shield,adrenaline,overclock,coin_toss,lockdown,focus,power_surge,embargo,trebuchet_aimer,soul_link} | Batch-Buffs HUD studies | 42 | User selected all 11 player-effect cards on the real 12-PPU HUD strip (Round 1 + Round 2 for Shield and Adrenaline) with notes on Overclock, CoinToss, Lockdown and Embargo. |
+| 11 UI-layer VFX atlases, 11 prefabs, PlayerHudAnchor.cs, GamePlay.asset (41 entries), GamePlayPrefabs.cs, CardActionSyncRegistrationExtensions.cs, 11 View/Card*Action sets | Batch-Buffs implementation | 43 | All 11 player-effect cards (13 CardType values with Max) implemented on UI layer order 5000 with pooled Lifetime cleanup, Menu-safe DI, preserved _floatingText and CoinToss PlayCoinFlip guard. |
+| PlayerBuffVfxTests.cs (+2 tests) | Batch-Buffs verification | 44 | Format PASS, ContainerGenerator.Verify PASS, Unity EditMode 198/198 PASS, client.slnx build PASS (186 game / 13 framework warnings, 0 new warnings). Logs: /tmp/mines-leader-tests/20261223-104018. |
 
 ### Decisions and deviations
 
@@ -195,3 +198,21 @@ Ten sequential 4-direction studies presented in Lightbox. All 7 remaining board-
 7. `Purge` — **D, Emerald Cleanse** (`Purge.png`, 21 sprites): an emerald shockwave ring and flash expand from the center of debuffed cells with lime cleanse stars over each affected cell (or a center board pulse if no debuffs are active).
 
 `tools/scripts/check-format.sh` and `UNITY_TEST_FILTER="GamePlay.Tests" tools/scripts/run-tests.sh --skip-backend` passed cleanly: format PASS, ContainerGenerator.Verify PASS, Unity EditMode 196/196 passed (+13 new tests + updated `CardBoardPlaybackTests`), `client.slnx` build PASS (186 game / 13 framework FWR warnings, 0 new warnings). Logs in `/tmp/mines-leader-tests/20261223-094933`.
+
+### Batch-Buffs player-effect cards follow-up (11 card families, 13 CardType values with Max)
+
+All 11 player-effect / buff / debuff cards studied over the real 512x288 HUD backdrop (`backdrop_512.png`, 12 PPU) across sequential 4-direction Lightbox slides (Round 1 + Round 2 for `Shield` and `Adrenaline`) and implemented on the `UI` overlay layer (`order = 5000`, matching `Gravedigger`) using shared `PlayerHudAnchor` geometry:
+
+1. `Medic` — **C, Heart Beacon above hand** (`Medic.png`, 16 sprites): crimson-red heart emblem pulses above the player's hand inside expanding emerald rings and golden heal crosses alongside `_floatingText.Show`.
+2. `Shield` — **Round 2 A, Knight Shield + Spark Deflection** (`Shield.png`, 23 sprites): steel knight heater shield with gold rim rises above hand, deflecting incoming yellow impact sparks off its rim inside a cyan shield ring.
+3. `Adrenaline` / `_Max` — **Round 2 B, Shattered Flask -> 3 Turn Pips** (`Adrenaline.png`, 16 sprites): crimson vial shatters above hand, scattering glass shards and fanning 3 glowing gold Turn pips upward.
+4. `Overclock` — **C, Cyan Overdrive + Turn-Plus Emblem** (`Overclock.png`, 23 sprites): cyan overdrive rings and sparks accelerate around a rising gold `TurnPlus_0` emblem (`Turn` pip + `+` badge), clearly signaling extra turn time/actions.
+5. `CoinToss` — **C, Golden Turn-Pip Salute** (`CoinToss.png`, 26 sprites): after `PlayCoinFlip` (with post-flip cancellation guard), fans 5 glowing gold Turn pips with golden ring/sparks on heads or 5 dimmed Turn pips with smoke ring on tails.
+6. `Lockdown` — **A, Handcuffs centered above hand** (`Lockdown.png`, 10 sprites): steel handcuffs snap shut over a dimmed Turn pip centered above the opponent's hand with flash and impact ring.
+7. `Focus` — **C, Focus Lens above hand** (`Focus.png`, 8 sprites): converging amber-cyan crosshair aperture locks onto the hand center with golden spark bursts.
+8. `PowerSurge` — **C, Glowing Card Fan above hand** (`PowerSurge.png`, 15 sprites): five glowing fan cards unfurl above hand with crimson-gold surge ring and sparks.
+9. `Embargo` — **C, Crimson Wax Seal centered above hand** (`Embargo.png`, 15 sprites): crimson wax seal stamped with a golden `X` slams down into a fiery ember ring centered above the opponent's hand.
+10. `TrebuchetAimer` / `_Max` — **A, Reticle above hand -> Buffs slot** (`TrebuchetAimer.png`, 8 sprites): golden siege reticle locks above hand and arcs cleanly to `PlayerHudAnchor.Buffs` with a landing burst.
+11. `SoulLink` — **B, Crimson-Violet Chain between Kings** (`SoulLink.png`, 16 sprites): undulating 16-link crimson-violet arcane chain spans `PlayerHudAnchor.King(caster)` to `PlayerHudAnchor.King(target)` with void shockwave rings and arcane bursts on both Kings.
+
+`tools/scripts/check-format.sh` and `UNITY_TEST_FILTER="GamePlay.Tests" tools/scripts/run-tests.sh --skip-backend` passed cleanly: format PASS, ContainerGenerator.Verify PASS, Unity EditMode 198/198 passed (+2 `PlayerBuffVfxTests`), `client.slnx` build PASS (186 game / 13 framework FWR warnings, 0 new warnings). Logs in `/tmp/mines-leader-tests/20261223-104018`.

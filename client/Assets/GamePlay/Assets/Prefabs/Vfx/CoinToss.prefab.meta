@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 7eb62b4e9a9eff0c3bbef92efc081f41
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.CoinTossView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"1fc4f1495fd5fc1bbb89ed609ebdcc71\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,14 +1,7 @@
-# 9 · Shield
+# 2 · Shield (+1 Mine Block)
 
-Sheet: `shield_variants.png`, `shield_variants.gif` (48 frames @ 40 ms, native 108x84 px, 12 PPU Apollo).
-
-| Variant | Idea | Source |
-|---|---|---|
-| A | Рыцарский щит (иконка) | A_knight |
-| B | Энергокупол | B_dome |
-| C | Золотая эгида | C_aegis |
-| D | Каменный бастион | D_bastion |
-
-Choice:
-
-Deferred: user noted this card does not target the board; needs a HUD/player-side study instead of board tiles.
+Four distinct HUD-anchored VFX directions on the real 12-PPU game screen:
+- **A** (`A_king_shield`): Рыцарский щит у Короля (иконка)
+- **B** (`B_king_dome`): Энергокупол -> Buffs
+- **C** (`C_hand_aegis`): Ковка щита над рукой
+- **D** (`D_buff_stamp`): Печать брони в Buffs

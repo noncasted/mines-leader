@@ -1,0 +1,7 @@
+fileFormatVersion: 2
+guid: 775019e5fc8b588f89af0b9234145bda
+PrefabImporter:
+  externalObjects: {}
+  userData: "{\n  \"prefabCatalog\": {\n    \"included\": true,\n    \"group\": \"GamePlay\",\n    \"componentType\": \"GamePlay.Cards.EmbargoView, GamePlay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\",\n    \"componentGuid\": \"41cbd0e13a5d9ef7d4402c2abe2fc56d\"\n  }\n}"
+  assetBundleName: 
+  assetBundleVariant: 
