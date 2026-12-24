@@ -1,0 +1,39 @@
+{
+  "adapter": "tools/scripts/webgl_size/game_suite.mjs",
+  "symbolRegistry": "tools/scripts/webgl_size/retained-symbols.json",
+  "protectAllShapes": false,
+  "shapesRegistry": "tools/scripts/webgl_size/retained-shapes.txt",
+  "exportCmd": ["bash", "tools/scripts/webgl_size/export.sh", "{rev}", "{platform}", "{export}"],
+  "packCmd": ["python3", "tools/scripts/webgl_size/pack.py", "{export}", "{packed}"],
+  "postStripCmd": [
+    "python3",
+    "tools/framework/tools/scripts/webgl-cut/post_strip.py",
+    "{src}",
+    "{dst}",
+    "--scene",
+    "Menu",
+    "--scene",
+    "GamePlay"
+  ],
+  "clusterUrl": null,
+  "budget": 5200000,
+  "concurrency": 4,
+  "bareVerifyGroups": "boot,lifecycle,faults,menus,tutorial,gameplay",
+  "negativeProbeCmd": [
+    "node",
+    "tools/scripts/webgl_size/run_case.mjs",
+    "--build",
+    "{build}",
+    "--out",
+    "{out}",
+    "--case",
+    "negative-probe",
+    "--timeout-ms",
+    "25000",
+    "--settle-ms",
+    "3500"
+  ],
+  "unitTestCommands": [
+    ["node", "--test", "tools/scripts/webgl_size/game_suite.test.mjs"]
+  ]
+}

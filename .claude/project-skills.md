@@ -112,6 +112,20 @@ The docs of this game for the keyword table of the task brief are in the table "
   `builds/web` of the copy of the run out and pass its folder to `--build` / `--variant`. Its meta is the live
   `https://meta.minesleader.xyz` (§ deploy-client), which the stand cuts.
 
+## webgl-cut
+
+- Config: `.claude/webgl-cut.json` (target `web`, policy inherited from framework canonical `engine-bcl-1hop`,
+  `protectAllShapes: true`).
+- Export / pack: `tools/scripts/webgl_size/export.sh` (disposable reflink snapshot with `RemoveEmbeddedDebugSymbols: 0`
+  so function names survive Unity Submodule Stripping) and `tools/scripts/webgl_size/pack.py` (extracts `.symbols.json`,
+  runs first-pass `dead_data`, repacks `.data.br` via `repack.py both`).
+- Browser integrity suite: `tools/scripts/webgl_size/game_suite.mjs` + `tools/scripts/webgl_size/run_case.mjs`.
+  Groups: `boot`, `lifecycle`, `faults` (run fully offline with strict anti-leak host rules); `menus`, `tutorial`,
+  `gameplay` (connect through local HTTPS+WSS proxy to Aspire MetaGateway `http://127.0.0.1:7301` when
+  `MINES_CLUSTER_META` is set or local cluster is reachable on `127.0.0.1:7301`).
+- Socket telemetry is used (not HTTP telemetry), so `post_strip.py` runs with `--scene Menu --scene GamePlay` only
+  (no `--telemetry` / `--portal`).
+
 ## visualize
 
 - Pixel art in Aseprite, palette Apollo (`client/Assets/Art/apollo-32.aseprite`, `client/Assets/Art/Editor/apollo.colors`):

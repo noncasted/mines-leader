@@ -1,0 +1,31 @@
+<linker>
+  <!-- Preserve JsonUtility.FromJson targets instantiated natively by Unity under managedStrippingLevel=High (Unity 7000.0.0b1). -->
+  <assembly fullname="Internal">
+    <type fullname="Internal.ContentCatalog" preserve="all"/>
+    <type fullname="Internal.ContentCatalogBundleEntry" preserve="all"/>
+    <type fullname="Internal.ContentCatalogFileEntry" preserve="all"/>
+    <type fullname="Internal.ContentCatalogObjectEntry" preserve="all"/>
+    <type fullname="Internal.ContentCatalogSceneEntry" preserve="all"/>
+    <type fullname="Internal.ProfilerTraceData" preserve="all"/>
+  </assembly>
+  <assembly fullname="Internal.Telemetry">
+    <type fullname="Global.Telemetry.TelemetryWebDeviceData" preserve="all"/>
+    <type fullname="Global.Telemetry.TelemetryPageTimeline" preserve="all"/>
+    <type fullname="Global.Telemetry.TelemetryPageFile" preserve="all"/>
+    <type fullname="Global.Telemetry.TelemetryPageNavigation" preserve="all"/>
+    <type fullname="Global.Telemetry.TelemetryPageScriptSpan" preserve="all"/>
+    <type fullname="Global.Telemetry.TelemetrySessionTraceData" preserve="all"/>
+  </assembly>
+  <assembly fullname="Meta">
+    <type fullname="Meta.Authentication/GuestRecord" preserve="all"/>
+    <type fullname="Meta.CardsInfoPayload" preserve="all"/>
+    <type fullname="Meta.CardInfoPayload" preserve="all"/>
+    <type fullname="Meta.GameModesInfoPayload" preserve="all"/>
+    <type fullname="Meta.GameModeInfoPayload" preserve="all"/>
+    <type fullname="Meta.ModifiersInfoPayload" preserve="all"/>
+    <type fullname="Meta.ModifierInfoPayload" preserve="all"/>
+  </assembly>
+  <assembly fullname="Global">
+    <type fullname="Global.Settings.SettingsSave" preserve="all"/>
+  </assembly>
+</linker>

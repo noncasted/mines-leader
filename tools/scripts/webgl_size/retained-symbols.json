@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "symbols": {
+    "managed:UnityEngine.CoreModule::System.Void UnityEngine.Application::Internal_RaiseExitCancellationToken()": {
+      "reason": "Unity 7000.0.0b1 Quit() teardown path",
+      "category": "unity",
+      "addedAt": "2026-12-24"
+    },
+    "native:UnityEngine_CoreModule_ProxyFunctionPointers_UnityEngine_Application_Internal_RaiseExitCancellationToken_UnmanagedCallers_m9A54008C31C0E3A6CDE9FEC9DD924CAAB2844E92": {
+      "reason": "Unity 7000.0.0b1 Quit() teardown unmanaged caller",
+      "category": "native",
+      "addedAt": "2026-12-24"
+    }
+  }
+}
