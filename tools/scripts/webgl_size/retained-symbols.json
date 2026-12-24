@@ -6,8 +6,28 @@
       "category": "unity",
       "addedAt": "2026-12-24"
     },
+    "managed:UnityEngine.EntitiesModule::Unity.Entities.EntityManager Unity.Entities.SystemState::get_EntityManager()": {
+      "reason": "Unity 7000.0.0b1 internal Entities system teardown during PvP match exit",
+      "category": "unity",
+      "addedAt": "2026-12-24"
+    },
+    "native:Double_TryFormat_mB5ADEFECABAA128879326897E092C956C8111036_AdjustorThunk": {
+      "reason": "auto-recovered trap in gameplay-pvp-full-lifecycle (round 2)",
+      "category": "native",
+      "addedAt": "2026-12-24"
+    },
+    "native:Guid_System_ISpanFormattable_TryFormat_m8FB558C7CAA5DC5C10EEB23F5E9541411185A1FC_AdjustorThunk": {
+      "reason": "auto-recovered trap in gameplay-pvp-full-lifecycle (round 1)",
+      "category": "native",
+      "addedAt": "2026-12-24"
+    },
     "native:UnityEngine_CoreModule_ProxyFunctionPointers_UnityEngine_Application_Internal_RaiseExitCancellationToken_UnmanagedCallers_m9A54008C31C0E3A6CDE9FEC9DD924CAAB2844E92": {
       "reason": "Unity 7000.0.0b1 Quit() teardown unmanaged caller",
+      "category": "native",
+      "addedAt": "2026-12-24"
+    },
+    "native:UnresolvedVirtualCall_303(Il2CppObject*, int, MethodInfo const*)": {
+      "reason": "auto-recovered trap in gameplay-pvp-full-lifecycle (round 2)",
       "category": "native",
       "addedAt": "2026-12-24"
     }

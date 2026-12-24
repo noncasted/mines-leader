@@ -23,8 +23,20 @@ test('ALL_GROUPS and buildPlan cover mandatory boot, lifecycle, faults, and onli
         'fault-no-decompression-stream',
         'fault-gl-no-float-ext',
         'fault-glcheck-error',
+        'menu-unlocks',
+        'menu-decks-and-preview',
+        'menu-profile-and-settings',
+        'menu-play-modes-and-lobby-ui',
+        'tutorial-full-flow',
+        'gameplay-pvp-full-lifecycle',
+        'gameplay-vs-bot-match',
     ]) {
         assert.ok(ids.has(mandatory), `missing mandatory case ${mandatory}`);
+    }
+    const pvp = plan.find((c) => c.id === 'gameplay-pvp-full-lifecycle');
+    assert.equal(pvp.browsers, 2);
+    for (const menuCase of plan.filter((c) => c.group === 'menus')) {
+        assert.equal(menuCase.serialGroup, undefined, `${menuCase.id} must run in parallel`);
     }
     const desktop = plan.find((c) => c.id === 'boot-desktop');
     assert.ok(typeof desktop.maxWasmMB === 'number' && desktop.maxWasmMB > 0);

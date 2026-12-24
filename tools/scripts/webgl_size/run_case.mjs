@@ -16,6 +16,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
 const { launch } = await import(path.join(ROOT, 'tools/framework/tools/scripts/web-bench/stand/cdp.mjs'));
 const { capture } = await import(path.join(ROOT, 'tools/framework/tools/scripts/webgl-cut/capture.mjs'));
+const { diffFrames, analyzeFrame } = await import(path.join(ROOT, 'tools/framework/tools/scripts/webgl-cut/visual.mjs'));
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -70,6 +71,7 @@ function parseArgs(argv) {
         metaProxy: null,
         waitMenuReady: false,
         clickSequence: null,
+        actionsJson: null,
         query: '',
         noLeakCheck: false,
     };
@@ -96,6 +98,7 @@ function parseArgs(argv) {
         else if (a === '--meta-proxy') opts.metaProxy = argv[++i];
         else if (a === '--wait-menu-ready') opts.waitMenuReady = true;
         else if (a === '--clicks') opts.clickSequence = argv[++i];
+        else if (a === '--actions') opts.actionsJson = argv[++i];
         else if (a === '--query') opts.query = argv[++i];
         else throw new Error(`Unknown argument: ${a}`);
     }
@@ -235,7 +238,25 @@ function buildPreloadScript(opts) {
             wasmInstance: null,
             audio: { contexts: 0, decodeCalls: 0, decodeErrors: 0, nonSilent: 0 },
             glErrors: [],
+            lastCopied: null,
+            copiedHistory: [],
         };
+        try {
+            const origClip = navigator.clipboard;
+            const origWrite = origClip && origClip.writeText ? origClip.writeText.bind(origClip) : null;
+            Object.defineProperty(navigator, 'clipboard', {
+                configurable: true,
+                value: {
+                    writeText: (text) => {
+                        const s = String(text ?? '');
+                        window.__testState.lastCopied = s;
+                        window.__testState.copiedHistory.push(s);
+                        return origWrite ? origWrite(s).catch(() => {}) : Promise.resolve();
+                    },
+                    readText: () => Promise.resolve(window.__testState.lastCopied || ''),
+                },
+            });
+        } catch (_) {}
         for (const fn of ['instantiate', 'instantiateStreaming']) {
             const orig = WebAssembly[fn];
             if (!orig) continue;
@@ -446,13 +467,157 @@ async function seedCorruptCache(session, baseUrl, buildDir) {
     return urls;
 }
 
-async function clickNormalized(session, nx, ny, viewport) {
+async function clickNormalized(session, nx, ny, viewport, button = 'left') {
     const x = Math.round(nx * viewport.width);
     const y = Math.round(ny * viewport.height);
     await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
-    await session.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+    await sleep(40);
+    await session.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button, clickCount: 1 });
     await sleep(60);
-    await session.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+    await session.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button, clickCount: 1 });
+}
+
+async function hoverNormalized(session, nx, ny, viewport) {
+    const x = Math.round(nx * viewport.width);
+    const y = Math.round(ny * viewport.height);
+    await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+}
+
+async function dragNormalized(session, x1, y1, x2, y2, viewport, steps = 8) {
+    const sx = Math.round(x1 * viewport.width);
+    const sy = Math.round(y1 * viewport.height);
+    const ex = Math.round(x2 * viewport.width);
+    const ey = Math.round(y2 * viewport.height);
+    await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: sx, y: sy });
+    await sleep(40);
+    await session.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: sx, y: sy, button: 'left', clickCount: 1 });
+    await sleep(50);
+    for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        await session.send('Input.dispatchMouseEvent', {
+            type: 'mouseMoved',
+            x: Math.round(sx + (ex - sx) * t),
+            y: Math.round(sy + (ey - sy) * t),
+            button: 'left',
+            buttons: 1,
+        });
+        await sleep(30);
+    }
+    await session.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: ex, y: ey, button: 'left', clickCount: 1 });
+}
+
+async function waitForUnityReady(session, timeoutMs) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        const st = await session.evaluate(`(() => {
+            const spans = window.startupTrace ? window.startupTrace.read() : [];
+            const instDone = spans.some((s) => s.name === 'Unity instance' && s.end >= 0);
+            const instFail = spans.some((s) => s.name === 'Unity instance failed');
+            return {
+                ready: Boolean(window.__testState?.unityReady || instDone),
+                err: window.__testState?.unityError || (instFail ? 'Unity instance failed' : null),
+            };
+        })()`);
+        if (st.err) throw new Error(`Unity instance failed: ${st.err}`);
+        if (st.ready) return true;
+        await sleep(250);
+    }
+    throw new Error(`Timed out after ${timeoutMs}ms waiting for Unity instance`);
+}
+
+async function waitForMenuReady(session, timeoutMs = 45000) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        const shown = await session.evaluate('Boolean(window.loadingScreen && window.loadingScreen.isShown())');
+        const coverHidden = await session.evaluate(
+            '(() => { const el = document.querySelector("#loading-cover"); return !el || getComputedStyle(el).display === "none" || parseFloat(getComputedStyle(el).opacity) < 0.05; })()'
+        );
+        if (!shown && coverHidden) return true;
+        await sleep(300);
+    }
+    throw new Error('Timed out waiting for loading screen to hide (Menu ready)');
+}
+
+async function runActions(session, actions, { viewport, outDir, timeoutMs = 90000, shotsMap = null, prefix = '' }) {
+    const shots = shotsMap || new Map();
+    const stepLog = [];
+    for (const act of actions) {
+        const op = act.op;
+        if (op === 'click') {
+            await clickNormalized(session, act.x, act.y, viewport, 'left');
+        } else if (op === 'rightClick') {
+            await clickNormalized(session, act.x, act.y, viewport, 'right');
+        } else if (op === 'hover') {
+            await hoverNormalized(session, act.x, act.y, viewport);
+        } else if (op === 'drag') {
+            await dragNormalized(session, act.x1, act.y1, act.x2, act.y2, viewport, act.steps || 8);
+        } else if (op === 'wheel') {
+            await session.send('Input.dispatchMouseEvent', {
+                type: 'mouseWheel',
+                x: Math.round((act.x ?? 0.5) * viewport.width),
+                y: Math.round((act.y ?? 0.5) * viewport.height),
+                deltaX: act.dx || 0,
+                deltaY: act.dy ?? 240,
+            });
+        } else if (op === 'type') {
+            await session.send('Input.insertText', { text: String(act.text || '') });
+        } else if (op === 'key') {
+            const payload = { type: 'keyDown', key: act.key };
+            if (act.code) payload.code = act.code;
+            if (act.vk) payload.windowsVirtualKeyCode = act.vk;
+            await session.send('Input.dispatchKeyEvent', payload);
+            await sleep(40);
+            await session.send('Input.dispatchKeyEvent', { ...payload, type: 'keyUp' });
+        } else if (op === 'blurFocus') {
+            await session.evaluate(`(() => {
+                window.dispatchEvent(new Event('blur'));
+                window.dispatchEvent(new Event('focus'));
+                document.dispatchEvent(new Event('visibilitychange'));
+            })()`);
+        } else if (op === 'reload') {
+            await session.send('Page.reload', { ignoreCache: false });
+            await waitForUnityReady(session, timeoutMs);
+            await sleep(act.settleMs || 2000);
+            if (act.waitMenuReady !== false) {
+                await waitForMenuReady(session, 45000);
+                await sleep(800);
+            }
+        } else if (op === 'shot') {
+            const fname = `step_${prefix}${act.name}.png`;
+            const fpath = path.join(outDir, fname);
+            const png = await session.send('Page.captureScreenshot', { format: 'png' }, 60000);
+            fs.writeFileSync(fpath, Buffer.from(png.data, 'base64'));
+            const info = analyzeFrame(fpath);
+            const rec = { name: act.name, file: fname, blank: info.isBlank, stdLuma: info.stdLuma };
+            if (info.isBlank && act.allowBlank !== true) {
+                throw new Error(`Step screenshot '${act.name}' is blank/flat (std=${info.stdLuma}, buckets=${info.uniqueBuckets})`);
+            }
+            if (act.changeFrom) {
+                const refPath = shots.get(act.changeFrom) || path.join(outDir, act.changeFrom);
+                if (!fs.existsSync(refPath)) {
+                    throw new Error(`Missing reference screenshot '${act.changeFrom}' for step '${act.name}'`);
+                }
+                const diff = diffFrames(refPath, fpath);
+                rec.changeFrom = act.changeFrom;
+                rec.changedRatio = diff.changedRatio;
+                rec.meanAbsDiff = diff.meanAbsDiff;
+                const minRatio = act.minRatio ?? 0.01;
+                if (diff.changedRatio < minRatio && diff.meanAbsDiff < 1.5) {
+                    throw new Error(
+                        `Step '${act.name}' did not visually change from '${act.changeFrom}' (changedRatio=${diff.changedRatio} < ${minRatio}, meanAbsDiff=${diff.meanAbsDiff})`
+                    );
+                }
+            }
+            shots.set(act.name, fpath);
+            stepLog.push(rec);
+        } else if (op === 'wait') {
+            // Pure wait handled below
+        } else {
+            throw new Error(`Unknown action op: ${op}`);
+        }
+        if (act.wait) await sleep(act.wait);
+    }
+    return stepLog;
 }
 
 async function measureWasmHeap(session) {
@@ -691,6 +856,18 @@ async function main() {
 
         const extraResults = {};
 
+        // Optional rich action sequence (--actions '<json>') with visual transition assertions.
+        if (opts.actionsJson) {
+            const actions = JSON.parse(opts.actionsJson);
+            const shotsMap = new Map([['start', path.join(opts.out, 'start.png')]]);
+            extraResults.steps = await runActions(session, actions, {
+                viewport,
+                outDir: opts.out,
+                timeoutMs: opts.timeoutMs,
+                shotsMap,
+            });
+        }
+
         // Optional click sequence for online menu / tutorial flows (format: "x,y,waitMs;x,y,waitMs").
         if (opts.clickSequence) {
             const steps = opts.clickSequence.split(';').filter(Boolean);
@@ -896,4 +1073,25 @@ async function main() {
     process.exit(exitCode);
 }
 
-await main();
+export {
+    ROOT,
+    launch,
+    capture,
+    diffFrames,
+    analyzeFrame,
+    startStaticServer,
+    startMetaTlsProxy,
+    buildPreloadScript,
+    clickNormalized,
+    hoverNormalized,
+    dragNormalized,
+    waitForUnityReady,
+    waitForMenuReady,
+    runActions,
+    measureWasmHeap,
+};
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+    await main();
+}
