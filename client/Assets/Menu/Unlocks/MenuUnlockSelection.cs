@@ -7,194 +7,284 @@ using Meta;
 using Shared;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
-namespace Menu.Unlocks
+namespace Menu.Unlocks;
+
+public interface IMenuUnlockSelection : IUIState
 {
-    public interface IMenuUnlockSelection : IUIState
+    UniTask Process(IReadOnlyLifetime lifetime, IAchievementTier tier);
+}
+
+[DisallowMultipleComponent]
+public class MenuUnlockSelection :
+    MonoBehaviour,
+    IMenuUnlockSelection,
+    ISceneService,
+    IUIStateAsyncEnterHandler
+{
+    private const float RevealStaggerSeconds = 0.09f;
+
+    [SerializeField] private RectTransform _optionsRoot;
+    [SerializeField] private TMP_Text _title;
+    [SerializeField] private TMP_Text _status;
+    [SerializeField] private TMP_Text _hint;
+    [SerializeField] private Button _revealAllButton;
+
+    private readonly List<MenuUnlockOption> _options = new();
+
+    private IAchievementRewards _rewards;
+    private ICardsRegistry _cards;
+    private ICardDescriptionProvider _descriptions;
+    private ICardConfigs _configs;
+    private IUIStateMachine _stateMachine;
+    private IUpdater _updater;
+    private ILog _log;
+    private IAchievementTier _tier;
+    private bool _isOpen;
+    private bool _isClaiming;
+    private bool _isRevealingAll;
+
+    public IUIConstraints Constraints { get; } = UIConstraints.Game;
+
+    [Inject]
+    internal void Construct(
+        IAchievementRewards rewards,
+        ICardsRegistry cards,
+        ICardDescriptionProvider descriptions,
+        ICardConfigs configs,
+        IUIStateMachine stateMachine,
+        IUpdater updater,
+        ILog<MenuUnlockSelection> log)
     {
-        /// <summary>
-        /// Opens the tier reward selection and waits until the player claims a card or closes the window.
-        /// </summary>
-        UniTask Process(IReadOnlyLifetime lifetime, IAchievementTier tier);
+        _log = log;
+        _rewards = rewards;
+        _cards = cards;
+        _descriptions = descriptions;
+        _configs = configs;
+        _stateMachine = stateMachine;
+        _updater = updater;
     }
 
-    [DisallowMultipleComponent]
-    public class MenuUnlockSelection : MonoBehaviour,
-                                       IMenuUnlockSelection,
-                                       ISceneService,
-                                       IUIStateAsyncEnterHandler
+    public void Create(IScopeBuilder builder)
     {
-        [SerializeField] private RectTransform _optionsRoot;
-        [SerializeField] private TMP_Text _title;
-        [SerializeField] private TMP_Text _status;
+        gameObject.SetActive(false);
 
-        private readonly List<MenuUnlockOption> _options = new();
+        builder.RegisterComponent(this)
+               .As<IMenuUnlockSelection>();
+    }
 
-        private IAchievementRewards _rewards;
-        private ICardsRegistry _cards;
-        private ICardDescriptionProvider _descriptions;
-        private ICardConfigs _configs;
-        private IUIStateMachine _stateMachine;
-        private ILog _log;
-        private IAchievementTier _tier;
-        private bool _isOpen;
+    public async UniTask Process(IReadOnlyLifetime lifetime, IAchievementTier tier)
+    {
+        if (_isOpen)
+            return;
 
-        public IUIConstraints Constraints { get; } = UIConstraints.Game;
+        _isOpen = true;
+        _tier = tier;
 
-        [Inject]
-        internal void Construct(
-            IAchievementRewards rewards,
-            ICardsRegistry cards,
-            ICardDescriptionProvider descriptions,
-            ICardConfigs configs,
-            IUIStateMachine stateMachine,
-            ILog<MenuUnlockSelection> log)
+        try
         {
-            _log = log;
-            _rewards = rewards;
-            _cards = cards;
-            _descriptions = descriptions;
-            _configs = configs;
-            _stateMachine = stateMachine;
+            await _stateMachine.ProcessChild(lifetime, _stateMachine.Base, this);
+        }
+        finally
+        {
+            _isOpen = false;
+        }
+    }
+
+    public async UniTask OnEntered(IUIStateHandle handle)
+    {
+        handle.AttachGameObject(gameObject);
+
+        var lifetime = handle.InnerLifetime;
+        var completion = new UniTaskCompletionSource();
+
+        _isClaiming = false;
+        _isRevealingAll = false;
+
+        lifetime.Listen(() => completion.TrySetResult());
+        lifetime.Listen(ClearOptions);
+
+        _title.text = "UNVEIL YOUR REWARD";
+        _status.text = "LOADING REWARD...";
+        _hint.text = string.Empty;
+        _revealAllButton.gameObject.SetActive(false);
+
+        var options = await _rewards.GetOptions(_tier);
+
+        if (lifetime.IsTerminated)
+            return;
+
+        // The request did not arrive: keeping the window in loading is pointless, so close it - the tier stays unclaimed.
+        if (options == null)
+        {
+            _log.Error("Failed to load rewards for {Type} tier {Tier}", _tier.Type, _tier.Tier);
+            return;
         }
 
-        public void Create(IScopeBuilder builder)
+        // Leaving without a choice is impossible, so an empty pool is the only way to close the window without a card.
+        if (options.Count == 0)
         {
-            gameObject.SetActive(false);
-
-            builder.RegisterComponent(this)
-                   .As<IMenuUnlockSelection>();
+            _log.Info("No cards left for {Type} tier {Tier}", _tier.Type, _tier.Tier);
+            return;
         }
 
-        public async UniTask Process(IReadOnlyLifetime lifetime, IAchievementTier tier)
+        BuildOptions(lifetime, options, completion);
+        UpdateRevealProgress();
+
+        _revealAllButton.ListenClick(lifetime, () => RevealAll(lifetime).NoAwait());
+        _updater.RunUpdateAction(lifetime, _ => OnShortcutTick(lifetime)).NoAwait();
+
+        await completion.Task;
+    }
+
+    private void BuildOptions(
+        IReadOnlyLifetime lifetime,
+        IReadOnlyList<CardType> cards,
+        UniTaskCompletionSource completion)
+    {
+        ClearOptions();
+
+        // All builds a new dictionary every time, so take it once per layout.
+        var configs = _configs.Value?.All;
+
+        foreach (var card in cards)
         {
-            if (_isOpen == true)
-                return;
+            if (_cards.Entries.TryGetValue(card, out var definition) == false)
+                continue;
 
-            _isOpen = true;
-            _tier = tier;
+            var manaCost = configs != null && configs.TryGetValue(card, out var config) ? config.ManaCost : 0;
+            var option = Instantiate(MenuPrefabs.MenuUnlocksOption, _optionsRoot);
+            option.Setup(definition, _descriptions.GetDescription(card), manaCost);
+            option.Bind(lifetime, _updater, _ => UpdateRevealProgress(), picked => Claim(lifetime, picked, completion).NoAwait());
 
-            try
-            {
-                await _stateMachine.ProcessChild(lifetime, _stateMachine.Base, this);
-            }
-            finally
-            {
-                _isOpen = false;
-            }
+            _options.Add(option);
         }
+    }
 
-        public async UniTask OnEntered(IUIStateHandle handle)
+    private void OnShortcutTick(IReadOnlyLifetime lifetime)
+    {
+        if (_isClaiming || _isRevealingAll || CountRevealed() >= _options.Count)
+            return;
+
+        if (Input.GetKeyDown(KeyCode.Space))
+            RevealAll(lifetime).NoAwait();
+    }
+
+    private async UniTask RevealAll(IReadOnlyLifetime lifetime)
+    {
+        if (_isClaiming || _isRevealingAll || CountRevealed() >= _options.Count)
+            return;
+
+        _isRevealingAll = true;
+        _revealAllButton.interactable = false;
+
+        try
         {
-            handle.AttachGameObject(gameObject);
-
-            var lifetime = handle.InnerLifetime;
-            var completion = new UniTaskCompletionSource();
-
-            lifetime.Listen(() => completion.TrySetResult());
-            lifetime.Listen(ClearOptions);
-
-            _title.text = _tier.Description;
-            _status.text = "Loading reward...";
-
-            var options = await _rewards.GetOptions(_tier);
-
-            if (lifetime.IsTerminated == true)
-                return;
-
-            // The request did not arrive: keeping the window in loading is pointless, so close it - the tier stays unclaimed.
-            if (options == null)
+            foreach (var option in _options)
             {
-                _log.Error("Failed to load rewards for {Type} tier {Tier}", _tier.Type, _tier.Tier);
-                return;
-            }
-
-            // Leaving without a choice is impossible, so an empty pool is the only way to close the window without a card.
-            if (options.Count == 0)
-            {
-                _log.Info("No cards left for {Type} tier {Tier}", _tier.Type, _tier.Tier);
-                return;
-            }
-
-            _status.text = "Pick your reward";
-            BuildOptions(lifetime, options, completion);
-
-            await completion.Task;
-        }
-
-        private void BuildOptions(
-            IReadOnlyLifetime lifetime,
-            IReadOnlyList<CardType> cards,
-            UniTaskCompletionSource completion)
-        {
-            ClearOptions();
-
-            // All builds a new dictionary every time, so take it once per layout.
-            var configs = _configs.Value?.All;
-
-            foreach (var card in cards)
-            {
-                if (_cards.Entries.TryGetValue(card, out var definition) == false)
+                if (option.IsRevealed)
                     continue;
 
-                var manaCost = configs != null && configs.TryGetValue(card, out var config) ? config.ManaCost : 0;
-
-                var option = Instantiate(MenuPrefabs.MenuUnlocksOption, _optionsRoot);
-                option.Setup(definition, _descriptions.GetDescription(card), manaCost);
-                option.ListenClick(lifetime, picked => Claim(lifetime, picked, completion).Forget());
-                _options.Add(option);
+                option.Reveal();
+                await _updater.RunDelay(lifetime, RevealStaggerSeconds);
             }
         }
-
-        private async UniTask Claim(
-            IReadOnlyLifetime lifetime,
-            MenuUnlockOption picked,
-            UniTaskCompletionSource completion)
+        catch (OperationCanceledException)
         {
-            SetOptionsInteractable(false);
-            _status.text = "Unlocking...";
-
-            var claimed = false;
-
-            try
-            {
-                claimed = await _rewards.Claim(_tier, picked.Card);
-            }
-            catch (Exception e) when (e is NetworkRequestException || e is TimeoutException || e is OperationCanceledException)
-            {
-                // Claim is called through Forget, and without a catch the window would stay in "Unlocking..." forever.
-                // Only request failures are caught, as in AchievementRewards.GetOptions: a code error propagates up.
-                _log.Error(e, "Claim failed");
-            }
-
-            if (lifetime.IsTerminated == true)
-                return;
-
-            if (claimed == false)
-            {
-                _status.text = "Failed to unlock, try again";
-                SetOptionsInteractable(true);
-                return;
-            }
-
-            completion.TrySetResult();
+            // Screen closed while reveal wave was running.
         }
-
-        private void SetOptionsInteractable(bool value)
+        finally
         {
-            foreach (var option in _options)
-                option.SetInteractable(value);
+            _isRevealingAll = false;
+            _revealAllButton.interactable = true;
         }
+    }
 
-        private void ClearOptions()
+    private void UpdateRevealProgress()
+    {
+        var revealed = CountRevealed();
+        var total = _options.Count;
+        var allRevealed = revealed >= total;
+        var tierLabel = _tier.Description.ToUpperInvariant();
+
+        _title.text = allRevealed ? "REWARD UNLOCKED" : "UNVEIL YOUR REWARD";
+        _status.text = allRevealed
+            ? $"{tierLabel}  |  ALL {total} REVEALED"
+            : $"{tierLabel}  |  {revealed} OF {total} REVEALED";
+        _hint.text = allRevealed
+            ? "CLICK A REVEALED RELIC TO CLAIM"
+            : "FLIP SEALED CARDS OR CLAIM ANY REVEALED RELIC";
+
+        _revealAllButton.gameObject.SetActive(allRevealed == false && _isClaiming == false);
+    }
+
+    private int CountRevealed()
+    {
+        var count = 0;
+
+        foreach (var option in _options)
         {
-            foreach (var option in _options)
-            {
-                if (option != null)
-                    Destroy(option.gameObject);
-            }
-
-            _options.Clear();
+            if (option.IsRevealed)
+                count++;
         }
+
+        return count;
+    }
+
+    private async UniTask Claim(
+        IReadOnlyLifetime lifetime,
+        MenuUnlockOption picked,
+        UniTaskCompletionSource completion)
+    {
+        _isClaiming = true;
+        SetOptionsInteractable(false);
+        _revealAllButton.gameObject.SetActive(false);
+        _title.text = "UNLOCKING...";
+        _hint.text = "ADDING RELIC TO YOUR COLLECTION";
+
+        var claimed = false;
+
+        try
+        {
+            claimed = await _rewards.Claim(_tier, picked.Card);
+        }
+        catch (Exception e) when (e is NetworkRequestException || e is TimeoutException || e is OperationCanceledException)
+        {
+            // Claim is called through NoAwait, and without a catch the window would stay in "UNLOCKING..." forever.
+            // Only request failures are caught, as in AchievementRewards.GetOptions: a code error propagates up.
+            _log.Error(e, "Claim failed");
+        }
+
+        if (lifetime.IsTerminated)
+            return;
+
+        if (claimed == false)
+        {
+            _isClaiming = false;
+            UpdateRevealProgress();
+            _hint.text = "FAILED TO UNLOCK, TRY AGAIN";
+            SetOptionsInteractable(true);
+            return;
+        }
+
+        completion.TrySetResult();
+    }
+
+    private void SetOptionsInteractable(bool value)
+    {
+        foreach (var option in _options)
+            option.SetInteractable(value);
+    }
+
+    private void ClearOptions()
+    {
+        foreach (var option in _options)
+        {
+            if (option != null)
+                Destroy(option.gameObject);
+        }
+
+        _options.Clear();
     }
 }
