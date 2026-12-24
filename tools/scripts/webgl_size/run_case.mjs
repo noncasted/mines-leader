@@ -66,6 +66,7 @@ function parseArgs(argv) {
         glcheck: false,
         loseContext: false,
         lifecycleOps: false,
+        interactiveEvents: false,
         metaProxy: null,
         waitMenuReady: false,
         clickSequence: null,
@@ -91,6 +92,7 @@ function parseArgs(argv) {
         else if (a === '--glcheck') opts.glcheck = true;
         else if (a === '--lose-context') opts.loseContext = true;
         else if (a === '--lifecycle-ops') opts.lifecycleOps = true;
+        else if (a === '--interactive-events') opts.interactiveEvents = true;
         else if (a === '--meta-proxy') opts.metaProxy = argv[++i];
         else if (a === '--wait-menu-ready') opts.waitMenuReady = true;
         else if (a === '--clicks') opts.clickSequence = argv[++i];
@@ -697,6 +699,68 @@ async function main() {
                 await clickNormalized(session, nx, ny, viewport);
                 await sleep(waitMs || 700);
             }
+        }
+
+        // Interactive browser/UGUI stress: window blur/focus (Selectable::OnApplicationFocus),
+        // mouse wheel (ScrollRect::OnScroll), drag (ExecuteEvents), keyboard navigation, and text input.
+        if (opts.interactiveEvents) {
+            await session.evaluate(`(() => {
+                window.dispatchEvent(new Event('blur'));
+                window.dispatchEvent(new Event('focus'));
+                document.dispatchEvent(new Event('visibilitychange'));
+            })()`);
+            await sleep(250);
+            const cx = Math.round(viewport.width * 0.5);
+            const cy = Math.round(viewport.height * 0.55);
+            await session.send('Input.dispatchMouseEvent', {
+                type: 'mouseWheel',
+                x: cx,
+                y: cy,
+                deltaX: 0,
+                deltaY: 240,
+            });
+            await sleep(200);
+            await session.send('Input.dispatchMouseEvent', {
+                type: 'mousePressed',
+                x: cx,
+                y: cy,
+                button: 'left',
+                clickCount: 1,
+            });
+            await session.send('Input.dispatchMouseEvent', {
+                type: 'mouseMoved',
+                x: cx + 40,
+                y: cy - 30,
+                button: 'left',
+                buttons: 1,
+            });
+            await session.send('Input.dispatchMouseEvent', {
+                type: 'mouseReleased',
+                x: cx + 40,
+                y: cy - 30,
+                button: 'left',
+                clickCount: 1,
+            });
+            await sleep(200);
+            for (const key of ['Tab', 'ArrowDown', 'Enter', 'Escape']) {
+                await session.send('Input.dispatchKeyEvent', { type: 'keyDown', key });
+                await session.send('Input.dispatchKeyEvent', { type: 'keyUp', key });
+                await sleep(80);
+            }
+            // Click Play tab -> Lobby code TMP_InputField -> type text + Backspace.
+            await clickNormalized(session, 0.50, 0.035, viewport);
+            await sleep(500);
+            await clickNormalized(session, 0.50, 0.945, viewport);
+            await sleep(250);
+            await session.send('Input.insertText', { text: 'ABC123' });
+            await sleep(150);
+            await session.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Backspace', windowsVirtualKeyCode: 8 });
+            await session.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Backspace', windowsVirtualKeyCode: 8 });
+            await sleep(200);
+            // Return to Deck tab so end.png clearly differs from start.png.
+            await clickNormalized(session, 0.37, 0.035, viewport);
+            await sleep(600);
+            extraResults.interactive = { ok: true };
         }
 
         // Fault: synthetic GL error parse check (?glcheck).

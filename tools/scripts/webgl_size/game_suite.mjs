@@ -157,8 +157,10 @@ export function buildPlan(_platform, mode, _ctx) {
                 '--meta-proxy', DEFAULT_CLUSTER_META,
                 '--wait-menu-ready',
                 '--settle-ms', '2500',
-                // Click through top navigation bar tabs (Unlocks, Profile, Settings, Deck — end on Deck for clear frame diff).
+                // Click through top navigation bar tabs (Unlocks, Profile, Settings, Deck),
+                // then fire blur/focus, wheel scroll, drag, keyboard nav, and TMP_InputField typing.
                 '--clicks', '0.24,0.035,900;0.63,0.035,900;0.76,0.035,900;0.37,0.035,1000',
+                '--interactive-events',
             ],
         }),
 
@@ -188,8 +190,8 @@ export function buildPlan(_platform, mode, _ctx) {
                 '--meta-proxy', DEFAULT_CLUSTER_META,
                 '--wait-menu-ready',
                 '--settle-ms', '2500',
-                // Select Classic mode, create private lobby, then start matchmaking search.
-                '--clicks', '0.58,0.40,600;0.38,0.945,1200;0.50,0.71,1500',
+                // Select Classic mode, start matchmaking search, wait for vs-bot match load into GamePlay, then click board cells.
+                '--clicks', '0.58,0.40,600;0.50,0.71,16000;0.50,0.50,1200;0.45,0.45,1000',
             ],
         }),
     ];
