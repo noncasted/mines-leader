@@ -182,6 +182,10 @@ export function buildPlan(_platform, mode, _ctx) {
                 { op: 'blurFocus', wait: 300 },
                 { op: 'key', key: 'Tab', wait: 150 },
                 { op: 'key', key: 'Escape', wait: 150 },
+                // Round-trip Unlocks -> Play -> Unlocks to cover OnDisable / CanvasRenderer teardown.
+                { op: 'click', x: 0.50, y: 0.035, wait: 700 },
+                { op: 'shot', name: 'unlocks_back_to_play', changeFrom: 'unlocks_tab', minRatio: 0.10 },
+                { op: 'click', x: 0.18, y: 0.035, wait: 700 },
             ],
         }),
         makeCase({
@@ -205,6 +209,13 @@ export function buildPlan(_platform, mode, _ctx) {
                 { op: 'wheel', x: 0.50, y: 0.65, dy: 360, wait: 350 },
                 { op: 'wheel', x: 0.50, y: 0.65, dy: -360, wait: 350 },
                 { op: 'blurFocus', wait: 250 },
+                // Round-trip Deck -> Play -> Unlocks -> Profile -> Settings -> Deck to cover all tab exit transitions.
+                { op: 'click', x: 0.50, y: 0.035, wait: 700 },
+                { op: 'shot', name: 'deck_to_play', changeFrom: 'deck_tab', minRatio: 0.15 },
+                { op: 'click', x: 0.18, y: 0.035, wait: 700 },
+                { op: 'click', x: 0.66, y: 0.035, wait: 700 },
+                { op: 'click', x: 0.82, y: 0.035, wait: 700 },
+                { op: 'click', x: 0.34, y: 0.035, wait: 700 },
             ],
         }),
         makeCase({
