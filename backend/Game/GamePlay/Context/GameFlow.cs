@@ -75,7 +75,7 @@ public class GameFlow : Service, IGameFlow
         var ids = new MatchUserIds(_users);
 
         _sessionLogger.LogSessionCreated(_sessionData.Type, _sessionData.Id);
-        await _orleans.InTransaction(() => match.Setup(_matchOptions.Type, ids.ToBackend(playerIds)));
+        await _orleans.InTransaction(() => match.Setup(_matchOptions.Type, ids.ToBackend(playerIds), _matchOptions.IsRanked));
         ListenCloseOnEnd(match);
 
         foreach (var user in _users)

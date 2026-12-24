@@ -10,6 +10,7 @@ using Infrastructure;
 using Infrastructure.Startup;
 using Meta.Matches;
 using Meta.Users;
+using MetaGateway.Lobbies;
 using MetaGateway.Matchmaking;
 using MetaGateway.UserFlow;
 using MetaGateway.UserFlow.Connection;
@@ -347,7 +348,7 @@ public class MatchmakingTests
     [Fact]
     public async Task SearchMatchCommand_WithoutRequestId_Throws()
     {
-        var command = new MatchmakingCommands.SearchMatch(_sut);
+        var command = new MatchmakingCommands.SearchMatch(_sut, Substitute.For<IPrivateLobbies>());
         var session = UserSession(Guid.NewGuid(), new Lifetime());
 
         var act = () => ((MetaGateway.UserFlow.Commands.IUserCommand)command).Execute(session,

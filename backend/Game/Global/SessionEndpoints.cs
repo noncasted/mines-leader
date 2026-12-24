@@ -57,6 +57,7 @@ public class SessionEndpoints : ICoordinatorSetupCompleted
             var id = _sessionFactory.CreateMatch(new MatchCreateOptions
             {
                 Type = request.Type,
+                IsRanked = request.IsRanked,
             }, request.Participants);
 
             return Task.FromResult(new MatchPayloads.Match.Response

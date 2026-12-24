@@ -8,7 +8,7 @@ namespace Meta.Matches;
 public interface IMatch : IGrainWithGuidKey
 {
     [Transaction]
-    Task Setup(GameMatchType type, IReadOnlyList<Guid> participants);
+    Task Setup(GameMatchType type, IReadOnlyList<Guid> participants, bool isRanked = true);
 
     // Gives the match its winner, the ratings and the stats of the players, and closes it.
     [Transaction]

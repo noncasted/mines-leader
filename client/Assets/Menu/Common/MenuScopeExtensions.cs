@@ -7,6 +7,7 @@ using GamePlay.Services;
 using Internal;
 using Meta;
 using Menu.Decks;
+using Menu.Lobby;
 using Menu.Navigation;
 using Menu.Play;
 using Menu.Profile;
@@ -78,6 +79,13 @@ namespace Menu.Common
 
             builder.Register<MenuPlay>()
                    .As<IMenuPlay>()
+                   .As<IScopeSetup>()
+                   .As<IMetaSetupCompleted>();
+
+            builder.Register<MenuLobbyBanner>();
+            builder.Register<MenuLobbyNotification>();
+            builder.Register<MenuLobby>()
+                   .As<IMenuLobby>()
                    .As<IScopeSetup>()
                    .As<IMetaSetupCompleted>();
 

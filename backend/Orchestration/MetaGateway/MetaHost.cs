@@ -1,6 +1,7 @@
 using Game.ClientTelemetry;
 using Game.MatchMetrics;
 using Meta.Matches;
+using MetaGateway.Lobbies;
 using MetaGateway.Matches;
 using MetaGateway.Matchmaking;
 using MetaGateway.UserFlow;
@@ -21,6 +22,7 @@ public static class MetaHost
         builder
             .SetupMetaGateway()
             .AddMatchmakingServices()
+            .AddPrivateLobbyServices()
             .AddUserFlow()
             .AddUserCommands()
             .AddMatchCommands()

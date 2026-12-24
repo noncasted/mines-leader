@@ -3,6 +3,7 @@ using Global.Audio;
 using Global.Cameras;
 using Global.UI;
 using Internal;
+using Menu.Lobby;
 using Menu.Play;
 using Meta;
 
@@ -19,6 +20,7 @@ namespace Menu.Common
             IGlobalCamera globalCamera,
             ILoadingScreen loadingScreen,
             IMenuPlay play,
+            IMenuLobby lobby,
             IMetaState metaState,
             IEventLoop eventLoop,
             IAudioPlayer audioPlayer,
@@ -27,6 +29,7 @@ namespace Menu.Common
             _globalCamera = globalCamera;
             _loadingScreen = loadingScreen;
             _play = play;
+            _lobby = lobby;
             _metaState = metaState;
             _eventLoop = eventLoop;
             _audioPlayer = audioPlayer;
@@ -36,6 +39,7 @@ namespace Menu.Common
         private readonly IGlobalCamera _globalCamera;
         private readonly ILoadingScreen _loadingScreen;
         private readonly IMenuPlay _play;
+        private readonly IMenuLobby _lobby;
         private readonly IMetaState _metaState;
         private readonly IEventLoop _eventLoop;
         private readonly IAudioPlayer _audioPlayer;
@@ -44,7 +48,11 @@ namespace Menu.Common
         public async UniTask<GameLoadData> Process(IReadOnlyLifetime lifetime)
         {
             var completion = new UniTaskCompletionSource<GameLoadData>();
-            _play.GameRequested.Advise(lifetime, data => completion.TrySetResult(data));
+            _play.GameRequested.Advise(lifetime, data => {
+                _lobby.CancelLobby(showNotification: false);
+                completion.TrySetResult(data);
+            });
+            _lobby.GameRequested.Advise(lifetime, data => completion.TrySetResult(data));
 
             // The menu loads in parallel with the meta: authorization, projections and registries may not be done yet.
             // The span is parallel - the meta branches are still writing their measurements meanwhile.

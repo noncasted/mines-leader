@@ -55,7 +55,8 @@ public class MatchHandle
 
             var rematchOptions = new MatchCreateOptions
             {
-                Type = _createOptions.Type
+                Type = _createOptions.Type,
+                IsRanked = _createOptions.IsRanked
             };
 
             // S4: the new session reserves the places of the humans of this one (meta ids), each of them gets its

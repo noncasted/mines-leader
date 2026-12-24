@@ -43,6 +43,13 @@ namespace Meta
             builder.Register<Matchmaking>()
                    .As<IMatchmaking>();
 
+            builder.Register<LobbyUrlBridge>()
+                   .As<ILobbyUrlBridge>();
+
+            builder.Register<PrivateLobby>()
+                   .As<IPrivateLobby>()
+                   .As<IScopeSetup>();
+
             builder.Register<Authentication>()
                    .As<IAuthentication>();
 
@@ -78,6 +85,7 @@ namespace Meta
                 .RegisterBackendProjection<SharedBackendUser.CardsProjection>()
                 .RegisterBackendProjection<InitialCardPreviews>()
                 .RegisterBackendResponse<SharedMatchmaking.MatchResult>()
+                .RegisterBackendResponse<SharedPrivateLobby.MatchStarted>()
                 // UserMatchHistory pushes the overview of every finished match; the menu has no history view yet.
                 .RegisterBackendResponse<SharedBackendUser.Match>();
 

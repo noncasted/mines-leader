@@ -6,6 +6,7 @@
     "com.noncasted.framework.animations": "file:../../tools/framework/client/modules/animations",
     "com.noncasted.framework.audio": "file:../../tools/framework/client/modules/audio",
     "com.noncasted.framework.backend": "file:../../tools/framework/client/modules/backend",
+    "com.noncasted.framework.browser": "file:../../tools/framework/client/modules/browser",
     "com.noncasted.framework.cameras": "file:../../tools/framework/client/modules/cameras",
     "com.noncasted.framework.common": "file:../../tools/framework/common",
     "com.noncasted.framework.core": "file:../../tools/framework/client/core",

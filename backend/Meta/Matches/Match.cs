@@ -27,7 +27,7 @@ public class Match : Grain, IMatch
 
     private Guid Id => this.GetPrimaryKey();
 
-    public async Task Setup(GameMatchType type, IReadOnlyList<Guid> participants)
+    public async Task Setup(GameMatchType type, IReadOnlyList<Guid> participants, bool isRanked = true)
     {
         var users = await Task.WhenAll(participants.Select(async p => {
             var handle = _orleans.CreateUserHandle(p);
@@ -39,55 +39,76 @@ public class Match : Grain, IMatch
         var decks = users.ToDictionary(r => r.UserId, r => r.Cards);
         var nicknames = users.ToDictionary(r => r.UserId, r => r.Name);
 
-        var state = await _state.Apply(new MatchSetup(type, DateTime.UtcNow, participants, decks, nicknames));
+        var state = await _state.Apply(new MatchSetup(type, DateTime.UtcNow, participants, decks, nicknames, isRanked));
         await Publish(state);
     }
 
     public async Task<MatchCompletionSummary> OnComplete(Guid winnerId, Dictionary<Guid, UserStatsDelta> matchStats)
     {
         var endDate = DateTime.UtcNow;
-
-        var ratingOptions = _ratingConfig.Value;
-
-        var winRatingRecord = new UserRatingRecords.Win
-        {
-            Date = endDate,
-            Rating = ratingOptions.WinRating
-        };
-
-        var lossRatingRecord = new UserRatingRecords.Loss
-        {
-            Date = endDate,
-            Rating = ratingOptions.LossRating
-        };
-
         var state = await _state.Read();
         var loserId = state.Participants.First(p => p != winnerId);
         var startTime = state.StartDate;
 
-        await _state.Append(new MatchCompleted(winnerId, endDate - startTime),
-            new MatchRatingCalculated(new Dictionary<Guid, int>
-            {
-                [winnerId] = winRatingRecord.GetRating(),
-                [loserId] = lossRatingRecord.GetRating()
-            }),
-            new MatchClosed(endDate));
-
-        await _state.Write();
-        await Publish(state);
-
-        var overview = state.CreateOverview(this.GetPrimaryKey());
-
         var winner = _orleans.CreateUserHandle(winnerId);
         var loser = _orleans.CreateUserHandle(loserId);
 
-        RegisterStatsSideEffect(matchStats, winnerId, won: true);
-        RegisterStatsSideEffect(matchStats, loserId, won: false);
+        Dictionary<Guid, int> ratingChanges;
 
-        await Task.WhenAll(winner.MatchHistory.Add(overview),
-            winner.Rating.AddRecord(winRatingRecord),
-            loser.MatchHistory.Add(overview),
-            loser.Rating.AddRecord(lossRatingRecord));
+        if (state.IsRanked == true)
+        {
+            var ratingOptions = _ratingConfig.Value;
+
+            var winRatingRecord = new UserRatingRecords.Win
+            {
+                Date = endDate,
+                Rating = ratingOptions.WinRating
+            };
+
+            var lossRatingRecord = new UserRatingRecords.Loss
+            {
+                Date = endDate,
+                Rating = ratingOptions.LossRating
+            };
+
+            ratingChanges = new Dictionary<Guid, int>
+            {
+                [winnerId] = winRatingRecord.GetRating(),
+                [loserId] = lossRatingRecord.GetRating()
+            };
+
+            await _state.Append(new MatchCompleted(winnerId, endDate - startTime),
+                new MatchRatingCalculated(ratingChanges),
+                new MatchClosed(endDate));
+
+            await _state.Write();
+            await Publish(state);
+
+            var overview = state.CreateOverview(this.GetPrimaryKey());
+
+            RegisterStatsSideEffect(matchStats, winnerId, won: true);
+            RegisterStatsSideEffect(matchStats, loserId, won: false);
+
+            await Task.WhenAll(winner.MatchHistory.Add(overview),
+                winner.Rating.AddRecord(winRatingRecord),
+                loser.MatchHistory.Add(overview),
+                loser.Rating.AddRecord(lossRatingRecord));
+        }
+        else
+        {
+            ratingChanges = new Dictionary<Guid, int>
+            {
+                [winnerId] = 0,
+                [loserId] = 0
+            };
+
+            await _state.Append(new MatchCompleted(winnerId, endDate - startTime),
+                new MatchRatingCalculated(ratingChanges),
+                new MatchClosed(endDate));
+
+            await _state.Write();
+            await Publish(state);
+        }
 
         var winnerRating = await winner.Rating.GetTotal();
         var loserRating = await loser.Rating.GetTotal();
@@ -95,11 +116,7 @@ public class Match : Grain, IMatch
         return new MatchCompletionSummary
         {
             Duration = endDate - startTime,
-            RatingChanges = new Dictionary<Guid, int>
-            {
-                [winnerId] = winRatingRecord.GetRating(),
-                [loserId] = lossRatingRecord.GetRating()
-            },
+            RatingChanges = ratingChanges,
             Ratings = new Dictionary<Guid, int>
             {
                 [winnerId] = winnerRating,

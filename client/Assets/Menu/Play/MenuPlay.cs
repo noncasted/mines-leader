@@ -4,9 +4,12 @@ using Cysharp.Threading.Tasks;
 using Global.UI;
 using Internal;
 using Menu.Common;
+using Menu.Lobby;
 using Meta;
 using Shared;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace Menu.Play
@@ -22,17 +25,23 @@ namespace Menu.Play
             IMatchmaking matchmaking,
             IMatchMakingConfigs matchMakingConfigs,
             IGameModesRegistry gameModesRegistry,
+            IMenuLobby lobby,
             IUpdater updater,
-            MenuPlayBindings bindings)
+            MenuPlayBindings bindings,
+            MenuPlayLobbyBindings lobbyBindings)
         {
             _updater = updater;
             _matchmaking = matchmaking;
             _matchMakingConfigs = matchMakingConfigs;
             _gameModesRegistry = gameModesRegistry;
+            _lobby = lobby;
 
             _modesRoot = bindings.Modes.RectTransform;
             _searchView = bindings.SearchView.MenuPlaySearchView;
             _gameObject = bindings.GameObject;
+            _createLobbyButton = lobbyBindings.CreateButton.Button;
+            _joinLobbyButton = lobbyBindings.JoinButton.Button;
+            _lobbyCodeInput = lobbyBindings.CodeInput.TMPInputField;
 
             _gameObject.SetActive(false);
             _searchView.ShowIdle();
@@ -41,6 +50,9 @@ namespace Menu.Play
         private readonly RectTransform _modesRoot;
         private readonly MenuPlaySearchView _searchView;
         private readonly GameObject _gameObject;
+        private readonly Button _createLobbyButton;
+        private readonly Button _joinLobbyButton;
+        private readonly TMP_InputField _lobbyCodeInput;
 
         private readonly ViewableDelegate<GameLoadData> _gameRequested = new();
         private readonly List<MenuPlayGameMode> _modes = new();
@@ -48,6 +60,7 @@ namespace Menu.Play
         private readonly IMatchmaking _matchmaking;
         private readonly IMatchMakingConfigs _matchMakingConfigs;
         private readonly IGameModesRegistry _gameModesRegistry;
+        private readonly IMenuLobby _lobby;
         private readonly IUpdater _updater;
 
         private IReadOnlyLifetime _lifetime;
@@ -66,6 +79,16 @@ namespace Menu.Play
 
             _searchView.SearchButton.ListenClick(lifetime, () => OnSearchClicked(lifetime));
             _searchView.CancelButton.ListenClick(lifetime, StopSearch);
+            _createLobbyButton.ListenClick(lifetime, OnCreateLobbyClicked);
+            _joinLobbyButton.ListenClick(lifetime, OnJoinLobbyClicked);
+
+            _lobbyCodeInput.onSubmit.AddListener(OnLobbyCodeSubmitted);
+            lifetime.Listen(() => _lobbyCodeInput.onSubmit.RemoveListener(OnLobbyCodeSubmitted));
+
+            _lobby.GameRequested.Advise(lifetime, _ => {
+                StopSearch();
+                _isLeaving = true;
+            });
         }
 
         // Modes are built from the matchmaking config, and it arrives as a projection together with the meta.
@@ -79,6 +102,7 @@ namespace Menu.Play
         {
             handle.AttachGameObject(_gameObject);
             handle.InnerLifetime.Listen(StopSearch);
+            ListenLobbyInputPaste(handle.InnerLifetime);
             return UniTask.CompletedTask;
         }
 
@@ -138,8 +162,51 @@ namespace Menu.Play
             if (_isLeaving == true || _isInSearch == true)
                 return;
 
+            _lobby.CancelLobby(showNotification: false);
             _isLeaving = true;
             _gameRequested.Invoke(new GameLoadData.Tutorial());
+        }
+
+        private void OnCreateLobbyClicked()
+        {
+            if (_isLeaving == true || _modes.Count == 0)
+                return;
+
+            StopSearch();
+            _lobby.CreateLobby(_selectedType);
+        }
+
+        private void OnJoinLobbyClicked()
+        {
+            if (_isLeaving == true)
+                return;
+
+            StopSearch();
+            _lobby.JoinLobby(_lobbyCodeInput.text);
+        }
+
+        private void OnLobbyCodeSubmitted(string value)
+        {
+            if (_isLeaving == true || string.IsNullOrWhiteSpace(value) == true)
+                return;
+
+            StopSearch();
+            _lobby.JoinLobby(value);
+        }
+
+        // WebGL TMP_InputField does not read the browser clipboard on Ctrl+V/Cmd+V: bridge it via SystemClipboard.
+        private void ListenLobbyInputPaste(IReadOnlyLifetime lifetime)
+        {
+            SystemClipboard.TakePaste();
+
+            _updater.RunUpdateAction(lifetime, _ => {
+                var pasted = SystemClipboard.TakePaste();
+
+                if (string.IsNullOrEmpty(pasted) == true || _lobbyCodeInput.isFocused == false)
+                    return;
+
+                _lobbyCodeInput.text = pasted.Trim();
+            }).Forget();
         }
 
         private void OnSearchClicked(IReadOnlyLifetime lifetime)
@@ -150,6 +217,7 @@ namespace Menu.Play
             if (_modes.Count == 0)
                 return;
 
+            _lobby.CancelLobby(showNotification: false);
             Search(lifetime, _selectedType).Forget();
         }
 

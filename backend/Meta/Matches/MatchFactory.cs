@@ -13,7 +13,7 @@ namespace Meta.Matches;
 // a command response (Create, CreateWithBot) or a search result projection with the search id (Matchmaking).
 public interface IMatchFactory
 {
-    Task<CreatedMatch> Create(IReadOnlyList<Guid> participants, GameMatchType type);
+    Task<CreatedMatch> Create(IReadOnlyList<Guid> participants, GameMatchType type, bool isRanked = true);
     Task<CreatedMatch> CreateWithBot(Guid participant, GameMatchType type, AgentMatchFixture? fixture = null);
 }
 
@@ -65,14 +65,15 @@ public class MatchFactory : IMatchFactory
     private readonly ISessionTicketIssuer _tickets;
     private readonly ILogger<MatchFactory> _logger;
 
-    public async Task<CreatedMatch> Create(IReadOnlyList<Guid> participants, GameMatchType type)
+    public async Task<CreatedMatch> Create(IReadOnlyList<Guid> participants, GameMatchType type, bool isRanked = true)
     {
         var targetServer = _gameServers.Pick();
 
         var request = new MatchPayloads.Match.Request
         {
             Type = type,
-            Participants = participants
+            Participants = participants,
+            IsRanked = isRanked
         };
 
         var pipeId = new MessagePipeServiceRequestId(targetServer, request.GetType());

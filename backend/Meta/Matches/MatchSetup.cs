@@ -7,4 +7,5 @@ public record MatchSetup(
     DateTime StartDate,
     IReadOnlyList<Guid> Participants,
     Dictionary<Guid, IReadOnlyList<CardType>> ParticipantDecks,
-    Dictionary<Guid, string> Nicknames);
+    Dictionary<Guid, string> Nicknames,
+    bool IsRanked = true);

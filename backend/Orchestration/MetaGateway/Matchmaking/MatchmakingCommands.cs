@@ -1,3 +1,4 @@
+using MetaGateway.Lobbies;
 using MetaGateway.UserFlow.Commands;
 using MetaGateway.UserFlow.Connection;
 using Shared;
@@ -23,19 +24,23 @@ public class MatchmakingCommands
 
     public class SearchMatch : UserCommand<SharedMatchmaking.SearchMatch>
     {
-        public SearchMatch(IMatchmaking matchmaking)
+        public SearchMatch(IMatchmaking matchmaking, IPrivateLobbies privateLobbies)
         {
             _matchmaking = matchmaking;
+            _privateLobbies = privateLobbies;
         }
 
         private readonly IMatchmaking _matchmaking;
+        private readonly IPrivateLobbies _privateLobbies;
 
-        protected override Task<INetworkContext> Execute(IUserSession session, SharedMatchmaking.SearchMatch request)
+        protected override async Task<INetworkContext> Execute(IUserSession session, SharedMatchmaking.SearchMatch request)
         {
             if (request.RequestId == Guid.Empty)
                 throw new ArgumentException("A match search without a request id");
 
-            return _matchmaking.SearchMatch(session.UserId, request.Type, request.RequestId).FromResult();
+            await _privateLobbies.Cancel(session.UserId);
+            await _matchmaking.SearchMatch(session.UserId, request.Type, request.RequestId);
+            return EmptyResponse.Ok;
         }
     }
 

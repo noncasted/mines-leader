@@ -51,6 +51,33 @@ namespace Meta
                 new SharedMatchmaking.SearchLobby());
         }
 
+        public static UniTask<SharedPrivateLobby.CreateResponse> CreatePrivateLobby(
+            this IMetaBackend backend,
+            GameMatchType type)
+        {
+            return backend.Connection.Writer.WriteRequest<SharedPrivateLobby.CreateResponse>(
+                new SharedPrivateLobby.CreateRequest
+                {
+                    Type = type
+                });
+        }
+
+        public static UniTask CancelPrivateLobby(this IMetaBackend backend)
+        {
+            return backend.ExecuteCommand(new SharedPrivateLobby.CancelRequest());
+        }
+
+        public static UniTask<SharedPrivateLobby.JoinResponse> JoinPrivateLobby(
+            this IMetaBackend backend,
+            string code)
+        {
+            return backend.Connection.Writer.WriteRequest<SharedPrivateLobby.JoinResponse>(
+                new SharedPrivateLobby.JoinRequest
+                {
+                    Code = code
+                });
+        }
+
         public static UniTask<SharedBackendUser.MatchHistoryResponse> GetMatchHistory(
             this IMetaBackend backend,
             int count)

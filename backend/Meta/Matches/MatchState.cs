@@ -28,6 +28,8 @@ public class MatchState : IEventStateValue
     // Null while the match runs.
     [Id(9)][JsonProperty] public DateTime? ClosedAt { get; private set; }
 
+    [Id(10)][JsonProperty] public bool IsRanked { get; private set; } = true;
+
     public int Version => 0;
 
     public bool IsSetUp => Participants.Count > 0;
@@ -42,6 +44,7 @@ public class MatchState : IEventStateValue
         Participants = e.Participants;
         ParticipantDecks = e.ParticipantDecks;
         Nicknames = e.Nicknames;
+        IsRanked = e.IsRanked;
         Winner = Guid.Empty;
         Time = TimeSpan.Zero;
         ClosedAt = null;

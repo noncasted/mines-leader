@@ -7,6 +7,6 @@ namespace Shared
         // members of every [MemoryPackable] shared type of the framework and of this project, enum values).
         // ProtocolSchemaTests fails with the new value when the schema changes: update it here together with the
         // golden file.
-        public const string Value = "4c27d5e22cbcaa67";
+        public const string Value = "962bbc45f3fc2114";
     }
 }

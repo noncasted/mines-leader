@@ -47,6 +47,48 @@ public class MatchRecordTests(OrleansTestClusterFixture fixture)
     }
 
     [Fact]
+    public async Task OnComplete_UnrankedMatch_DoesNotChangeRatings()
+    {
+        var first = await CreateUser("Alice");
+        var second = await CreateUser("Bob");
+        var matchId = Guid.NewGuid();
+
+        await RunTransaction(() => GetGrain<IMatch>(matchId).Setup(
+            GameMatchType.LastManStandingTurnBased,
+            new List<Guid> { first, second },
+            isRanked: false));
+
+        var winnerBefore = 0;
+        var loserBefore = 0;
+        await RunTransaction(async () => {
+            winnerBefore = await GetGrain<IUserRating>(first).GetTotal();
+            loserBefore = await GetGrain<IUserRating>(second).GetTotal();
+        });
+
+        MatchCompletionSummary? summary = null;
+        await RunTransaction(async () =>
+            summary = await GetGrain<IMatch>(matchId).OnComplete(first, new Dictionary<Guid, UserStatsDelta>()));
+
+        var winnerAfter = 0;
+        var loserAfter = 0;
+        await RunTransaction(async () => {
+            winnerAfter = await GetGrain<IUserRating>(first).GetTotal();
+            loserAfter = await GetGrain<IUserRating>(second).GetTotal();
+        });
+
+        var state = await GetState(matchId);
+        state.IsRanked.Should().BeFalse();
+        state.IsClosed.Should().BeTrue();
+        state.Winner.Should().Be(first);
+        state.RatingChanges[first].Should().Be(0);
+        state.RatingChanges[second].Should().Be(0);
+        summary!.RatingChanges[first].Should().Be(0);
+        summary.RatingChanges[second].Should().Be(0);
+        winnerAfter.Should().Be(winnerBefore);
+        loserAfter.Should().Be(loserBefore);
+    }
+
+    [Fact]
     public async Task Close_WithoutWinner()
     {
         var (matchId, _, _) = await SetupMatch("Alice", "Bob");

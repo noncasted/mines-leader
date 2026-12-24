@@ -11,4 +11,5 @@ public class MatchCreateOptions
 {
     public required GameMatchType Type { get; init; }
     public AgentMatchFixture? Fixture { get; init; }
+    public bool IsRanked { get; init; } = true;
 }

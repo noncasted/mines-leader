@@ -52,6 +52,12 @@
         "com.noncasted.framework.core": "0.1.0"
       }
     },
+    "com.noncasted.framework.browser": {
+      "version": "file:../../tools/framework/client/modules/browser",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {}
+    },
     "com.noncasted.framework.cameras": {
       "version": "file:../../tools/framework/client/modules/cameras",
       "depth": 0,
@@ -73,7 +79,7 @@
       "dependencies": {
         "com.cysharp.unitask": "2.5.11",
         "com.noncasted.framework.common": "0.1.0",
-        "com.unity.2d.aseprite": "7.0.1",
+        "com.unity.2d.aseprite": "8.0.1",
         "com.unity.modules.assetbundle": "1.0.0",
         "com.unity.modules.audio": "1.0.0",
         "com.unity.modules.unitywebrequest": "1.0.0",
@@ -123,7 +129,7 @@
       "dependencies": {
         "com.noncasted.framework.core": "0.1.0",
         "com.noncasted.framework.shared": "0.1.0",
-        "com.cysharp.memorypack": "1.21.4"
+        "com.cysharp.memorypack": "1.22.0"
       }
     },
     "com.noncasted.framework.platform.itch": {
@@ -158,7 +164,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.cysharp.memorypack": "1.21.4",
+        "com.cysharp.memorypack": "1.22.0",
         "com.noncasted.framework.common": "0.1.0"
       }
     },
@@ -191,11 +197,11 @@
       }
     },
     "com.unity.2d.aseprite": {
-      "version": "7.0.1",
-      "depth": 1,
+      "version": "8.0.1",
+      "depth": 0,
       "source": "registry",
       "dependencies": {
-        "com.unity.2d.common": "16.0.0",
+        "com.unity.2d.common": "17.0.1",
         "com.unity.2d.sprite": "1.0.0",
         "com.unity.2d.tilemap": "1.0.0",
         "com.unity.mathematics": "1.2.6",
@@ -204,7 +210,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.2d.common": {
-      "version": "16.0.0",
+      "version": "17.0.1",
       "depth": 1,
       "source": "registry",
       "dependencies": {
@@ -259,7 +265,7 @@
       "dependencies": {}
     },
     "com.unity.collections": {
-      "version": "6.7.0",
+      "version": "7.0.0",
       "depth": 1,
       "source": "builtin",
       "dependencies": {}
@@ -271,7 +277,7 @@
       "dependencies": {}
     },
     "com.unity.ide.rider": {
-      "version": "3.1.0",
+      "version": "3.1.1",
       "depth": 0,
       "source": "registry",
       "dependencies": {},
@@ -303,7 +309,7 @@
       "dependencies": {}
     },
     "com.unity.recorder": {
-      "version": "5.1.7",
+      "version": "5.1.8",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -314,9 +320,9 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.render-pipelines.core": {
-      "version": "file:../../tools/framework/client/packages/com.unity.render-pipelines.core",
+      "version": "17.7.0",
       "depth": 0,
-      "source": "local",
+      "source": "builtin",
       "dependencies": {
         "com.unity.burst": "1.8.14",
         "com.unity.collections": "2.4.3",
@@ -326,7 +332,7 @@
       }
     },
     "com.unity.scriptablebuildpipeline": {
-      "version": "4.0.1",
+      "version": "4.0.4",
       "depth": 1,
       "source": "registry",
       "dependencies": {
@@ -345,14 +351,14 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.settings-manager": {
-      "version": "2.1.1",
+      "version": "2.1.2",
       "depth": 1,
       "source": "registry",
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
     "com.unity.sysroot.base": {
-      "version": "1.1.0",
+      "version": "1.1.1",
       "depth": 1,
       "source": "registry",
       "dependencies": {},
@@ -368,7 +374,7 @@
       }
     },
     "com.unity.timeline": {
-      "version": "6.7.0",
+      "version": "7.0.0",
       "depth": 0,
       "source": "builtin",
       "dependencies": {
@@ -388,12 +394,11 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.ugui": {
-      "version": "file:../../tools/framework/client/packages/com.unity.ugui",
+      "version": "7.0.0",
       "depth": 0,
-      "source": "local",
+      "source": "builtin",
       "dependencies": {
-        "com.unity.modules.ui": "1.0.0",
-        "com.unity.modules.imgui": "1.0.0"
+        "com.unity.modules.ui": "1.0.0"
       }
     },
     "com.unity.web.stripping-tool": {
@@ -559,13 +564,26 @@
       "depth": 0,
       "source": "builtin",
       "dependencies": {
-        "com.unity.modules.ui": "1.0.0",
         "com.unity.modules.imgui": "1.0.0",
         "com.unity.modules.jsonserialize": "1.0.0",
         "com.unity.modules.hierarchycore": "1.0.0",
         "com.unity.modules.physics": "1.0.0",
         "com.unity.modules.animation": "1.0.0",
         "com.unity.modules.accessibility": "1.0.0"
+      }
+    },
+    "com.unity.modules.uielementscontrols": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.hierarchycore": "1.0.0",
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.animation": "1.0.0",
+        "com.unity.modules.accessibility": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0"
       }
     },
     "com.unity.modules.umbra": {
@@ -636,7 +654,8 @@
       "dependencies": {
         "com.unity.modules.audio": "1.0.0",
         "com.unity.modules.ui": "1.0.0",
-        "com.unity.modules.unitywebrequest": "1.0.0"
+        "com.unity.modules.unitywebrequest": "1.0.0",
+        "com.unity.modules.imageconversion": "1.0.0"
       }
     }
   }

@@ -13,6 +13,8 @@ public class MatchPayloads
 
             // S4: the meta ids of the users the session reserves its places for.
             [Id(1)] public required IReadOnlyList<Guid> Participants { get; init; }
+
+            [Id(2)] public bool IsRanked { get; init; } = true;
         }
 
         [GenerateSerializer]
