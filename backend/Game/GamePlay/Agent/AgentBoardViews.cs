@@ -5,15 +5,14 @@ namespace Game.GamePlay;
 
 public static class AgentBoardViews
 {
-    public static void Fill(AgentPlayerView view, IBoard? board, bool oracle)
+    public static (List<AgentCellView> Cells, string BoardAscii, int Mines, int Flags) Build(
+        IBoard? board,
+        bool oracle)
     {
-        view.Cells = new List<AgentCellView>();
-        view.BoardAscii = string.Empty;
-        view.Mines = 0;
-        view.Flags = 0;
+        var cells = new List<AgentCellView>();
 
         if (board == null)
-            return;
+            return (cells, string.Empty, 0, 0);
 
         var width = board.Size.x;
         var height = board.Size.y;
@@ -33,32 +32,38 @@ public static class AgentBoardViews
                 }
 
                 var cellView = CreateCellView(cell, oracle);
-                view.Cells.Add(cellView);
+                cells.Add(cellView);
                 chars[x] = ToAscii(cellView);
             }
 
             lines.Add(new string(chars));
         }
 
-        view.BoardAscii = string.Join("\n", lines);
+        var boardAscii = string.Join("\n", lines);
 
         if (board.MinesScanner != null)
         {
-            view.Mines = board.MinesScanner.Mines + board.DetonatedMines;
-            view.Flags = board.MinesScanner.Flags;
-            return;
+            return (
+                cells,
+                boardAscii,
+                board.MinesScanner.Mines + board.DetonatedMines,
+                board.MinesScanner.Flags);
         }
 
-        foreach (var cellView in view.Cells)
+        var mines = 0;
+        var flags = 0;
+
+        foreach (var cellView in cells)
         {
             if (cellView.Status == "flagged")
-                view.Flags++;
+                flags++;
 
             if (cellView.HasMine || cellView.Status == "exploded")
-                view.Mines++;
+                mines++;
         }
 
-        view.Mines += board.DetonatedMines;
+        mines += board.DetonatedMines;
+        return (cells, boardAscii, mines, flags);
     }
 
     private static AgentCellView CreateCellView(ICell cell, bool oracle)
@@ -67,35 +72,30 @@ public static class AgentBoardViews
         foreach (var effect in cell.Effects)
             effects.Add(effect.Type.ToString());
 
-        var view = new AgentCellView
+        if (cell.Status == CellStatus.Free)
+        {
+            return new AgentCellView
+            {
+                X = cell.Position.x,
+                Y = cell.Position.y,
+                Effects = effects,
+                Status = "open",
+                MinesAround = cell.AsFree().MinesAround
+            };
+        }
+
+        var taken = cell.AsTaken();
+        var status = taken.IsFlagged ? "flagged" : "closed";
+        var hasMine = oracle && taken.HasMine;
+
+        return new AgentCellView
         {
             X = cell.Position.x,
             Y = cell.Position.y,
             Effects = effects,
-            Status = "closed"
+            Status = status,
+            HasMine = hasMine
         };
-
-        if (cell.Status == CellStatus.Free)
-        {
-            view.Status = "open";
-            view.MinesAround = cell.AsFree().MinesAround;
-            return view;
-        }
-
-        var taken = cell.AsTaken();
-        if (taken.IsFlagged)
-        {
-            view.Status = "flagged";
-        }
-        else
-        {
-            view.Status = "closed";
-        }
-
-        if (oracle || view.Status == "exploded")
-            view.HasMine = taken.HasMine;
-
-        return view;
     }
 
     private static char ToAscii(AgentCellView cell)

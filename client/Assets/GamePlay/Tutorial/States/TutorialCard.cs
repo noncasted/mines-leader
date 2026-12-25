@@ -26,18 +26,28 @@ namespace GamePlay.Tutorial
                 use.Payload is not T payload || payload.Type != Type || payload.Position != Target)
                 return TutorialChange.Rejected;
 
-            var record = new PlayerSnapshotRecord.CardUse
+            return Play(board, payload.Position, use);
+        }
+
+        protected PlayerSnapshotRecord.CardUse CreateRecord(
+            TutorialBoard board,
+            SharedGameAction.CardUse use,
+            ICardActionData data)
+        {
+            return new PlayerSnapshotRecord.CardUse
             {
                 PlayerId = board.PlayerId,
                 CardId = _cardId,
                 HasDropPosition = use.HasDropPosition,
                 DropX = use.DropX,
-                DropY = use.DropY
+                DropY = use.DropY,
+                Data = data
             };
-
-            return Play(board, payload.Position, record);
         }
 
-        protected abstract TutorialChange Play(TutorialBoard board, Position center, PlayerSnapshotRecord.CardUse use);
+        protected abstract TutorialChange Play(
+            TutorialBoard board,
+            Position center,
+            SharedGameAction.CardUse use);
     }
 }

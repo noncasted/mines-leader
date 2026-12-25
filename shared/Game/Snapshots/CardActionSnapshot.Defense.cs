@@ -9,19 +9,19 @@ namespace Shared
         [MemoryPackable]
         public partial class Medic : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
+            public Guid TargetPlayer { get; init; }
         }
 
         [MemoryPackable]
         public partial class Purge : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
+            public Guid TargetPlayer { get; init; }
         }
 
         [MemoryPackable]
         public partial class Shield : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
+            public Guid TargetPlayer { get; init; }
         }
     }
 }

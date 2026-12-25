@@ -8,35 +8,35 @@ namespace Shared
         [MemoryPackable]
         public partial class Open : INetworkContext
         {
-            public Position Position { get; set; }
+            public Position Position { get; init; }
         }
 
         [MemoryPackable]
         public partial class OpenMultiple : INetworkContext
         {
-            public Position Position { get; set; }
+            public Position Position { get; init; }
         }
 
         [MemoryPackable]
         public partial class SetFlag : INetworkContext
         {
-            public Position Position { get; set; }
+            public Position Position { get; init; }
         }
 
         [MemoryPackable]
         public partial class RemoveFlag : INetworkContext
         {
-            public Position Position { get; set; }
+            public Position Position { get; init; }
         }
 
         [MemoryPackable]
         public partial class CardUse : INetworkContext
         {
-            public Guid CardId { get; set; }
-            public ICardUsePayload Payload { get; set; }
-            public bool HasDropPosition { get; set; }
-            public float DropX { get; set; }
-            public float DropY { get; set; }
+            public Guid CardId { get; init; }
+            public ICardUsePayload Payload { get; init; }
+            public bool HasDropPosition { get; init; }
+            public float DropX { get; init; }
+            public float DropY { get; init; }
         }
 
         [MemoryPackable]

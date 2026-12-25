@@ -443,7 +443,7 @@ public class DeckTests
     private static (Deck deck, ValueProperty<PlayerDeckState> state) Create(IReadOnlyList<CardType>? selected = null)
     {
         var state = new ValueProperty<PlayerDeckState>(0).ForTest();
-        state.Update(s => s.Queue = new List<CardType>());
+        state.Set(new PlayerDeckState { Queue = new List<CardType>() });
         selected ??= new[] { CardType.Bloodhound, CardType.Trebuchet };
         var deck = new Deck(selected);
         return (deck, state);

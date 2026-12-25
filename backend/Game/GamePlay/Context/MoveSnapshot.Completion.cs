@@ -29,19 +29,22 @@ public partial class MoveSnapshot
 
         foreach (var cell in board.Cells.Values)
         {
-            var state = new CellRevealState { Position = cell.Position };
-
-            switch (cell)
+            var state = cell switch
             {
-                case IFreeCell free:
-                    state.IsFree = true;
-                    state.MinesAround = free.MinesAround;
-                    break;
-                case ITakenCell taken:
-                    state.IsFlagged = taken.IsFlagged;
-                    state.HasMine = taken.HasMine;
-                    break;
-            }
+                IFreeCell free => new CellRevealState
+                {
+                    Position = cell.Position,
+                    IsFree = true,
+                    MinesAround = free.MinesAround
+                },
+                ITakenCell taken => new CellRevealState
+                {
+                    Position = cell.Position,
+                    IsFlagged = taken.IsFlagged,
+                    HasMine = taken.HasMine
+                },
+                _ => new CellRevealState { Position = cell.Position }
+            };
 
             cells.Add(state);
         }

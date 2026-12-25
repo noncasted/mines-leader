@@ -18,11 +18,11 @@ namespace Shared
         [MemoryPackable]
         public partial class Success : INetworkContext
         {
-            public Guid SessionId { get; set; }
-            public string ServerUrl { get; set; }
+            public Guid SessionId { get; init; }
+            public string ServerUrl { get; init; }
 
             // S4: the entry of this user into the new session, issued by the game server (one per user).
-            public string Ticket { get; set; }
+            public string Ticket { get; init; }
         }
     }
 

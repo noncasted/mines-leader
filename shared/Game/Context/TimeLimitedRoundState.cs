@@ -7,7 +7,7 @@ namespace Shared
     [MemoryPackable]
     public partial class TimeLimitedRoundState
     {
-        public Guid CurrentPlayer { get; set; }
-        public Dictionary<Guid, long> SecondsLeft { get; set; }
+        public Guid CurrentPlayer { get; init; }
+        public Dictionary<Guid, long> SecondsLeft { get; init; }
     }
 }

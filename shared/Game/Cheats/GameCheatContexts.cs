@@ -8,67 +8,67 @@ namespace Shared
         [MemoryPackable]
         public partial class CardAdd : INetworkContext
         {
-            public CardType Type { get; set; }
+            public CardType Type { get; init; }
         }
 
         [MemoryPackable]
         public partial class CardRemove : INetworkContext
         {
-            public Guid CardId { get; set; }
+            public Guid CardId { get; init; }
         }
 
         [MemoryPackable]
         public partial class ChangeMana : INetworkContext
         {
-            public int Value { get; set; }
+            public int Value { get; init; }
         }
 
         [MemoryPackable]
         public partial class ChangeMaxMana : INetworkContext
         {
-            public int Value { get; set; }
+            public int Value { get; init; }
         }
 
         [MemoryPackable]
         public partial class ChangeHealth : INetworkContext
         {
-            public int Value { get; set; }
+            public int Value { get; init; }
         }
 
         [MemoryPackable]
         public partial class ChangeMoves : INetworkContext
         {
-            public int Value { get; set; }
+            public int Value { get; init; }
         }
 
         [MemoryPackable]
         public partial class ChangeMaxHealth : INetworkContext
         {
-            public int Value { get; set; }
+            public int Value { get; init; }
         }
 
         [MemoryPackable]
         public partial class ChangeMaxMoves : INetworkContext
         {
-            public int Value { get; set; }
+            public int Value { get; init; }
         }
 
         [MemoryPackable]
         public partial class SetMaxMana : INetworkContext
         {
-            public int Value { get; set; }
+            public int Value { get; init; }
         }
 
         [MemoryPackable]
         public partial class SetMaxHealth : INetworkContext
         {
-            public int Value { get; set; }
+            public int Value { get; init; }
         }
 
         [MemoryPackable]
         public partial class SetMaxMoves : INetworkContext
         {
-            public int Value { get; set; }
+            public int Value { get; init; }
         }
 
         [MemoryPackable]
@@ -89,7 +89,7 @@ namespace Shared
         [MemoryPackable]
         public partial class EndMatch : INetworkContext
         {
-            public Guid Winner { get; set; }
+            public Guid Winner { get; init; }
         }
     }
 

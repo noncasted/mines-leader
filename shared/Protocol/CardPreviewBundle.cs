@@ -19,9 +19,9 @@ namespace Shared
     [MemoryPackable]
     public partial struct PreviewCell
     {
-        public Position Position { get; set; }
-        public PreviewCellKind Kind { get; set; }
-        public int MinesAround { get; set; }
+        public Position Position { get; init; }
+        public PreviewCellKind Kind { get; init; }
+        public int MinesAround { get; init; }
     }
 
     /// <summary>
@@ -30,8 +30,8 @@ namespace Shared
     [MemoryPackable]
     public partial class BoardLayoutSnapshot
     {
-        public int Size { get; set; }
-        public IReadOnlyList<PreviewCell> Cells { get; set; }
+        public int Size { get; init; }
+        public IReadOnlyList<PreviewCell> Cells { get; init; }
     }
 
     /// <summary>
@@ -42,11 +42,11 @@ namespace Shared
     [MemoryPackable]
     public partial class CardPreviewBundle
     {
-        public CardType CardType { get; set; }
-        public Position Target { get; set; }
-        public BoardLayoutSnapshot InitialState { get; set; }
-        public BoardLayoutSnapshot FinalState { get; set; }
-        public IReadOnlyList<ICardActionData> Actions { get; set; }
+        public CardType CardType { get; init; }
+        public Position Target { get; init; }
+        public BoardLayoutSnapshot InitialState { get; init; }
+        public BoardLayoutSnapshot FinalState { get; init; }
+        public IReadOnlyList<ICardActionData> Actions { get; init; }
     }
 
     /// <summary>
@@ -56,7 +56,7 @@ namespace Shared
     [MemoryPackable]
     public partial class InitialCardPreviews : INetworkContext
     {
-        public IReadOnlyList<CardPreviewBundle> Bundles { get; set; }
+        public IReadOnlyList<CardPreviewBundle> Bundles { get; init; }
     }
 
     [MemoryPackUnion(1000, typeof(InitialCardPreviews))]

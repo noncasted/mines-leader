@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using GamePlay.Services;
 using Internal;
 using Meta;
@@ -37,41 +36,42 @@ namespace GamePlay.Players.Buffs
         private readonly IModifiersRegistry _modifiers;
         private readonly IGameInput _input;
         private readonly bool _showOnRight;
-        private readonly Dictionary<Guid, PlayerBuffView> _views = new();
 
         private Guid _hoveredId;
 
         public void Bind(IReadOnlyLifetime lifetime, IPlayerModifiers modifiers)
         {
-            modifiers.Overviews.View(lifetime, (itemLifetime, overview) => {
-                if (_views.TryGetValue(overview.SourceId, out var existing))
-                {
-                    existing.Refresh(overview);
-                    return;
-                }
+            modifiers.Overviews.View(lifetime, (itemLifetime, sourceId, overviewProperty) => {
+                var initial = overviewProperty.Value;
 
-                if (_modifiers.TryGet(overview.Key, out var definition) == false)
+                if (_modifiers.TryGet(initial.Key, out var definition) == false)
                 {
                     _log.Warning(
                         "No modifier definition for source key '{Key}' ({Type}) — the icon will be empty. Add it to buffs-info.json.",
-                        overview.Key, overview.Type);
+                        initial.Key, initial.Type);
                 }
 
                 _log.Debug("{Side} add '{Key}' value={Value} turns={Turns}",
-                    _showOnRight ? "own" : "opponent", overview.Key, overview.Value, overview.TurnsToEnd);
+                    _showOnRight ? "own" : "opponent", initial.Key, initial.Value, initial.TurnsToEnd);
 
                 var view = Object.Instantiate(_viewPrefab, _container);
-                view.Setup(overview, definition?.Image);
-                _views[overview.SourceId] = view;
+                view.Setup(initial, definition?.Image);
+
+                overviewProperty.Advise(itemLifetime, current => {
+                    view.Refresh(current);
+
+                    if (_hoveredId == sourceId)
+                        ShowInfo(current);
+                });
 
                 view.PointerHandler.IsHovered.View(itemLifetime, hovered => {
                     if (hovered == true)
-                        ShowInfo(overview);
-                    else if (_hoveredId == overview.SourceId)
+                        ShowInfo(overviewProperty.Value);
+                    else if (_hoveredId == sourceId)
                         HideInfo();
                 });
 
-                itemLifetime.Listen(() => RemoveView(overview.SourceId, view));
+                itemLifetime.Listen(() => RemoveView(sourceId, view));
             });
         }
 
@@ -112,8 +112,6 @@ namespace GamePlay.Players.Buffs
 
         private void RemoveView(Guid sourceId, PlayerBuffView view)
         {
-            _views.Remove(sourceId);
-
             if (_hoveredId == sourceId)
                 HideInfo();
 

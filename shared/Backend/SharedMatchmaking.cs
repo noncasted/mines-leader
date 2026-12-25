@@ -18,10 +18,10 @@ namespace Shared
         [MemoryPackable]
         public partial class SearchMatch : INetworkContext
         {
-            public GameMatchType Type { get; set; }
+            public GameMatchType Type { get; init; }
 
             // Chosen by the client for each search: a result of an earlier (cancelled, replaced) search is told apart.
-            public Guid RequestId { get; set; }
+            public Guid RequestId { get; init; }
         }
 
         // Answered with MatchResult: the server creates the session inside the command.
@@ -29,15 +29,15 @@ namespace Shared
         [MemoryPackable]
         public partial class Create : INetworkContext
         {
-            public GameMatchType Type { get; set; }
+            public GameMatchType Type { get; init; }
         }
 
         // Answered with MatchResult: the server creates the session inside the command.
         [MemoryPackable]
         public partial class CreateWithBot : INetworkContext
         {
-            public GameMatchType Type { get; set; }
-            public AgentMatchFixture Fixture { get; set; }
+            public GameMatchType Type { get; init; }
+            public AgentMatchFixture Fixture { get; init; }
         }
 
         [MemoryPackable]
@@ -50,17 +50,17 @@ namespace Shared
         [MemoryPackable]
         public partial class MatchResult : INetworkContext
         {
-            public string ServerUrl { get; set; }
-            public Guid SessionId { get; set; }
-            public GameMatchType Type { get; set; }
+            public string ServerUrl { get; init; }
+            public Guid SessionId { get; init; }
+            public GameMatchType Type { get; init; }
 
             // S4: the entry into the session for this user (SharedSessionAuth.Request.Ticket), opaque to the client.
-            public string Ticket { get; set; }
+            public string Ticket { get; init; }
 
             // SearchMatch.RequestId of the search this result ends; Guid.Empty in a command response.
-            public Guid RequestId { get; set; }
+            public Guid RequestId { get; init; }
 
-            public MatchSearchStatus Status { get; set; }
+            public MatchSearchStatus Status { get; init; }
         }
 
         public enum MatchSearchStatus
@@ -76,11 +76,11 @@ namespace Shared
         [MemoryPackable]
         public partial class LobbyResult : INetworkContext
         {
-            public string ServerUrl { get; set; }
-            public Guid SessionId { get; set; }
+            public string ServerUrl { get; init; }
+            public Guid SessionId { get; init; }
 
             // S4: the entry into the session for this user (SharedSessionAuth.Request.Ticket), opaque to the client.
-            public string Ticket { get; set; }
+            public string Ticket { get; init; }
         }
     }
 

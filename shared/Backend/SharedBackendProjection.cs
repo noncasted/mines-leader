@@ -5,7 +5,7 @@ namespace Shared
     [MemoryPackable]
     public partial class SharedBackendProjection : INetworkContext
     {
-        [MemoryPackAllowSerialize] public INetworkContext Context { get; set; }
+        [MemoryPackAllowSerialize] public INetworkContext Context { get; init; }
     }
 
     public static class SharedBackendProjectionExtensions

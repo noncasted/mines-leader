@@ -6,7 +6,7 @@ namespace Shared
     [MemoryPackable]
     public partial class GameRoundState
     {
-        public Guid CurrentPlayer { get; set; }
-        public int SecondsLeft { get; set; }
+        public Guid CurrentPlayer { get; init; }
+        public int SecondsLeft { get; init; }
     }
 }

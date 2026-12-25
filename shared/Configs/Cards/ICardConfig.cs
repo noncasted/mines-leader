@@ -57,9 +57,9 @@ namespace Shared
     [MemoryPackUnion(55, typeof(CardConfigOptions.DimensionRift))]
     public partial interface ICardConfig
     {
-        CardType Type { get; set; }
+        CardType Type { get; }
         CardGroup Group { get; }
-        int ManaCost { get; set; }
+        int ManaCost { get; }
         CardTarget Target { get; }
     }
 }

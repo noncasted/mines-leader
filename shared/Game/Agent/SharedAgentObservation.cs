@@ -7,72 +7,72 @@ namespace Shared
     [MemoryPackable]
     public partial class SharedAgentObservation : INetworkContext
     {
-        public int Sequence { get; set; }
-        public int EventCursor { get; set; }
-        public bool IsOwnTurn { get; set; }
-        public bool GameOver { get; set; }
-        public Guid WinnerId { get; set; }
-        public string WinReason { get; set; } = string.Empty;
-        public string Trigger { get; set; } = string.Empty;
-        public bool HasError { get; set; }
-        public string Error { get; set; } = string.Empty;
-        public List<string> Events { get; set; } = new List<string>();
-        public AgentPlayerView Self { get; set; } = new AgentPlayerView();
-        public AgentPlayerView Opponent { get; set; } = new AgentPlayerView();
+        public int Sequence { get; init; }
+        public int EventCursor { get; init; }
+        public bool IsOwnTurn { get; init; }
+        public bool GameOver { get; init; }
+        public Guid WinnerId { get; init; }
+        public string WinReason { get; init; } = string.Empty;
+        public string Trigger { get; init; } = string.Empty;
+        public bool HasError { get; init; }
+        public string Error { get; init; } = string.Empty;
+        public List<string> Events { get; init; } = new List<string>();
+        public AgentPlayerView Self { get; init; } = new AgentPlayerView();
+        public AgentPlayerView Opponent { get; init; } = new AgentPlayerView();
     }
 
     [MemoryPackable]
     public partial class AgentPlayerView
     {
-        public Guid Id { get; set; }
-        public int Health { get; set; }
-        public int HealthMax { get; set; }
-        public int Mana { get; set; }
-        public int ManaMax { get; set; }
-        public int MovesLeft { get; set; }
-        public int MovesMax { get; set; }
-        public bool MovesAvailable { get; set; }
-        public int Mines { get; set; }
-        public int Flags { get; set; }
-        public List<string> Modifiers { get; set; } = new List<string>();
-        public List<AgentCardView> Hand { get; set; } = new List<AgentCardView>();
-        public int DeckCount { get; set; }
-        public int StashCount { get; set; }
-        public string BoardAscii { get; set; } = string.Empty;
-        public List<AgentCellView> Cells { get; set; } = new List<AgentCellView>();
+        public Guid Id { get; init; }
+        public int Health { get; init; }
+        public int HealthMax { get; init; }
+        public int Mana { get; init; }
+        public int ManaMax { get; init; }
+        public int MovesLeft { get; init; }
+        public int MovesMax { get; init; }
+        public bool MovesAvailable { get; init; }
+        public int Mines { get; init; }
+        public int Flags { get; init; }
+        public List<string> Modifiers { get; init; } = new List<string>();
+        public List<AgentCardView> Hand { get; init; } = new List<AgentCardView>();
+        public int DeckCount { get; init; }
+        public int StashCount { get; init; }
+        public string BoardAscii { get; init; } = string.Empty;
+        public List<AgentCellView> Cells { get; init; } = new List<AgentCellView>();
     }
 
     [MemoryPackable]
     public partial class AgentCardView
     {
-        public Guid Id { get; set; }
-        public string Type { get; set; } = string.Empty;
-        public int ManaCost { get; set; }
+        public Guid Id { get; init; }
+        public string Type { get; init; } = string.Empty;
+        public int ManaCost { get; init; }
 
         /// <summary>OwnBoard | OpponentBoard | Self | Opponent.</summary>
-        public string Target { get; set; } = string.Empty;
+        public string Target { get; init; } = string.Empty;
 
         /// <summary>Rhombus | Line | Cross | Chain | Single | None. See <see cref="AgentCardCatalog"/>.</summary>
-        public string Shape { get; set; } = string.Empty;
+        public string Shape { get; init; } = string.Empty;
 
         /// <summary>Pattern size from config; 0 when Shape is None. Random sizes report the maximum.</summary>
-        public int Size { get; set; }
+        public int Size { get; init; }
 
-        public bool NeedsPosition { get; set; }
+        public bool NeedsPosition { get; init; }
 
         /// <summary>One English line describing the effect and the required target cells.</summary>
-        public string Summary { get; set; } = string.Empty;
+        public string Summary { get; init; } = string.Empty;
     }
 
     [MemoryPackable]
     public partial class AgentCellView
     {
-        public int X { get; set; }
-        public int Y { get; set; }
-        public string Status { get; set; } = string.Empty;
-        public int MinesAround { get; set; }
-        public List<string> Effects { get; set; } = new List<string>();
-        public bool HasMine { get; set; }
+        public int X { get; init; }
+        public int Y { get; init; }
+        public string Status { get; init; } = string.Empty;
+        public int MinesAround { get; init; }
+        public List<string> Effects { get; init; } = new List<string>();
+        public bool HasMine { get; init; }
     }
 
     [MemoryPackUnion(1045, typeof(SharedAgentObservation))]

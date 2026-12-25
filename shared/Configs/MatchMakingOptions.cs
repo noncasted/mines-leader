@@ -8,7 +8,7 @@ namespace Shared
         Lookup = "MatchMakingConfig")]
     public partial class MatchMakingOptions : INetworkContext
     {
-        public List<GameMatchType> Available { get; set; } = new();
+        public List<GameMatchType> Available { get; init; } = new();
 
         public static MatchMakingOptions CreateDefault()
         {

@@ -52,7 +52,7 @@ public partial class MoveSnapshot
         });
     }
 
-    public SharedMoveSnapshot Collect()
+    public SharedMoveSnapshot Collect(long matchMs = 0)
     {
         var records = new List<IMoveSnapshotRecord>(_records.Count + _resourceOrder.Count);
 
@@ -63,7 +63,8 @@ public partial class MoveSnapshot
 
         return new SharedMoveSnapshot
         {
-            Records = records
+            Records = records,
+            MatchMs = matchMs
         };
     }
 

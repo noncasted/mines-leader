@@ -6,11 +6,11 @@ namespace Shared
     [MemoryPackable]
     public partial class DurationalModifierOverview : IModifierOverview
     {
-        public Guid SourceId { get; set; }
-        public PlayerModifier Type { get; set; }
-        public float Value { get; set; }
-        public string Key { get; set; } = string.Empty;
-        public int TurnsToEnd { get; set; }
+        public Guid SourceId { get; init; }
+        public PlayerModifier Type { get; init; }
+        public float Value { get; init; }
+        public string Key { get; init; } = string.Empty;
+        public int TurnsToEnd { get; init; }
 
         public override bool Equals(object obj)
         {

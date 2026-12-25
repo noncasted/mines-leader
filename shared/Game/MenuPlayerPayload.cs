@@ -7,8 +7,8 @@ namespace Shared
     [MemoryPackable]
     public partial class MenuPlayerPayload : IEntityPayload
     {
-        public Guid PlayerId { get; set; }
-        public Vector2 Position { get; set; }
+        public Guid PlayerId { get; init; }
+        public Vector2 Position { get; init; }
     }
 
     [MemoryPackUnion(0, typeof(MenuPlayerPayload))]

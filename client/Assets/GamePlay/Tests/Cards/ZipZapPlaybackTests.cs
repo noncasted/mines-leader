@@ -77,8 +77,13 @@ namespace GamePlay.Tests
             var second = new OpenedCell { Position = new Position(3, 1) };
             var neighbour = new OpenedCell { Position = new Position(2, 2), MinesAround = 2 };
             var direct = _payload.OpenedCells;
-            _payload.OpenedCells = new[] { first, direct[0], second, direct[1], first, direct[2] };
-            _payload.UpdatedFreeCells = new[] { direct[0], direct[1], direct[2], first, second, neighbour };
+            _payload = new CardActionSnapshot.ZipZap
+            {
+                TargetPlayer = _payload.TargetPlayer,
+                TargetCells = _payload.TargetCells,
+                OpenedCells = new[] { first, direct[0], second, direct[1], first, direct[2] },
+                UpdatedFreeCells = new[] { direct[0], direct[1], direct[2], first, second, neighbour }
+            };
 
             var play = Start();
             Assert.AreEqual(0, _probe.Waves);

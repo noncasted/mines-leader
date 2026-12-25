@@ -69,21 +69,11 @@ public class AgentObservationPublisher : IAgentObservationPublisher
             hasError,
             error,
             currentPlayerId,
-            _cardConfigs.Value);
+            _cardConfigs.Value,
+            sequence: ++_sequence,
+            eventCursor: _eventBuffer.Cursor,
+            resolveFlagWinner: _roundPlayers.GetFlagWinner);
 
-        if (observation.GameOver && observation.WinnerId == Guid.Empty)
-        {
-            var flagWinner = _roundPlayers.GetFlagWinner();
-            if (flagWinner != Guid.Empty)
-            {
-                observation.WinnerId = flagWinner;
-                if (string.IsNullOrEmpty(observation.WinReason))
-                    observation.WinReason = $"Player {flagWinner} flagged every mine on own board";
-            }
-        }
-
-        observation.Sequence = ++_sequence;
-        observation.EventCursor = _eventBuffer.Cursor;
         user.Send(observation);
     }
 

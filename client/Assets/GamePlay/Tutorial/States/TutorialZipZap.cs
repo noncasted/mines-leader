@@ -14,7 +14,10 @@ namespace GamePlay.Tutorial
         public override string Hint => "ZipZap jumps between nearby mines, skipping flags.";
         public override string Instruction => "Drag ZipZap to the target";
 
-        protected override TutorialChange Play(TutorialBoard board, Position center, PlayerSnapshotRecord.CardUse use)
+        protected override TutorialChange Play(
+            TutorialBoard board,
+            Position center,
+            SharedGameAction.CardUse use)
         {
             var config = board.Configs.ZipZap_Normal;
 
@@ -42,14 +45,14 @@ namespace GamePlay.Tutorial
                 throw new InvalidOperationException("The tutorial needs at least two unflagged mines in the chain.");
 
             var opened = board.Clear(chain, chain, out var updated);
-            use.Data = new CardActionSnapshot.ZipZap
+            var record = CreateRecord(board, use, new CardActionSnapshot.ZipZap
             {
                 TargetPlayer = board.PlayerId,
                 TargetCells = chain,
                 OpenedCells = opened,
                 UpdatedFreeCells = updated
-            };
-            return new TutorialChange(new TutorialFreePlay(), use: use);
+            });
+            return new TutorialChange(new TutorialFreePlay(), use: record);
         }
     }
 }

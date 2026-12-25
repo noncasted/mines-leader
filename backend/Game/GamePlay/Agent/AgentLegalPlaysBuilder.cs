@@ -39,28 +39,18 @@ public static class AgentLegalPlaysBuilder
         IPlayer? opponent,
         CardConfigOptions? cardConfigs)
     {
-        var view = new AgentLegalCardView
-        {
-            Id = card.Id,
-            Type = card.Type.ToString()
-        };
+        var manaCost = 0;
 
         if (cardConfigs != null && cardConfigs.All.TryGetValue(card.Type, out var config))
         {
-            view.ManaCost = CardManaCost.Resolve(self, config);
+            manaCost = CardManaCost.Resolve(self, config);
 
             // Until the opponent makes the first move they have no board, and cards on it are illegal.
             if (config.Target == CardTarget.OpponentBoard && opponent?.Board.IsGenerated == false)
-            {
-                view.Error = "Opponent board is not generated yet";
-                return view;
-            }
+                return CreateErrorView(card, manaCost, "Opponent board is not generated yet");
 
-            if (self.Mana.Current < view.ManaCost)
-            {
-                view.Error = CardManaCost.NotEnough(view.ManaCost, self.Mana.Current);
-                return view;
-            }
+            if (self.Mana.Current < manaCost)
+                return CreateErrorView(card, manaCost, CardManaCost.NotEnough(manaCost, self.Mana.Current));
         }
 
         ICardUsePayload payload;
@@ -70,28 +60,48 @@ public static class AgentLegalPlaysBuilder
         }
         catch (ArgumentException exception)
         {
-            view.Error = exception.Message;
-            return view;
+            return CreateErrorView(card, manaCost, exception.Message);
         }
 
-        view.NeedsPosition = payload is IBoardCardUsePayload;
+        var needsPosition = payload is IBoardCardUsePayload;
         // CardUsePayload.ZipZap.CardId is the id of the card itself, the server does not read it (ZipZap.Use takes
         // context.CardId). An extra card is needed only for Recycler.
-        view.NeedsExtraCard = payload is CardUsePayload.Recycler;
-        view.NeedsChosenIndex = payload is CardUsePayload.Salvage;
+        var needsExtraCard = payload is CardUsePayload.Recycler;
+        var needsChosenIndex = payload is CardUsePayload.Salvage;
+        var extraCardIds = needsExtraCard ? ExtraCardIds(self.Hand, card.Id) : new List<Guid>();
+        var cells = new List<AgentLegalCell>();
+        var error = string.Empty;
 
-        if (view.NeedsExtraCard)
-            view.ExtraCardIds = ExtraCardIds(self.Hand, card.Id);
+        if (needsPosition)
+            error = FillBoardCells(cells, card.Type, self, opponent, cardConfigs);
 
-        if (view.NeedsPosition == false)
-            return view;
-
-        FillBoardCells(view, card.Type, self, opponent, cardConfigs);
-        return view;
+        return new AgentLegalCardView
+        {
+            Id = card.Id,
+            Type = card.Type.ToString(),
+            ManaCost = manaCost,
+            NeedsPosition = needsPosition,
+            NeedsExtraCard = needsExtraCard,
+            NeedsChosenIndex = needsChosenIndex,
+            Cells = cells,
+            ExtraCardIds = extraCardIds,
+            Error = error
+        };
     }
 
-    private static void FillBoardCells(
-        AgentLegalCardView view,
+    private static AgentLegalCardView CreateErrorView(ActiveCard card, int manaCost, string error)
+    {
+        return new AgentLegalCardView
+        {
+            Id = card.Id,
+            Type = card.Type.ToString(),
+            ManaCost = manaCost,
+            Error = error
+        };
+    }
+
+    private static string FillBoardCells(
+        List<AgentLegalCell> cells,
         CardType type,
         IPlayer self,
         IPlayer? opponent,
@@ -99,17 +109,11 @@ public static class AgentLegalPlaysBuilder
     {
         var board = TargetBoard(type, self, opponent, cardConfigs);
         if (board == null)
-        {
-            view.Error = "Opponent board is not generated yet";
-            return;
-        }
+            return "Opponent board is not generated yet";
 
         var info = AgentCardCatalog.Get(type);
         if (info.Shape == AgentCardCatalog.ShapeNone)
-        {
-            view.Error = $"No target rule for {type}";
-            return;
-        }
+            return $"No target rule for {type}";
 
         var width = board.Size.x;
         var height = board.Size.y;
@@ -121,18 +125,15 @@ public static class AgentLegalPlaysBuilder
         if (board.IsGenerated == false)
         {
             if (info.Cells == AgentCardCells.Free)
-            {
-                view.Error = "Own board is not generated yet: open a cell first";
-                return;
-            }
+                return "Own board is not generated yet: open a cell first";
 
             for (var y = 0; y < height; y++)
             {
                 for (var x = 0; x < width; x++)
-                    view.Cells.Add(new AgentLegalCell { X = x, Y = y });
+                    cells.Add(new AgentLegalCell { X = x, Y = y });
             }
 
-            return;
+            return string.Empty;
         }
 
         ICardConfig? config = null;
@@ -145,9 +146,11 @@ public static class AgentLegalPlaysBuilder
             {
                 var position = new Position(x, y);
                 if (IsLegal(info, size, board, position))
-                    view.Cells.Add(new AgentLegalCell { X = x, Y = y });
+                    cells.Add(new AgentLegalCell { X = x, Y = y });
             }
         }
+
+        return string.Empty;
     }
 
     /// <summary>

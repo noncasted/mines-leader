@@ -8,13 +8,15 @@
         <span class="text-xs text-muted-foreground">@Value.Groups.Count groups, @Value.Groups.Sum(g => g.Tiers.Count) tiers</span>
     </div>
 
-    @foreach (var group in Value.Groups)
+    @for (var groupIndex = 0; groupIndex < Value.Groups.Count; groupIndex++)
     {
-        var current = group;
+        var gIndex = groupIndex;
+        var current = Value.Groups[gIndex];
 
-        <div class="rounded-lg border bg-card p-3 flex flex-col gap-2" @key="current">
+        <div class="rounded-lg border bg-card p-3 flex flex-col gap-2" @key="gIndex">
             <div class="flex items-center gap-2 flex-wrap">
-                <select @bind="current.Type"
+                <select value="@current.Type"
+                        @onchange="e => OnGroupTypeChanged(gIndex, e)"
                         class="h-8 rounded-md border border-input bg-transparent px-2 text-sm shadow-sm">
                     @foreach (var type in _achievementTypes)
                     {
@@ -22,54 +24,64 @@
                     }
                 </select>
 
-                <input type="text" @bind="current.Name" placeholder="Display name"
+                <input type="text" value="@current.Name"
+                       @onchange="e => OnGroupNameChanged(gIndex, e)"
+                       placeholder="Display name"
                        class="h-8 w-48 rounded-md border border-input bg-transparent px-2 text-sm shadow-sm" />
 
                 <div class="flex-1"></div>
 
                 <BbButton Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon"
-                          @onclick="() => Value.Groups.Remove(current)">
+                          @onclick="() => Value.Groups.RemoveAt(gIndex)">
                     <LucideIcon Name="trash-2" Size="12" />
                 </BbButton>
             </div>
 
-            @foreach (var tier in current.Tiers.OrderBy(t => t.Tier).ToList())
+            @foreach (var entry in current.Tiers.Select((t, i) => (Tier: t, Index: i)).OrderBy(x => x.Tier.Tier).ToList())
             {
-                var currentTier = tier;
+                var tIndex = entry.Index;
+                var currentTier = entry.Tier;
 
-                <div class="flex items-start gap-2 flex-wrap py-1.5 border-t border-border/60" @key="currentTier">
+                <div class="flex items-start gap-2 flex-wrap py-1.5 border-t border-border/60" @key="tIndex">
                     <div class="flex items-center gap-1">
                         <span class="text-xs text-muted-foreground">Tier</span>
-                        <input type="number" @bind="currentTier.Tier"
+                        <input type="number" value="@currentTier.Tier"
+                               @onchange="e => OnTierNumberChanged(current, tIndex, e)"
                                class="w-14 h-8 rounded-md border border-input bg-transparent px-2 text-sm shadow-sm" />
                     </div>
 
-                    <input type="text" @bind="currentTier.Description" placeholder="Description"
+                    <input type="text" value="@currentTier.Description"
+                           @onchange="e => OnTierDescriptionChanged(current, tIndex, e)"
+                           placeholder="Description"
                            class="h-8 w-64 rounded-md border border-input bg-transparent px-2 text-sm shadow-sm" />
 
                     @switch (currentTier.Condition)
                     {
                         case StatThresholdCondition stat:
-                            <select @bind="stat.Stat"
+                            <select value="@stat.Stat"
+                                    @onchange="e => OnStatConditionTypeChanged(current, tIndex, stat, e)"
                                     class="h-8 rounded-md border border-input bg-transparent px-2 text-sm shadow-sm">
                                 @foreach (var statType in _statTypes)
                                 {
                                     <option value="@statType">@statType</option>
                                 }
                             </select>
-                            <input type="number" @bind="stat.Required"
+                            <input type="number" value="@stat.Required"
+                                   @onchange="e => OnStatConditionRequiredChanged(current, tIndex, stat, e)"
                                    class="w-28 h-8 rounded-md border border-input bg-transparent px-2 text-sm shadow-sm" />
                             break;
 
                         case CardGroupPlayedCondition cardGroup:
-                            <select @bind="cardGroup.Group"
+                            <select value="@cardGroup.Group"
+                                    @onchange="e => OnCardGroupConditionTypeChanged(current, tIndex, cardGroup, e)"
                                     class="h-8 rounded-md border border-input bg-transparent px-2 text-sm shadow-sm">
                                 @foreach (var cardGroupType in _cardGroups)
                                 {
                                     <option value="@cardGroupType">@cardGroupType</option>
                                 }
                             </select>
-                            <input type="number" @bind="cardGroup.Required"
+                            <input type="number" value="@cardGroup.Required"
+                                   @onchange="e => OnCardGroupConditionRequiredChanged(current, tIndex, cardGroup, e)"
                                    class="w-28 h-8 rounded-md border border-input bg-transparent px-2 text-sm shadow-sm" />
                             break;
 
@@ -79,7 +91,7 @@
                     }
 
                     <BbButton Variant="ButtonVariant.Outline" Size="ButtonSize.Small"
-                              @onclick="() => ToggleCondition(currentTier)">
+                              @onclick="() => ToggleCondition(current, tIndex)">
                         <LucideIcon Name="repeat" Size="12" class="mr-1" />
                         Condition
                     </BbButton>
@@ -109,7 +121,7 @@
                     <div class="flex-1"></div>
 
                     <BbButton Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon"
-                              @onclick="() => current.Tiers.Remove(currentTier)">
+                              @onclick="() => current.Tiers.RemoveAt(tIndex)">
                         <LucideIcon Name="trash-2" Size="12" />
                     </BbButton>
                 </div>
@@ -138,6 +150,99 @@
 
     private static readonly CardGroup[] _cardGroups = Enum.GetValues<CardGroup>();
 
+    private void OnGroupTypeChanged(int groupIndex, ChangeEventArgs e)
+    {
+        if (Enum.TryParse<InGameAchievementType>(e.Value?.ToString(), out var type) == false)
+            return;
+
+        var current = Value.Groups[groupIndex];
+        Value.Groups[groupIndex] = new InGameAchievementGroupConfig
+        {
+            Type = type,
+            Name = current.Name,
+            Tiers = current.Tiers
+        };
+    }
+
+    private void OnGroupNameChanged(int groupIndex, ChangeEventArgs e)
+    {
+        var current = Value.Groups[groupIndex];
+        Value.Groups[groupIndex] = new InGameAchievementGroupConfig
+        {
+            Type = current.Type,
+            Name = e.Value?.ToString() ?? string.Empty,
+            Tiers = current.Tiers
+        };
+    }
+
+    private static void ReplaceTier(
+        InGameAchievementGroupConfig group,
+        int tierIndex,
+        int? tier = null,
+        string? description = null,
+        IInGameAchievementCondition? condition = null)
+    {
+        var current = group.Tiers[tierIndex];
+        group.Tiers[tierIndex] = new InGameAchievementTierConfig
+        {
+            Tier = tier ?? current.Tier,
+            Description = description ?? current.Description,
+            Condition = condition ?? current.Condition,
+            Reward = current.Reward
+        };
+    }
+
+    private static void OnTierNumberChanged(InGameAchievementGroupConfig group, int tierIndex, ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var tier))
+            ReplaceTier(group, tierIndex, tier: tier);
+    }
+
+    private static void OnTierDescriptionChanged(InGameAchievementGroupConfig group, int tierIndex, ChangeEventArgs e)
+    {
+        ReplaceTier(group, tierIndex, description: e.Value?.ToString() ?? string.Empty);
+    }
+
+    private static void OnStatConditionTypeChanged(
+        InGameAchievementGroupConfig group,
+        int tierIndex,
+        StatThresholdCondition stat,
+        ChangeEventArgs e)
+    {
+        if (Enum.TryParse<UserStatType>(e.Value?.ToString(), out var statType))
+            ReplaceTier(group, tierIndex, condition: new StatThresholdCondition { Stat = statType, Required = stat.Required });
+    }
+
+    private static void OnStatConditionRequiredChanged(
+        InGameAchievementGroupConfig group,
+        int tierIndex,
+        StatThresholdCondition stat,
+        ChangeEventArgs e)
+    {
+        if (long.TryParse(e.Value?.ToString(), out var required))
+            ReplaceTier(group, tierIndex, condition: new StatThresholdCondition { Stat = stat.Stat, Required = required });
+    }
+
+    private static void OnCardGroupConditionTypeChanged(
+        InGameAchievementGroupConfig group,
+        int tierIndex,
+        CardGroupPlayedCondition cardGroup,
+        ChangeEventArgs e)
+    {
+        if (Enum.TryParse<CardGroup>(e.Value?.ToString(), out var groupType))
+            ReplaceTier(group, tierIndex, condition: new CardGroupPlayedCondition { Group = groupType, Required = cardGroup.Required });
+    }
+
+    private static void OnCardGroupConditionRequiredChanged(
+        InGameAchievementGroupConfig group,
+        int tierIndex,
+        CardGroupPlayedCondition cardGroup,
+        ChangeEventArgs e)
+    {
+        if (long.TryParse(e.Value?.ToString(), out var required))
+            ReplaceTier(group, tierIndex, condition: new CardGroupPlayedCondition { Group = cardGroup.Group, Required = required });
+    }
+
     private void AddGroup()
     {
         Value.Groups.Add(new InGameAchievementGroupConfig
@@ -161,13 +266,16 @@
         });
     }
 
-    private static void ToggleCondition(InGameAchievementTierConfig tier)
+    private static void ToggleCondition(InGameAchievementGroupConfig group, int tierIndex)
     {
-        tier.Condition = tier.Condition switch
+        var current = group.Tiers[tierIndex];
+        IInGameAchievementCondition next = current.Condition switch
         {
             StatThresholdCondition => new CardGroupPlayedCondition { Group = CardGroup.Scout, Required = 1 },
             _ => new StatThresholdCondition { Stat = UserStatType.FlagsSet, Required = 1 }
         };
+
+        ReplaceTier(group, tierIndex, condition: next);
     }
 
     private static void ToggleRewardGroup(CardUnlockReward reward, CardGroup group)

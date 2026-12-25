@@ -59,6 +59,6 @@ namespace Shared
     [MemoryPackUnion(55, typeof(CardActionSnapshot.DimensionRift))]
     public partial interface ICardActionData
     {
-        Guid TargetPlayer { get; set; }
+        Guid TargetPlayer { get; }
     }
 }

@@ -10,102 +10,102 @@ namespace Shared
         [MemoryPackable]
         public partial class ZipZap : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
-            public IReadOnlyList<Position> TargetCells { get; set; }
-            public IReadOnlyList<OpenedCell> OpenedCells { get; set; }
-            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; set; }
+            public Guid TargetPlayer { get; init; }
+            public IReadOnlyList<Position> TargetCells { get; init; }
+            public IReadOnlyList<OpenedCell> OpenedCells { get; init; }
+            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; init; }
         }
 
         [MemoryPackable]
         public partial class Bloodhound : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
-            public IReadOnlyList<Position> TargetCells { get; set; }
-            public IReadOnlyList<OpenedCell> OpenedCells { get; set; }
-            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; set; }
-            public IReadOnlyList<Position> ExplodedCells { get; set; }
+            public Guid TargetPlayer { get; init; }
+            public IReadOnlyList<Position> TargetCells { get; init; }
+            public IReadOnlyList<OpenedCell> OpenedCells { get; init; }
+            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; init; }
+            public IReadOnlyList<Position> ExplodedCells { get; init; }
         }
 
         [MemoryPackable]
         public partial class ErosionDozer : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
-            public IReadOnlyList<Position> TargetCells { get; set; }
-            public IReadOnlyList<OpenedCell> OpenedCells { get; set; }
-            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; set; }
-            public IReadOnlyList<Position> ExplodedCells { get; set; }
+            public Guid TargetPlayer { get; init; }
+            public IReadOnlyList<Position> TargetCells { get; init; }
+            public IReadOnlyList<OpenedCell> OpenedCells { get; init; }
+            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; init; }
+            public IReadOnlyList<Position> ExplodedCells { get; init; }
         }
 
         [MemoryPackable]
         public partial class MinefieldScout : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
-            public IReadOnlyList<Position> RevealedCells { get; set; }
-            public IReadOnlyList<Position> TargetCells { get; set; }
-            public IReadOnlyList<OpenedCell> OpenedCells { get; set; }
-            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; set; }
-            public IReadOnlyList<Position> FlaggedCells { get; set; }
+            public Guid TargetPlayer { get; init; }
+            public IReadOnlyList<Position> RevealedCells { get; init; }
+            public IReadOnlyList<Position> TargetCells { get; init; }
+            public IReadOnlyList<OpenedCell> OpenedCells { get; init; }
+            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; init; }
+            public IReadOnlyList<Position> FlaggedCells { get; init; }
         }
 
         [MemoryPackable]
         public partial class Sonar : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
-            public IReadOnlyList<Position> FlaggedCells { get; set; }
-            public IReadOnlyList<Position> TargetCells { get; set; }
-            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; set; }
+            public Guid TargetPlayer { get; init; }
+            public IReadOnlyList<Position> FlaggedCells { get; init; }
+            public IReadOnlyList<Position> TargetCells { get; init; }
+            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; init; }
         }
 
         [MemoryPackable]
         public partial class Excavator : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
-            public IReadOnlyList<Position> TargetCells { get; set; }
-            public IReadOnlyList<OpenedCell> OpenedCells { get; set; }
-            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; set; }
-            public IReadOnlyList<Position> FlaggedCells { get; set; }
+            public Guid TargetPlayer { get; init; }
+            public IReadOnlyList<Position> TargetCells { get; init; }
+            public IReadOnlyList<OpenedCell> OpenedCells { get; init; }
+            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; init; }
+            public IReadOnlyList<Position> FlaggedCells { get; init; }
         }
 
         [MemoryPackable]
         public partial class ThermalVision : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
-            public IReadOnlyList<Position> HighlightedMines { get; set; }
-            public IReadOnlyList<Position> TargetCells { get; set; }
-            public Position[] AffectedCells { get; set; }
-            public Guid EffectId { get; set; }
+            public Guid TargetPlayer { get; init; }
+            public IReadOnlyList<Position> HighlightedMines { get; init; }
+            public IReadOnlyList<Position> TargetCells { get; init; }
+            public Position[] AffectedCells { get; init; }
+            public Guid EffectId { get; init; }
         }
 
         [MemoryPackable]
         public partial class ChaosDiamond : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
-            public int ActualSize { get; set; }
-            public IReadOnlyList<Position> TargetCells { get; set; }
-            public IReadOnlyList<OpenedCell> OpenedCells { get; set; }
-            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; set; }
-            public IReadOnlyList<Position> FlaggedCells { get; set; }
+            public Guid TargetPlayer { get; init; }
+            public int ActualSize { get; init; }
+            public IReadOnlyList<Position> TargetCells { get; init; }
+            public IReadOnlyList<OpenedCell> OpenedCells { get; init; }
+            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; init; }
+            public IReadOnlyList<Position> FlaggedCells { get; init; }
         }
 
         [MemoryPackable]
         public partial class ChaosScout : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
-            public int ActualLength { get; set; }
-            public IReadOnlyList<Position> TargetCells { get; set; }
-            public IReadOnlyList<OpenedCell> OpenedCells { get; set; }
-            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; set; }
-            public IReadOnlyList<Position> FlaggedCells { get; set; }
+            public Guid TargetPlayer { get; init; }
+            public int ActualLength { get; init; }
+            public IReadOnlyList<Position> TargetCells { get; init; }
+            public IReadOnlyList<OpenedCell> OpenedCells { get; init; }
+            public IReadOnlyList<OpenedCell> UpdatedFreeCells { get; init; }
+            public IReadOnlyList<Position> FlaggedCells { get; init; }
         }
 
         [MemoryPackable]
         public partial class FortuneCookie : ICardActionData
         {
-            public Guid TargetPlayer { get; set; }
-            public IReadOnlyList<Position> RevealedMines { get; set; }
-            public IReadOnlyList<Position> TargetCells { get; set; }
-            public Position[] AffectedCells { get; set; }
-            public Guid EffectId { get; set; }
+            public Guid TargetPlayer { get; init; }
+            public IReadOnlyList<Position> RevealedMines { get; init; }
+            public IReadOnlyList<Position> TargetCells { get; init; }
+            public Position[] AffectedCells { get; init; }
+            public Guid EffectId { get; init; }
         }
     }
 }

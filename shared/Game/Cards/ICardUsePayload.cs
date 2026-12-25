@@ -57,6 +57,6 @@ namespace Shared
     [MemoryPackUnion(55, typeof(CardUsePayload.DimensionRift))]
     public partial interface ICardUsePayload
     {
-        CardType Type { get; set; }
+        CardType Type { get; }
     }
 }

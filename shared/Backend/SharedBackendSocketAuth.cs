@@ -22,8 +22,8 @@ namespace Shared
         [MemoryPackable]
         public partial class Request : INetworkContext
         {
-            public Guid GuestId { get; set; }
-            public string GuestSecret { get; set; } = string.Empty;
+            public Guid GuestId { get; init; }
+            public string GuestSecret { get; init; } = string.Empty;
         }
 
         // Ok: UserId is the user of the connection. IssuedSecret is set only when the server has just issued the
@@ -31,9 +31,9 @@ namespace Shared
         [MemoryPackable]
         public partial class Response : INetworkContext
         {
-            public AuthStatus Status { get; set; }
-            public Guid UserId { get; set; }
-            public string IssuedSecret { get; set; } = string.Empty;
+            public AuthStatus Status { get; init; }
+            public Guid UserId { get; init; }
+            public string IssuedSecret { get; init; } = string.Empty;
         }
 
         public enum AuthStatus

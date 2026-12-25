@@ -12,29 +12,29 @@ namespace Shared
     [MemoryPackable]
     public partial class SharedAgentLegalPlaysResponse : INetworkContext
     {
-        public bool IsOwnTurn { get; set; }
-        public List<AgentLegalCardView> Cards { get; set; } = new List<AgentLegalCardView>();
+        public bool IsOwnTurn { get; init; }
+        public List<AgentLegalCardView> Cards { get; init; } = new List<AgentLegalCardView>();
     }
 
     [MemoryPackable]
     public partial class AgentLegalCardView
     {
-        public Guid Id { get; set; }
-        public string Type { get; set; } = string.Empty;
-        public int ManaCost { get; set; }
-        public bool NeedsPosition { get; set; }
-        public bool NeedsExtraCard { get; set; }
-        public bool NeedsChosenIndex { get; set; }
-        public List<AgentLegalCell> Cells { get; set; } = new List<AgentLegalCell>();
-        public List<Guid> ExtraCardIds { get; set; } = new List<Guid>();
-        public string Error { get; set; } = string.Empty;
+        public Guid Id { get; init; }
+        public string Type { get; init; } = string.Empty;
+        public int ManaCost { get; init; }
+        public bool NeedsPosition { get; init; }
+        public bool NeedsExtraCard { get; init; }
+        public bool NeedsChosenIndex { get; init; }
+        public List<AgentLegalCell> Cells { get; init; } = new List<AgentLegalCell>();
+        public List<Guid> ExtraCardIds { get; init; } = new List<Guid>();
+        public string Error { get; init; } = string.Empty;
     }
 
     [MemoryPackable]
     public partial class AgentLegalCell
     {
-        public int X { get; set; }
-        public int Y { get; set; }
+        public int X { get; init; }
+        public int Y { get; init; }
     }
 
     [MemoryPackUnion(1047, typeof(SharedAgentLegalPlaysRequest))]

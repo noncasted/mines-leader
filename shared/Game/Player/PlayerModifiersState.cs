@@ -6,6 +6,6 @@ namespace Shared
     [MemoryPackable]
     public partial class PlayerModifiersState
     {
-        public List<DurationalModifierOverview> Overviews { get; set; } = new();
+        public List<DurationalModifierOverview> Overviews { get; init; } = new();
     }
 }

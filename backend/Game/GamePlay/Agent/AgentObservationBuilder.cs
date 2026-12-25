@@ -26,39 +26,53 @@ public static class AgentObservationBuilder
         bool hasError,
         string error,
         Guid? currentPlayerId,
-        CardConfigOptions? cardConfigs)
+        CardConfigOptions? cardConfigs,
+        int sequence = 0,
+        int eventCursor = 0,
+        Func<Guid>? resolveFlagWinner = null)
     {
-        var observation = new SharedAgentObservation
-        {
-            Trigger = trigger ?? string.Empty,
-            HasError = hasError,
-            Error = error ?? string.Empty,
-            Events = events?.ToList() ?? new List<string>(),
-            Self = AgentPlayerViews.CreateEmpty(),
-            Opponent = AgentPlayerViews.CreateEmpty()
-        };
+        var normalizedTrigger = trigger ?? string.Empty;
+        var eventList = events?.ToList() ?? new List<string>();
+        var (gameOver, winnerId, winReason) = ResolveGameOver(context, normalizedTrigger, resolveFlagWinner);
 
         var self = FindPlayer(context, viewerId);
         if (self == null)
         {
-            observation.HasError = true;
-            if (string.IsNullOrEmpty(observation.Error))
-                observation.Error = "Viewer not found";
-
-            ApplyGameOver(observation, context, observation.Trigger);
-            return observation;
+            return new SharedAgentObservation
+            {
+                Sequence = sequence,
+                EventCursor = eventCursor,
+                Trigger = normalizedTrigger,
+                HasError = true,
+                Error = string.IsNullOrEmpty(error) ? "Viewer not found" : error,
+                Events = eventList,
+                GameOver = gameOver,
+                WinnerId = winnerId,
+                WinReason = winReason,
+                Self = AgentPlayerViews.CreateEmpty(),
+                Opponent = AgentPlayerViews.CreateEmpty()
+            };
         }
 
         var opponent = FindOpponent(context, self);
 
-        observation.IsOwnTurn = currentPlayerId != null && currentPlayerId.Value == viewerId;
-        observation.Self = AgentPlayerViews.Create(self, hideHand: false, oracle, cardConfigs);
-        observation.Opponent = opponent != null
-            ? AgentPlayerViews.Create(opponent, hideHand: oracle == false, oracle, cardConfigs)
-            : AgentPlayerViews.CreateEmpty();
-
-        ApplyGameOver(observation, context, observation.Trigger);
-        return observation;
+        return new SharedAgentObservation
+        {
+            Sequence = sequence,
+            EventCursor = eventCursor,
+            IsOwnTurn = currentPlayerId != null && currentPlayerId.Value == viewerId,
+            GameOver = gameOver,
+            WinnerId = winnerId,
+            WinReason = winReason,
+            Trigger = normalizedTrigger,
+            HasError = hasError,
+            Error = error ?? string.Empty,
+            Events = eventList,
+            Self = AgentPlayerViews.Create(self, hideHand: false, oracle, cardConfigs),
+            Opponent = opponent != null
+                ? AgentPlayerViews.Create(opponent, hideHand: oracle == false, oracle, cardConfigs)
+                : AgentPlayerViews.CreateEmpty()
+        };
     }
 
     private static IPlayer? FindPlayer(IGameContext context, Guid viewerId)
@@ -83,32 +97,35 @@ public static class AgentObservationBuilder
         return null;
     }
 
-    private static void ApplyGameOver(SharedAgentObservation observation, IGameContext context, string trigger)
+    private static (bool GameOver, Guid WinnerId, string WinReason) ResolveGameOver(
+        IGameContext context,
+        string trigger,
+        Func<Guid>? resolveFlagWinner)
     {
         var dead = FindDeadPlayer(context);
         var disconnected = FindDisconnectedPlayer(context);
         var gameOver = trigger == "game_over" || dead != null || disconnected != null;
 
-        observation.GameOver = gameOver;
-
         if (dead != null)
         {
             var opponent = FindOpponent(context, dead);
-            observation.WinnerId = opponent?.User.Id ?? Guid.Empty;
-            observation.WinReason = $"Player {dead.User.Id} health reached 0";
-            return;
+            return (gameOver, opponent?.User.Id ?? Guid.Empty, $"Player {dead.User.Id} health reached 0");
         }
 
         if (disconnected != null)
         {
             var opponent = FindOpponent(context, disconnected);
-            observation.WinnerId = opponent?.User.Id ?? Guid.Empty;
-            observation.WinReason = $"Player {disconnected.User.Id} disconnected";
-            return;
+            return (gameOver, opponent?.User.Id ?? Guid.Empty, $"Player {disconnected.User.Id} disconnected");
         }
 
-        if (observation.WinReason == null)
-            observation.WinReason = string.Empty;
+        if (gameOver && resolveFlagWinner != null)
+        {
+            var flagWinner = resolveFlagWinner();
+            if (flagWinner != Guid.Empty)
+                return (true, flagWinner, $"Player {flagWinner} flagged every mine on own board");
+        }
+
+        return (gameOver, Guid.Empty, string.Empty);
     }
 
     private static IPlayer? FindDeadPlayer(IGameContext context)

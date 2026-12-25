@@ -6,6 +6,6 @@ namespace Shared
     [MemoryPackable]
     public partial class GameFlowState
     {
-        public Guid Winner { get; set; }
+        public Guid Winner { get; init; }
     }
 }

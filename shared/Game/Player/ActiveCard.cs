@@ -6,7 +6,7 @@ namespace Shared
     [MemoryPackable]
     public partial class ActiveCard
     {
-        public Guid Id { get; set; }
-        public CardType Type { get; set; }
+        public Guid Id { get; init; }
+        public CardType Type { get; init; }
     }
 }

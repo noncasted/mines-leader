@@ -22,7 +22,9 @@ public static class AgentPlayerViews
         bool oracle,
         CardConfigOptions? cardConfigs)
     {
-        var view = new AgentPlayerView
+        var (cells, boardAscii, mines, flags) = AgentBoardViews.Build(player.Board, oracle);
+
+        return new AgentPlayerView
         {
             Id = player.User.Id,
             Health = player.Health?.Current ?? 0,
@@ -35,11 +37,12 @@ public static class AgentPlayerViews
             DeckCount = player.Deck?.Count ?? 0,
             StashCount = player.Stash?.Count ?? 0,
             Modifiers = CollectModifiers(player.Modifiers),
-            Hand = CollectHand(player, hideHand, cardConfigs)
+            Hand = CollectHand(player, hideHand, cardConfigs),
+            Cells = cells,
+            BoardAscii = boardAscii,
+            Mines = mines,
+            Flags = flags
         };
-
-        AgentBoardViews.Fill(view, player.Board, oracle);
-        return view;
     }
 
     private static List<string> CollectModifiers(IModifiers? modifiers)

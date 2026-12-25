@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Internal;
 using Shared;
 
@@ -7,7 +8,7 @@ namespace GamePlay.Players
     public interface IPlayerModifiers
     {
         IViewableDictionary<PlayerModifier, float> Values { get; }
-        IViewableList<DurationalModifierOverview> Overviews { get; }
+        IViewableDictionary<Guid, IViewableProperty<DurationalModifierOverview>> Overviews { get; }
 
         void Set(PlayerModifier modifier, float value);
         void UpdateOverview(DurationalModifierOverview overview);
@@ -23,10 +24,12 @@ namespace GamePlay.Players
         }
 
         private readonly ViewableDictionary<PlayerModifier, float> _values = new();
-        private readonly ViewableList<DurationalModifierOverview> _overviews = new();
+        private readonly Dictionary<Guid, ViewableProperty<DurationalModifierOverview>> _overviewProperties = new();
+        private readonly ViewableDictionary<Guid, ViewableProperty<DurationalModifierOverview>,
+            IViewableProperty<DurationalModifierOverview>> _overviews = new();
 
         public IViewableDictionary<PlayerModifier, float> Values => _values;
-        public IViewableList<DurationalModifierOverview> Overviews => _overviews;
+        public IViewableDictionary<Guid, IViewableProperty<DurationalModifierOverview>> Overviews => _overviews;
 
         public void Set(PlayerModifier modifier, float value)
         {
@@ -37,45 +40,28 @@ namespace GamePlay.Players
         {
             if (overview.TurnsToEnd == 0)
             {
-                _overviews.Remove(overview);
+                RemoveOverview(overview.SourceId);
                 return;
             }
 
-            var existingIndex = -1;
-            for (var i = 0; i < _overviews.Count; i++)
+            if (_overviewProperties.TryGetValue(overview.SourceId, out var existing))
             {
-                if (_overviews[i].SourceId == overview.SourceId)
-                {
-                    existingIndex = i;
-                    break;
-                }
-            }
-
-            if (existingIndex >= 0)
-            {
-                var existing = _overviews[existingIndex];
-                existing.TurnsToEnd = overview.TurnsToEnd;
-                existing.Value = overview.Value;
-                existing.Key = overview.Key;
-                existing.Type = overview.Type;
-                _overviews.NotifyChangedAt(existingIndex);
+                existing.Set(overview);
             }
             else
             {
-                _overviews.Add(overview);
+                var property = new ViewableProperty<DurationalModifierOverview>(overview);
+                _overviewProperties.Add(overview.SourceId, property);
+                _overviews.Add(overview.SourceId, property);
             }
         }
 
         public void RemoveOverview(Guid sourceId)
         {
-            for (var i = 0; i < _overviews.Count; i++)
-            {
-                if (_overviews[i].SourceId == sourceId)
-                {
-                    _overviews.RemoveAt(i);
-                    return;
-                }
-            }
+            if (_overviewProperties.Remove(sourceId) == false)
+                return;
+
+            _overviews.Remove(sourceId);
         }
     }
 }

@@ -22,8 +22,8 @@ namespace Shared
     [MemoryPackable]
     public partial class StatThresholdCondition : IInGameAchievementCondition
     {
-        public UserStatType Stat { get; set; }
-        public long Required { get; set; }
+        public UserStatType Stat { get; init; }
+        public long Required { get; init; }
 
         public bool IsConditionMet(IUserStatsState stats) => GetProgress(stats) >= Required;
 
@@ -35,8 +35,8 @@ namespace Shared
     [MemoryPackable]
     public partial class CardGroupPlayedCondition : IInGameAchievementCondition
     {
-        public CardGroup Group { get; set; }
-        public long Required { get; set; }
+        public CardGroup Group { get; init; }
+        public long Required { get; init; }
 
         public bool IsConditionMet(IUserStatsState stats) => GetProgress(stats) >= Required;
 
@@ -70,7 +70,7 @@ namespace Shared
     [MemoryPackable]
     public partial class CardUnlockReward : IInGameAchievementReward
     {
-        public List<CardGroup> PossibleGroups { get; set; } = new List<CardGroup>();
+        public List<CardGroup> PossibleGroups { get; init; } = new List<CardGroup>();
 
         public InGameAchievementRewardType RewardType => InGameAchievementRewardType.CardUnlock;
 
@@ -86,18 +86,18 @@ namespace Shared
     [MemoryPackable]
     public partial class InGameAchievementTierConfig
     {
-        public int Tier { get; set; }
-        public string Description { get; set; } = string.Empty;
-        public IInGameAchievementCondition Condition { get; set; }
-        public IInGameAchievementReward Reward { get; set; }
+        public int Tier { get; init; }
+        public string Description { get; init; } = string.Empty;
+        public IInGameAchievementCondition Condition { get; init; }
+        public IInGameAchievementReward Reward { get; init; }
     }
 
     [MemoryPackable]
     public partial class InGameAchievementGroupConfig
     {
-        public InGameAchievementType Type { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public List<InGameAchievementTierConfig> Tiers { get; set; } = new List<InGameAchievementTierConfig>();
+        public InGameAchievementType Type { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public List<InGameAchievementTierConfig> Tiers { get; init; } = new List<InGameAchievementTierConfig>();
     }
 
     [MemoryPackable]
@@ -105,7 +105,7 @@ namespace Shared
         Lookup = "InGameAchievementConfig")]
     public partial class InGameAchievementOptions : INetworkContext
     {
-        public List<InGameAchievementGroupConfig> Groups { get; set; } = new List<InGameAchievementGroupConfig>();
+        public List<InGameAchievementGroupConfig> Groups { get; init; } = new List<InGameAchievementGroupConfig>();
 
         public InGameAchievementGroupConfig GetGroup(InGameAchievementType type)
         {

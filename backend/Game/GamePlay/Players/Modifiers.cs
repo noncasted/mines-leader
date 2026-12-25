@@ -57,10 +57,8 @@ public class Modifiers : IModifiers
     {
         if (_sources.TryGetValue(sourceId, out var source))
         {
-            var removalOverview = source.GetOverview();
-            removalOverview.TurnsToEnd = 0;
             if (_owner != null)
-                snapshot.RecordModifierUpdate(_owner, removalOverview);
+                snapshot.RecordModifierUpdate(_owner, AsRemoved(source.GetOverview()));
         }
 
         if (_sources.Remove(sourceId) == false)
@@ -78,10 +76,8 @@ public class Modifiers : IModifiers
 
         foreach (var source in toRemove)
         {
-            var removalOverview = source.GetOverview();
-            removalOverview.TurnsToEnd = 0;
             if (_owner != null)
-                snapshot.RecordModifierUpdate(_owner, removalOverview);
+                snapshot.RecordModifierUpdate(_owner, AsRemoved(source.GetOverview()));
             _sources.Remove(source.Id);
         }
 
@@ -100,10 +96,8 @@ public class Modifiers : IModifiers
         if (source == null)
             return;
 
-        var removalOverview = source.GetOverview();
-        removalOverview.TurnsToEnd = 0;
         if (_owner != null)
-            snapshot.RecordModifierUpdate(_owner, removalOverview);
+            snapshot.RecordModifierUpdate(_owner, AsRemoved(source.GetOverview()));
         _sources.Remove(source.Id);
         Recalculate(snapshot);
         LogEnded(snapshot, source, ModifierEndReason.Consumed);
@@ -112,6 +106,18 @@ public class Modifiers : IModifiers
     public void Reset(MoveSnapshot snapshot, PlayerModifier type)
     {
         Remove(snapshot, type);
+    }
+
+    private static DurationalModifierOverview AsRemoved(DurationalModifierOverview overview)
+    {
+        return new DurationalModifierOverview
+        {
+            SourceId = overview.SourceId,
+            Type = overview.Type,
+            Value = overview.Value,
+            Key = overview.Key,
+            TurnsToEnd = 0
+        };
     }
 
     private void LogApplied(MoveSnapshot snapshot, IModifierSource source)

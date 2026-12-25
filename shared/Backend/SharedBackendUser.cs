@@ -11,15 +11,15 @@ namespace Shared
         [MemoryPackable]
         public partial class ProfileProjection : INetworkContext
         {
-            public Guid Id { get; set; }
-            public string Name { get; set; } = string.Empty;
+            public Guid Id { get; init; }
+            public string Name { get; init; } = string.Empty;
         }
 
         [MemoryPackable]
         public partial class UserStatsProjection : INetworkContext, IUserStatsState
         {
-            public Dictionary<UserStatType, long> Counters { get; set; } = new();
-            public Dictionary<CardGroup, long> CardsPlayedByGroup { get; set; } = new();
+            public Dictionary<UserStatType, long> Counters { get; init; } = new();
+            public Dictionary<CardGroup, long> CardsPlayedByGroup { get; init; } = new();
 
             public long Get(UserStatType type)
             {
@@ -41,121 +41,121 @@ namespace Shared
         [MemoryPackable]
         public partial class InGameAchievementsProjection : INetworkContext
         {
-            public List<UnlockedAchievement> Unlocked { get; set; } = new();
+            public List<UnlockedAchievement> Unlocked { get; init; } = new();
 
             [MemoryPackable]
             public partial class UnlockedAchievement
             {
-                public InGameAchievementType Type { get; set; }
-                public int Tier { get; set; }
-                public DateTime Date { get; set; }
+                public InGameAchievementType Type { get; init; }
+                public int Tier { get; init; }
+                public DateTime Date { get; init; }
 
                 /// <summary>The player has already picked the reward, the achievement can no longer be opened.</summary>
-                public bool Claimed { get; set; }
+                public bool Claimed { get; init; }
 
-                public CardType? RewardCard { get; set; }
+                public CardType? RewardCard { get; init; }
             }
         }
 
         [MemoryPackable]
         public partial class AchievementRewardOptionsRequest : INetworkContext
         {
-            public InGameAchievementType Type { get; set; }
-            public int Tier { get; set; }
+            public InGameAchievementType Type { get; init; }
+            public int Tier { get; init; }
         }
 
         [MemoryPackable]
         public partial class AchievementRewardOptionsResponse : INetworkContext
         {
-            public InGameAchievementType Type { get; set; }
-            public int Tier { get; set; }
-            public List<CardType> Options { get; set; } = new();
+            public InGameAchievementType Type { get; init; }
+            public int Tier { get; init; }
+            public List<CardType> Options { get; init; } = new();
         }
 
         [MemoryPackable]
         public partial class ClaimAchievementRewardRequest : INetworkContext
         {
-            public InGameAchievementType Type { get; set; }
-            public int Tier { get; set; }
-            public CardType Card { get; set; }
+            public InGameAchievementType Type { get; init; }
+            public int Tier { get; init; }
+            public CardType Card { get; init; }
         }
 
         [MemoryPackable]
         public partial class UpdateDeckRequest : INetworkContext
         {
-            public DeckProjection Projection { get; set; }
+            public DeckProjection Projection { get; init; }
         }
 
         [MemoryPackable]
         public partial class DeckProjection : INetworkContext
         {
-            public Dictionary<int, Entry> Entries { get; set; }
-            public int SelectedIndex { get; set; }
+            public Dictionary<int, Entry> Entries { get; init; }
+            public int SelectedIndex { get; init; }
 
             [MemoryPackable]
             public partial class Entry
             {
-                public int DeckIndex { get; set; }
-                public IReadOnlyList<CardType> Cards { get; set; }
+                public int DeckIndex { get; init; }
+                public IReadOnlyList<CardType> Cards { get; init; }
             }
         }
 
         [MemoryPackable]
         public partial class Match : INetworkContext
         {
-            public Guid Id { get; set; }
-            public List<Guid> Participants { get; set; }
-            public DateTime Date { get; set; }
-            public Guid Winner { get; set; }
-            public TimeSpan Time { get; set; }
-            public GameMatchType Type { get; set; }
+            public Guid Id { get; init; }
+            public List<Guid> Participants { get; init; }
+            public DateTime Date { get; init; }
+            public Guid Winner { get; init; }
+            public TimeSpan Time { get; init; }
+            public GameMatchType Type { get; init; }
 
             /// <summary>Filled for the requesting player: the name of the other match participant.</summary>
-            public string OpponentName { get; set; } = string.Empty;
+            public string OpponentName { get; init; } = string.Empty;
         }
 
         [MemoryPackable]
         public partial class RatingProjection : INetworkContext
         {
-            public int Rating { get; set; }
+            public int Rating { get; init; }
         }
 
         [MemoryPackable]
         public partial class CardsProjection : INetworkContext
         {
-            public List<CardType> OwnedCards { get; set; } = new();
+            public List<CardType> OwnedCards { get; init; } = new();
         }
 
         [MemoryPackable]
         public partial class MatchHistoryRequest : INetworkContext
         {
-            public int Count { get; set; }
+            public int Count { get; init; }
         }
 
         [MemoryPackable]
         public partial class MatchHistoryResponse : INetworkContext
         {
-            public List<Match> Matches { get; set; } = new();
+            public List<Match> Matches { get; init; } = new();
         }
 
         [MemoryPackable]
         public partial class MatchDetailsRequest : INetworkContext
         {
-            public Guid MatchId { get; set; }
+            public Guid MatchId { get; init; }
         }
 
         [MemoryPackable]
         public partial class MatchDetailsResponse : INetworkContext
         {
-            public Guid MatchId { get; set; }
-            public List<CardType> OpponentCards { get; set; } = new();
-            public List<CardType> OwnCards { get; set; } = new();
-            public TimeSpan Time { get; set; }
-            public int RatingChange { get; set; }
-            public bool Won { get; set; }
-            public string OpponentName { get; set; } = string.Empty;
-            public DateTime Date { get; set; }
-            public GameMatchType Type { get; set; }
+            public Guid MatchId { get; init; }
+            public List<CardType> OpponentCards { get; init; } = new();
+            public List<CardType> OwnCards { get; init; } = new();
+            public TimeSpan Time { get; init; }
+            public int RatingChange { get; init; }
+            public bool Won { get; init; }
+            public string OpponentName { get; init; } = string.Empty;
+            public DateTime Date { get; init; }
+            public GameMatchType Type { get; init; }
         }
     }
 

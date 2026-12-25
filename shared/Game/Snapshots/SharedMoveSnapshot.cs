@@ -7,24 +7,24 @@ namespace Shared
     [MemoryPackable]
     public partial class SharedMoveSnapshot : INetworkContext
     {
-        public IReadOnlyList<IMoveSnapshotRecord> Records { get; set; }
+        public IReadOnlyList<IMoveSnapshotRecord> Records { get; init; }
 
         // The clock of the match, one for both players: milliseconds of the server since the start of the game of the
         // session (IMatchClock), stamped on every snapshot. A rematch is a new session: its clock starts at 0 again.
-        public long MatchMs { get; set; }
+        public long MatchMs { get; init; }
     }
 
     [MemoryPackable]
     public partial class SharedBoardSnapshot : IMoveSnapshotRecord
     {
-        public Guid BoardOwnerId { get; set; }
-        public List<IBoardSnapshotRecord> Records { get; set; }
+        public Guid BoardOwnerId { get; init; }
+        public List<IBoardSnapshotRecord> Records { get; init; }
     }
 
     [MemoryPackable]
     public partial class GameStartedRecord : IMoveSnapshotRecord
     {
-        public int CardMovesCost { get; set; } = 1;
+        public int CardMovesCost { get; init; } = 1;
     }
 
     [MemoryPackable]

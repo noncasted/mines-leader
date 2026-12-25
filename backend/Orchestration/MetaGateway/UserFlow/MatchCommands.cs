@@ -44,12 +44,24 @@ public static class MatchCommands
 
             var names = await ResolveNames(contexts.Select(m => OpponentOf(m.Participants, session.UserId)));
 
-            foreach (var match in contexts)
-                match.OpponentName = names.GetValueOrDefault(OpponentOf(match.Participants, session.UserId), string.Empty);
+            var result = contexts
+                         .Select(match => new SharedBackendUser.Match
+                         {
+                             Id = match.Id,
+                             Participants = match.Participants,
+                             Date = match.Date,
+                             Winner = match.Winner,
+                             Time = match.Time,
+                             Type = match.Type,
+                             OpponentName = names.GetValueOrDefault(
+                                 OpponentOf(match.Participants, session.UserId),
+                                 string.Empty)
+                         })
+                         .ToList();
 
             return new SharedBackendUser.MatchHistoryResponse
             {
-                Matches = contexts
+                Matches = result
             };
         }
 

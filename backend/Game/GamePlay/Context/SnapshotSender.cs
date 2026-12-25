@@ -21,8 +21,7 @@ public class SnapshotSender : ISnapshotSender
     // The only way a snapshot goes to the clients: each one carries the clock of the match, the last one too.
     public void Send(MoveSnapshot snapshot)
     {
-        var context = snapshot.Collect();
-        context.MatchMs = _clock.Ms;
+        var context = snapshot.Collect(_clock.Ms);
 
         foreach (var (user, _) in _context.UserToPlayer)
             user.Send(context);
