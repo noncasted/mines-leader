@@ -14,7 +14,7 @@ updated: 2026-12-25 16:31
 | 2 | 1 | 1 | orchestrator (wired manifest/stripping/shader/SpriteMesh.mat) | 1 | in_progress | — |
 | 3 | 2 | 2 | ORCH-webgl_rendering_integration-3-g1 / cfc0bcd3-c9a5-4911-9faf-be87aabcd651 | 1 | done (approved 2026-12-25) | — |
 | 4 | 3 | 3 | ORCH-webgl_rendering_integration-4-g1 / 9f4b390b-f919-4bfa-b719-74c4ea89176c | 1 | done (APPROVED — 0 findings) | — |
-| 5 | 4 | 4 | ORCH-webgl_rendering_integration-5-g1 / 017c41ee-7ee4-4f74-b1a8-d239cec7655c | 1 | in_progress | — |
+| 5 | 4 | 4 | ORCH-webgl_rendering_integration-5-g1 / 017c41ee-7ee4-4f74-b1a8-d239cec7655c | 1 | done | — |
 
 ## Resources
 - Unity Editor (`client/`): single-owner; do not overlap Unity compilation/tests between parallel agents.

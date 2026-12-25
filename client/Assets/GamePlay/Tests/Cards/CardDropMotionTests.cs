@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using GamePlay.Cards;
 using GamePlay.UI;
 using Internal;
@@ -75,7 +76,7 @@ namespace GamePlay.Tests
 
             // Complete settle (t = 1.0)
             _updater.Step(0.25f);
-            Assert.IsTrue(task.Status.IsCompletedSuccessfully());
+            Assert.AreEqual(UniTaskStatus.Succeeded, task.Status);
             Assert.AreEqual(1, impacts, "Impact callback must still have fired only once");
             Assert.That(Vector2.Distance(_transform.Position, slot.Position), Is.LessThan(0.001f));
             Assert.That(Vector2.Distance(_transform.Scale, Vector2.one), Is.LessThan(0.001f));

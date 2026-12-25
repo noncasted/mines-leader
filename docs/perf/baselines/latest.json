@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "timestamp": "2026-12-25T12:03:15.749Z",
+  "git_sha": "unknown",
+  "build_id": "web",
+  "device": "mali-g52",
+  "scenario": "default",
+  "samples": 1,
+  "metrics": {
+    "download_kib": 5448.3,
+    "boot_ms": 835.2,
+    "frame_p95_ms": 200.0,
+    "peak_wasm_heap_mib": 138.88,
+    "frame_p50_ms": 33.3,
+    "frame_p99_ms": 288.42,
+    "download_files_kib": {
+      "3c8538a1fac233b6c6fdf57fe29939b4.data.br": 1853.92,
+      "47edf50d1b7582e3527b5ecb411f3361.framework.js.br": 74.7,
+      "cf1a31cb691128136f6592806d531c3c.wasm.br": 3492.42,
+      "e2dc65eb7a97c79a170afb359c61ec9c.loader.js": 27.25
+    }
+  },
+  "env": {
+    "source": "stand",
+    "cpu_throttle": 1,
+    "angle": "swiftshader",
+    "load_before": 23.14,
+    "load_after": 22.83,
+    "max_observed_load": 23.14
+  }
+}

@@ -12,7 +12,7 @@ updated: 2026-12-25 16:31
 |------|------------|------|---------------------------|------------|--------|---------|
 | 1 | — | 1 | orchestrator (verified v0.29.0 + perf_gate.py --help) | 1 | done | — |
 | 2 | 1 | 1 | orchestrator (.claude/device-lab.json + load_gate_config) | 1 | done | — |
-| 3 | 1, 2 | 4 | ORCH-webgl_rendering_integration-5-g1 / 017c41ee-7ee4-4f74-b1a8-d239cec7655c | 1 | in_progress | — |
+| 3 | 1, 2 | 4 | ORCH-webgl_rendering_integration-5-g1 / 017c41ee-7ee4-4f74-b1a8-d239cec7655c | 1 | done | — |
 | 3b | 3 | 2 | ORCH-perf_gate_integration-3b-g1 / 13d7384f-e21e-43d0-a3fd-9c44b3c63ece | 1 | done | — |
 | 4 | 2, 3 | 2 | ORCH-perf_gate_integration-3-4-5-g1 / a1dcb1e1-1348-4d00-aa28-b2f705f6f283 | 1 | done (pending 3b) | — |
 | 5 | 1, 4 | 2 | ORCH-perf_gate_integration-3-4-5-g1 / a1dcb1e1-1348-4d00-aa28-b2f705f6f283 | 1 | blocked (prod 404) | — |
