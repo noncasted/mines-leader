@@ -26,6 +26,7 @@ public static class ProcessCleanup
         var own = targets.Where(p => p.MainModule!.FileName.StartsWith(orchestrationRoot, StringComparison.Ordinal))
                          .ToList();
 
+#pragma warning disable FWR012 // Runs before Aspire host and DI logging are created
         Parallel.ForEach(own, process => {
             try
             {
@@ -38,6 +39,7 @@ public static class ProcessCleanup
                 Console.WriteLine($"[ProcessCleanup] Failed to kill pid={process.Id}: {ex.Message}");
             }
         });
+#pragma warning restore FWR012
     }
 
     // backend/Orchestration/ of this checkout, with the trailing separator: the AppHost runs from

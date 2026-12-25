@@ -33,7 +33,9 @@ namespace Meta
 
         public void Initialize()
         {
+#pragma warning disable FWR013 // Static JSON config loaded from Resources
             var textAsset = Resources.Load<TextAsset>("game-modes-info");
+#pragma warning restore FWR013
             var payload = JsonUtility.FromJson<GameModesInfoPayload>(textAsset.text);
 
             foreach (var entry in payload.modes)

@@ -185,10 +185,12 @@ public class SessionFileLogger : ISessionLogger, IDisposable
                 _writer.Flush();
                 _writer.Dispose();
             }
+#pragma warning disable FWR010 // Best-effort logging sink: dispose errors must not crash the game
             catch
             {
                 // Ignore dispose errors
             }
+#pragma warning restore FWR010
         }
     }
 
@@ -206,19 +208,23 @@ public class SessionFileLogger : ISessionLogger, IDisposable
             {
                 _eventBuffer.Append(line);
             }
+#pragma warning disable FWR010 // Best-effort logging sink: observation must not crash the game
             catch
             {
                 // Ignore — observation must not crash the game
             }
+#pragma warning restore FWR010
 
             try
             {
                 _writer.WriteLine(line);
             }
+#pragma warning disable FWR010 // Best-effort logging sink: write errors must not crash the game
             catch
             {
                 // Ignore write errors — logging must not crash the game
             }
+#pragma warning restore FWR010
         }
     }
 

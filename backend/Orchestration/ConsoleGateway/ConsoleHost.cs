@@ -133,12 +133,12 @@ public static class ConsoleHost
         }
         else
         {
-            System.Console.WriteLine($"[Console] Card icons directory not found at {cardIconsPath}, /card-icons disabled");
+            app.Logger.LogWarning("[Console] Card icons directory not found at {CardIconsPath}, /card-icons disabled", cardIconsPath);
         }
 
         if (authEnabled)
         {
-            System.Console.WriteLine("[Console] Auth enabled");
+            app.Logger.LogInformation("[Console] Auth enabled");
 
             app.UseAuthentication();
             app.UseAuthorization();
@@ -160,7 +160,7 @@ public static class ConsoleHost
         }
         else
         {
-            System.Console.WriteLine("[Console] Auth disabled (Development, default token)");
+            app.Logger.LogInformation("[Console] Auth disabled (Development, default token)");
         }
 
         app.UseAntiforgery();

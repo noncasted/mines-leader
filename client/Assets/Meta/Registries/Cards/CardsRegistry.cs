@@ -20,7 +20,9 @@ namespace Meta
         public void Initialize()
         {
             var options = new CardConfigOptions();
+#pragma warning disable FWR013 // Static JSON config loaded from Resources
             var textAsset = Resources.Load<TextAsset>("cards-info");
+#pragma warning restore FWR013
             var payload = JsonUtility.FromJson<CardsInfoPayload>(textAsset.text);
 
             foreach (var entry in payload.cards)

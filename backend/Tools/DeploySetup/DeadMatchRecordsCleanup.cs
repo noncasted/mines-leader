@@ -27,6 +27,7 @@ public static class DeadMatchRecordsCleanup
     {
         await using var connection = await configuration.GetConnection();
 
+#pragma warning disable FWR012 // Standalone CLI migration tool: stdout is the logging sink
         // A database the hosts have not started on yet has no event store: nothing to clean.
         if (await connection.IsTableExists(StreamsTable) == false)
         {
@@ -37,6 +38,7 @@ public static class DeadMatchRecordsCleanup
         var deleted = await Delete(connection, StatesLookup.Match.StateName + ":");
 
         System.Console.WriteLine($"[DeploySetup] Dead match records deleted: {deleted}");
+#pragma warning restore FWR012
         return deleted;
     }
 

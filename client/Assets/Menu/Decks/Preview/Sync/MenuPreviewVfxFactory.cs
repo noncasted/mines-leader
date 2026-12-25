@@ -31,7 +31,9 @@ namespace Menu.Decks
             // (a standalone root would land on Default layer, which the preview camera may cull).
             var board = (Component)_menuBoard.Board;
 
+#pragma warning disable FWR013 // Empty runtime anchor under Menu_Board for VFX pooling on the preview camera layer
             var host = new GameObject("MenuPreviewVfxAnchor");
+#pragma warning restore FWR013
             host.transform.SetParent(board.transform, worldPositionStays: false);
             host.layer = board.gameObject.layer;
 

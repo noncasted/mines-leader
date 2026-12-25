@@ -32,7 +32,9 @@ public static class PostResourcesSetup
             catch (Exception ex)
             {
                 failures.Add(ex);
+#pragma warning disable FWR012 // Standalone CLI migration tool: stdout is the logging sink
                 System.Console.WriteLine($"[DeploySetup] Setup attempt {attempt}/{maxAttempts} failed: {ex.Message}");
+#pragma warning restore FWR012
 
                 if (attempt < maxAttempts)
                     await Task.Delay(retryDelay);
@@ -52,8 +54,10 @@ public static class PostResourcesSetup
         var requiresCleanup = localSection.GetSection("ClearStates").Get<bool>() ||
                               Environment.GetEnvironmentVariable("ClearStates") == "TRUE";
 
+#pragma warning disable FWR012 // Standalone CLI migration tool: stdout is the logging sink
         System.Console.WriteLine(
             $"[DeploySetup] Setup attempt {attempt}/{MaxAttempts} (DropStates={requiresDrop}, ClearStates={requiresCleanup})");
+#pragma warning restore FWR012
 
         if (requiresDrop)
             await StatesDrop.Run(configuration);
@@ -70,6 +74,8 @@ public static class PostResourcesSetup
         if (requiresCleanup)
             await StatesCleanup.Run(configuration);
 
+#pragma warning disable FWR012 // Standalone CLI migration tool: stdout is the logging sink
         System.Console.WriteLine("[DeploySetup] Post-setup completed successfully");
+#pragma warning restore FWR012
     }
 }

@@ -1,7 +1,9 @@
 using DeploySetup;
 using Microsoft.Extensions.Configuration;
 
+#pragma warning disable FWR012 // Standalone CLI migration tool: stdout is the logging sink
 System.Console.WriteLine("[DeploySetup] Starting idempotent database migrations");
+#pragma warning restore FWR012
 
 var configuration = new ConfigurationManager();
 
@@ -29,5 +31,7 @@ catch (Exception e)
     return 1;
 }
 
+#pragma warning disable FWR012 // Standalone CLI migration tool: stdout is the logging sink
 System.Console.WriteLine("[DeploySetup] Done");
+#pragma warning restore FWR012
 return 0;

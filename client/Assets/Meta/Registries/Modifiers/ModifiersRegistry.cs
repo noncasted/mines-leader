@@ -42,7 +42,9 @@ namespace Meta
 
         public void Initialize()
         {
+#pragma warning disable FWR013 // Static JSON config loaded from Resources
             var textAsset = Resources.Load<TextAsset>("buffs-info");
+#pragma warning restore FWR013
             var payload = JsonUtility.FromJson<ModifiersInfoPayload>(textAsset.text);
 
             foreach (var entry in payload.buffs)
