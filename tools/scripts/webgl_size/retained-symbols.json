@@ -26,13 +26,13 @@
       "category": "unity",
       "addedAt": "2026-12-24"
     },
+    "native:Application_Bindings::LogCallbackImplementation(DebugStringToFileData const&, LogType, bool)": {
+      "reason": "auto-recovered trap in gameplay-pvp-full-lifecycle (round 1)",
+      "category": "native",
+      "addedAt": "2026-12-25"
+    },
     "native:Double_TryFormat_mB5ADEFECABAA128879326897E092C956C8111036_AdjustorThunk": {
       "reason": "auto-recovered trap in gameplay-pvp-full-lifecycle (round 2)",
-      "category": "native",
-      "addedAt": "2026-12-24"
-    },
-    "native:Guid_System_ISpanFormattable_TryFormat_m8FB558C7CAA5DC5C10EEB23F5E9541411185A1FC_AdjustorThunk": {
-      "reason": "auto-recovered trap in gameplay-pvp-full-lifecycle (round 1)",
       "category": "native",
       "addedAt": "2026-12-24"
     },
@@ -45,6 +45,11 @@
       "reason": "Unity 7000.0.0b2 cached file reader destructor",
       "category": "native",
       "addedAt": "2026-12-25"
+    },
+    "native:Guid_System_ISpanFormattable_TryFormat_m8FB558C7CAA5DC5C10EEB23F5E9541411185A1FC_AdjustorThunk": {
+      "reason": "auto-recovered trap in gameplay-pvp-full-lifecycle (round 1)",
+      "category": "native",
+      "addedAt": "2026-12-24"
     },
     "native:PooledFileCacherRead::GetPathName() const": {
       "reason": "Unity 7000.0.0b2 pooled cached file reader trap on prod returning-user boot (cold_id 46668)",
