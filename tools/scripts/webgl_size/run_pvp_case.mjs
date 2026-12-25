@@ -128,8 +128,8 @@ async function main() {
     const hostRules = `MAP 127.0.0.1 127.0.0.1, MAP localhost 127.0.0.1, MAP meta.minesleader.xyz:443 127.0.0.1:${metaProxy.port}, MAP * ~NOTFOUND`;
     const chromeFlags = [
         '--use-gl=angle',
-        '--use-angle=swiftshader',
-        '--enable-unsafe-swiftshader',
+        '--use-angle=gl',
+        '--ignore-gpu-blocklist',
         '--autoplay-policy=no-user-gesture-required',
         `--host-resolver-rules=${hostRules}`,
         `--ignore-certificate-errors-spki-list=${metaProxy.spkiHash}`,

@@ -741,8 +741,9 @@ async function main() {
         : { width: 1280, height: 720, dpr: 1 };
 
     const chromeFlags = [
-        '--use-angle=swiftshader',
-        '--enable-unsafe-swiftshader',
+        '--use-gl=angle',
+        '--use-angle=gl',
+        '--ignore-gpu-blocklist',
         `--window-size=${viewport.width},${viewport.height}`,
         `--host-resolver-rules=${hostRules}`,
     ];
