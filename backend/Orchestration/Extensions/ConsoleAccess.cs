@@ -45,13 +45,32 @@ public sealed class ConsoleAccess
 
     public bool IsValid(string? token)
     {
-        if (_token == null)
-            throw new InvalidOperationException("Console access is disabled: there is no token to compare with");
-
         if (string.IsNullOrEmpty(token) == true)
             return false;
 
-        return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(token), _token);
+        return IsValid(token.AsSpan());
+    }
+
+    public bool IsValid(ReadOnlySpan<char> token)
+    {
+        if (_token == null)
+            throw new InvalidOperationException("Console access is disabled: there is no token to compare with");
+
+        if (token.IsEmpty)
+            return false;
+
+        var maxByteCount = Encoding.UTF8.GetMaxByteCount(token.Length);
+
+        if (maxByteCount <= 256)
+        {
+            Span<byte> buffer = stackalloc byte[256];
+            var written = Encoding.UTF8.GetBytes(token, buffer);
+            return CryptographicOperations.FixedTimeEquals(buffer[..written], _token);
+        }
+
+        var rented = new byte[maxByteCount];
+        var length = Encoding.UTF8.GetBytes(token, rented);
+        return CryptographicOperations.FixedTimeEquals(rented.AsSpan(0, length), _token);
     }
 
     /// <summary>
@@ -68,7 +87,7 @@ public sealed class ConsoleAccess
         if (header.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == false)
             return false;
 
-        return IsValid(header[prefix.Length..].Trim());
+        return IsValid(header.AsSpan(prefix.Length).Trim());
     }
 }
 

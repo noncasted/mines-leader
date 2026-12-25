@@ -115,17 +115,21 @@ public static class BotCardTargeting
     private static Dictionary<Position, float> EstimateMines(IBoard board)
     {
         var estimate = new Dictionary<Position, float>();
+        Span<Position> neighboursBuffer = stackalloc Position[8];
+        Span<Position> unknownBuffer = stackalloc Position[8];
 
         foreach (var (position, cell) in board.Cells)
         {
             if (cell.Status != CellStatus.Free)
                 continue;
 
-            var unknown = new List<Position>();
+            var unknownCount = 0;
             var flagged = 0;
+            var neighbourCount = board.GetNeighbours(position, neighboursBuffer);
 
-            foreach (var neighbour in board.NeighbourPositions(position))
+            for (var i = 0; i < neighbourCount; i++)
             {
+                var neighbour = neighboursBuffer[i];
                 var neighbourCell = board.Cells[neighbour];
 
                 if (neighbourCell.Status != CellStatus.Taken)
@@ -134,18 +138,20 @@ public static class BotCardTargeting
                 if (neighbourCell.AsTaken().IsFlagged == true)
                     flagged++;
                 else
-                    unknown.Add(neighbour);
+                    unknownBuffer[unknownCount++] = neighbour;
             }
 
             var remaining = cell.AsFree().MinesAround - flagged;
 
-            if (remaining <= 0 || unknown.Count == 0)
+            if (remaining <= 0 || unknownCount == 0)
                 continue;
 
-            var chance = (float)remaining / unknown.Count;
+            var chance = (float)remaining / unknownCount;
 
-            foreach (var neighbour in unknown)
+            for (var i = 0; i < unknownCount; i++)
             {
+                var neighbour = unknownBuffer[i];
+
                 if (estimate.TryGetValue(neighbour, out var current) == false || chance > current)
                     estimate[neighbour] = chance;
             }
@@ -157,10 +163,12 @@ public static class BotCardTargeting
     private static int FlaggedAround(IBoard board, Position position)
     {
         var flagged = 0;
+        Span<Position> neighboursBuffer = stackalloc Position[8];
+        var neighbourCount = board.GetNeighbours(position, neighboursBuffer);
 
-        foreach (var neighbour in board.NeighbourPositions(position))
+        for (var i = 0; i < neighbourCount; i++)
         {
-            var cell = board.Cells[neighbour];
+            var cell = board.Cells[neighboursBuffer[i]];
 
             if (cell.Status == CellStatus.Taken && cell.AsTaken().IsFlagged == true)
                 flagged++;
@@ -189,9 +197,12 @@ public static class BotCardTargeting
 
     private static bool IsFrontier(IBoard board, Position position)
     {
-        foreach (var neighbour in board.NeighbourPositions(position))
+        Span<Position> neighboursBuffer = stackalloc Position[8];
+        var neighbourCount = board.GetNeighbours(position, neighboursBuffer);
+
+        for (var i = 0; i < neighbourCount; i++)
         {
-            if (board.Cells[neighbour].Status == CellStatus.Free)
+            if (board.Cells[neighboursBuffer[i]].Status == CellStatus.Free)
                 return true;
         }
 

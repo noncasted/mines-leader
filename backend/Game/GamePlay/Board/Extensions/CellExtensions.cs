@@ -37,7 +37,36 @@ public static class CellExtensions
     {
         public IReadOnlyList<ITakenCell> SelectTaken(IBoard board, Position center)
         {
-            return shape.Select(board, center, cell => cell.IsTaken()).Select(t => t.ToTaken()).ToList();
+            if (center == new Position(-1, -1))
+                return [];
+
+            var size = shape.Positions.Count;
+            var halfSize = size / 2;
+            var start = center - new Position(halfSize, halfSize);
+            var selected = new List<ITakenCell>();
+
+            for (var y = 0; y < size; y++)
+            {
+                var row = shape.Positions[y];
+
+                for (var x = 0; x < size; x++)
+                {
+                    if (row[x] == false)
+                        continue;
+
+                    var position = start + new Position(x, y);
+
+                    if (board.Cells.TryGetValue(position, out var cell) == false)
+                        continue;
+
+                    if (cell.IsTaken() == false)
+                        continue;
+
+                    selected.Add(cell.ToTaken());
+                }
+            }
+
+            return selected;
         }
 
         public IReadOnlyList<ICell> SelectFree(IBoard board, Position center)
@@ -66,9 +95,11 @@ public static class CellExtensions
 
             for (var y = 0; y < size; y++)
             {
+                var row = shape.Positions[y];
+
                 for (var x = 0; x < size; x++)
                 {
-                    if (shape.Positions[y][x] == false)
+                    if (row[x] == false)
                         continue;
 
                     var position = start + new Position(x, y);
@@ -79,7 +110,7 @@ public static class CellExtensions
                     if (filter(cell) == false)
                         continue;
 
-                    selected.Add(board.Cells[position]);
+                    selected.Add(cell);
                 }
             }
 

@@ -8,7 +8,7 @@ public static class BotOpenCascade
     /// How many cells will actually open if the given cells are revealed,
     /// including the wave from cells with no mines around. Repeats the BoardRevealer logic.
     /// </summary>
-    public static int Estimate(IBoard board, IReadOnlyList<Position> seeds)
+    public static int Estimate(IBoard board, ReadOnlySpan<Position> seeds)
     {
         var opened = new HashSet<Position>();
         var queue = new Queue<Position>();
@@ -25,15 +25,20 @@ public static class BotOpenCascade
                 queue.Enqueue(seed);
         }
 
+        Span<Position> neighboursBuffer = stackalloc Position[8];
+
         while (queue.Count > 0)
         {
             var current = queue.Dequeue();
 
-            if (MinesAround(board, current) != 0)
+            if (MinesAround(board, current, neighboursBuffer) != 0)
                 continue;
 
-            foreach (var neighbour in board.NeighbourPositions(current))
+            var count = board.GetNeighbours(current, neighboursBuffer);
+
+            for (var i = 0; i < count; i++)
             {
+                var neighbour = neighboursBuffer[i];
                 var cell = board.Cells[neighbour];
 
                 if (cell.Status != CellStatus.Taken || cell.AsTaken().HasMine == true)
@@ -47,13 +52,14 @@ public static class BotOpenCascade
         return opened.Count;
     }
 
-    private static int MinesAround(IBoard board, Position position)
+    private static int MinesAround(IBoard board, Position position, Span<Position> buffer)
     {
         var count = 0;
+        var neighbourCount = board.GetNeighbours(position, buffer);
 
-        foreach (var neighbour in board.NeighbourPositions(position))
+        for (var i = 0; i < neighbourCount; i++)
         {
-            var cell = board.Cells[neighbour];
+            var cell = board.Cells[buffer[i]];
 
             if (cell.Status != CellStatus.Taken)
                 continue;

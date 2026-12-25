@@ -4,8 +4,8 @@ namespace Game.GamePlay;
 
 public static class BoardPositionsExtensions
 {
-    public static readonly IReadOnlyList<Position> Directions = new List<Position>()
-    {
+    private static readonly Position[] _directions =
+    [
         new(0, 1),
         new(1, 1),
         new(1, 0),
@@ -14,41 +14,40 @@ public static class BoardPositionsExtensions
         new(-1, -1),
         new(-1, 0),
         new(-1, 1),
-    };
+    ];
+
+    public static ReadOnlySpan<Position> Directions => _directions;
 
     extension(IBoard board)
     {
-        public HashSet<Position> NeighbourPositions(Position position)
+        public int GetNeighbours(Position position, Span<Position> buffer)
         {
             var bounds = board.Size;
+            var count = 0;
 
-            var neighbours = new HashSet<Position>
+            foreach (var direction in _directions)
             {
-                new(position.x - 1, position.y),
-                new(position.x + 1, position.y),
-                new(position.x, position.y - 1),
-                new(position.x, position.y + 1),
-                new(position.x - 1, position.y - 1),
-                new(position.x + 1, position.y + 1),
-                new(position.x - 1, position.y + 1),
-                new(position.x + 1, position.y - 1)
-            };
+                var neighbour = position + direction;
 
-            neighbours.RemoveWhere(neighbour => neighbour.x < 0 ||
-                                                neighbour.x >= bounds.x ||
-                                                neighbour.y < 0 ||
-                                                neighbour.y >= bounds.y);
+                if (neighbour.x < 0 || neighbour.x >= bounds.x || neighbour.y < 0 || neighbour.y >= bounds.y)
+                    continue;
 
-            return neighbours;
+                buffer[count++] = neighbour;
+            }
+
+            return count;
         }
 
         public void IterateNeighbours(Position position, Action<Position> action)
         {
-            var neighbours = board.NeighbourPositions(position);
+            Span<Position> buffer = stackalloc Position[8];
+            var count = board.GetNeighbours(position, buffer);
 
-            foreach (var neighbour in neighbours)
+            for (var i = 0; i < count; i++)
             {
-                if (board.Cells.TryGetValue(neighbour, out var cell) == false)
+                var neighbour = buffer[i];
+
+                if (board.Cells.ContainsKey(neighbour) == false)
                     continue;
 
                 action(neighbour);
@@ -58,13 +57,16 @@ public static class BoardPositionsExtensions
         public List<Position> GetFreeNeighbours(List<Position> positions)
         {
             var neighbours = new List<Position>();
+            Span<Position> buffer = stackalloc Position[8];
 
             foreach (var position in positions)
             {
-                var positionNeighbours = board.NeighbourPositions(position);
+                var count = board.GetNeighbours(position, buffer);
 
-                foreach (var neighbour in positionNeighbours)
+                for (var i = 0; i < count; i++)
                 {
+                    var neighbour = buffer[i];
+
                     if (board.Cells[neighbour].Status != CellStatus.Free)
                         continue;
 
@@ -83,22 +85,70 @@ public static class BoardPositionsExtensions
 
         public bool HasMinesAround(Position position)
         {
-            var neighbours = board.NeighbourPositions(position);
+            Span<Position> buffer = stackalloc Position[8];
+            var count = board.GetNeighbours(position, buffer);
 
-            foreach (var neighbour in neighbours)
+            for (var i = 0; i < count; i++)
             {
-                var cell = board.Cells[neighbour];
+                var cell = board.Cells[buffer[i]];
 
                 if (cell.Status != CellStatus.Taken)
                     continue;
 
-                var taken = cell.AsTaken();
-
-                if (taken.HasMine == true)
+                if (cell.AsTaken().HasMine == true)
                     return true;
             }
 
             return false;
+        }
+
+        public IReadOnlyList<ICell> GetClosedShape(Position start)
+        {
+            if (start == new Position(-1, -1))
+                return [];
+
+            var cells = board.Cells;
+
+            var selected = new HashSet<Position>();
+            var checkedCache = new HashSet<Position>();
+
+            Check(start);
+
+            var result = new List<ICell>(selected.Count);
+
+            foreach (var position in selected)
+            {
+                if (cells.TryGetValue(position, out var cell) == false)
+                    throw new KeyNotFoundException();
+
+                result.Add(cell);
+            }
+
+            return result;
+
+            bool Check(Position position)
+            {
+                if (cells.TryGetValue(position, out var cell) == false)
+                    return false;
+
+                if (cell.Status == CellStatus.Free)
+                    return true;
+
+                if (checkedCache.Contains(position) == true)
+                    return false;
+
+                checkedCache.Add(position);
+
+                foreach (var direction in _directions)
+                {
+                    var next = position + direction;
+
+                    if (Check(next) == true)
+                        selected.Add(position);
+                }
+
+                return false;
+            }
         }
     }
 
@@ -180,7 +230,7 @@ public static class BoardPositionsExtensions
         {
             var count = 0;
 
-            foreach (var direction in Directions)
+            foreach (var direction in _directions)
             {
                 var checkPosition = targetPosition + direction;
 
@@ -197,55 +247,6 @@ public static class BoardPositionsExtensions
             }
 
             return count;
-        }
-    }
-
-    public static IReadOnlyList<ICell> GetClosedShape(this IBoard board, Position start)
-    {
-        if (start == new Position(-1, -1))
-            return [];
-
-        var cells = board.Cells;
-
-        var selected = new HashSet<Position>();
-        var checkedCache = new HashSet<Position>();
-
-        Check(start);
-
-        var result = new List<ICell>();
-
-        foreach (var position in selected)
-        {
-            if (cells.TryGetValue(position, out var cell) == false)
-                throw new KeyNotFoundException();
-
-            result.Add(cell);
-        }
-
-        return result;
-
-        bool Check(Position position)
-        {
-            if (cells.TryGetValue(position, out var cell) == false)
-                return false;
-
-            if (cell.Status == CellStatus.Free)
-                return true;
-
-            if (checkedCache.Contains(position) == true)
-                return false;
-
-            checkedCache.Add(position);
-
-            foreach (var direction in Directions)
-            {
-                var next = position + direction;
-
-                if (Check(next) == true)
-                    selected.Add(position);
-            }
-
-            return false;
         }
     }
 }

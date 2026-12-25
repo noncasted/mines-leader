@@ -67,6 +67,7 @@ public class ErosionDozerStrategy : IBotCardStrategy
         var board = _context.Bot.Board;
         var bestPosition = new Position(-1, -1);
         var bestCount = -1;
+        Span<Position> neighboursBuffer = stackalloc Position[8];
 
         foreach (var (_, cell) in board.Cells)
         {
@@ -78,13 +79,14 @@ public class ErosionDozerStrategy : IBotCardStrategy
             if (taken.HasMine == true)
                 continue; // Prefer safe centers so the card isn't wasted on a mine
 
-            var neighbours = board.NeighbourPositions(taken.Position);
-            var closedCount = neighbours.Count(n => {
-                if (board.Cells.TryGetValue(n, out var nc) == false)
-                    return false;
+            var neighbourCount = board.GetNeighbours(taken.Position, neighboursBuffer);
+            var closedCount = 0;
 
-                return nc.Status == CellStatus.Taken;
-            });
+            for (var i = 0; i < neighbourCount; i++)
+            {
+                if (board.Cells.TryGetValue(neighboursBuffer[i], out var nc) && nc.Status == CellStatus.Taken)
+                    closedCount++;
+            }
 
             if (closedCount <= bestCount)
                 continue;

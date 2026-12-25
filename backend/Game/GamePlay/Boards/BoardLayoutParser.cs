@@ -226,13 +226,35 @@ public static class BoardLayoutParser
 
     private static List<char[]> ParseRows(string layout)
     {
-        return layout
-               .Split('\n', StringSplitOptions.RemoveEmptyEntries)
-               .Select(line => line.Trim())
-               .Where(line => line.Length > 0)
-               .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                                   .Select(token => token[0])
-                                   .ToArray())
-               .ToList();
+        var rows = new List<char[]>();
+        var tokens = new List<char>();
+
+        foreach (var rawLine in layout.AsSpan().EnumerateLines())
+        {
+            var line = rawLine.Trim();
+
+            if (line.IsEmpty)
+                continue;
+
+            tokens.Clear();
+            var inToken = false;
+
+            foreach (var ch in line)
+            {
+                if (ch == ' ')
+                {
+                    inToken = false;
+                }
+                else if (inToken == false)
+                {
+                    tokens.Add(ch);
+                    inToken = true;
+                }
+            }
+
+            rows.Add(tokens.ToArray());
+        }
+
+        return rows;
     }
 }

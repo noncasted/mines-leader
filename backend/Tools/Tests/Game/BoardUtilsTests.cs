@@ -11,8 +11,15 @@ namespace Tests.Game;
 /// </summary>
 public class BoardUtilsTests
 {
+    private static Position[] CollectNeighbours(IBoard board, Position position)
+    {
+        Span<Position> buffer = stackalloc Position[8];
+        var count = board.GetNeighbours(position, buffer);
+        return buffer[..count].ToArray();
+    }
+
     [Fact]
-    public void NeighbourPositions_Center_Returns8()
+    public void GetNeighbours_Center_Returns8()
     {
         var (board, _) = BoardParser.Parse("""
                                            t t t t t
@@ -21,7 +28,7 @@ public class BoardUtilsTests
                                            t t t t t
                                            t t t t t
                                            """);
-        var neighbours = board.NeighbourPositions(new Position(2, 2));
+        var neighbours = CollectNeighbours(board, new Position(2, 2));
 
         neighbours.Should().HaveCount(8);
         neighbours.Should().Contain(new Position(1, 1));
@@ -35,7 +42,7 @@ public class BoardUtilsTests
     }
 
     [Fact]
-    public void NeighbourPositions_TopLeftCorner_Returns3()
+    public void GetNeighbours_TopLeftCorner_Returns3()
     {
         var (board, _) = BoardParser.Parse("""
                                            t t t t t
@@ -44,7 +51,7 @@ public class BoardUtilsTests
                                            t t t t t
                                            t t t t t
                                            """);
-        var neighbours = board.NeighbourPositions(new Position(0, 0));
+        var neighbours = CollectNeighbours(board, new Position(0, 0));
 
         neighbours.Should().HaveCount(3);
         neighbours.Should().Contain(new Position(1, 0));
@@ -53,7 +60,7 @@ public class BoardUtilsTests
     }
 
     [Fact]
-    public void NeighbourPositions_TopRightCorner_Returns3()
+    public void GetNeighbours_TopRightCorner_Returns3()
     {
         var (board, _) = BoardParser.Parse("""
                                            t t t t t
@@ -62,7 +69,7 @@ public class BoardUtilsTests
                                            t t t t t
                                            t t t t t
                                            """);
-        var neighbours = board.NeighbourPositions(new Position(4, 0));
+        var neighbours = CollectNeighbours(board, new Position(4, 0));
 
         neighbours.Should().HaveCount(3);
         neighbours.Should().Contain(new Position(3, 0));
@@ -71,7 +78,7 @@ public class BoardUtilsTests
     }
 
     [Fact]
-    public void NeighbourPositions_BottomLeftCorner_Returns3()
+    public void GetNeighbours_BottomLeftCorner_Returns3()
     {
         var (board, _) = BoardParser.Parse("""
                                            t t t t t
@@ -80,7 +87,7 @@ public class BoardUtilsTests
                                            t t t t t
                                            t t t t t
                                            """);
-        var neighbours = board.NeighbourPositions(new Position(0, 4));
+        var neighbours = CollectNeighbours(board, new Position(0, 4));
 
         neighbours.Should().HaveCount(3);
         neighbours.Should().Contain(new Position(0, 3));
@@ -89,7 +96,7 @@ public class BoardUtilsTests
     }
 
     [Fact]
-    public void NeighbourPositions_BottomRightCorner_Returns3()
+    public void GetNeighbours_BottomRightCorner_Returns3()
     {
         var (board, _) = BoardParser.Parse("""
                                            t t t t t
@@ -98,7 +105,7 @@ public class BoardUtilsTests
                                            t t t t t
                                            t t t t t
                                            """);
-        var neighbours = board.NeighbourPositions(new Position(4, 4));
+        var neighbours = CollectNeighbours(board, new Position(4, 4));
 
         neighbours.Should().HaveCount(3);
         neighbours.Should().Contain(new Position(3, 3));
@@ -107,7 +114,7 @@ public class BoardUtilsTests
     }
 
     [Fact]
-    public void NeighbourPositions_Edge_Returns5()
+    public void GetNeighbours_Edge_Returns5()
     {
         var (board, _) = BoardParser.Parse("""
                                            t t t t t
@@ -116,7 +123,7 @@ public class BoardUtilsTests
                                            t t t t t
                                            t t t t t
                                            """);
-        var neighbours = board.NeighbourPositions(new Position(2, 0)); // top edge
+        var neighbours = CollectNeighbours(board, new Position(2, 0)); // top edge
 
         neighbours.Should().HaveCount(5);
         neighbours.Should().Contain(new Position(1, 0));

@@ -76,6 +76,7 @@ public class ZipZapStrategy : IBotCardStrategy
     {
         var board = _context.Bot.Board;
         var candidates = new List<(Position position, int mines)>();
+        Span<Position> neighboursBuffer = stackalloc Position[8];
 
         foreach (var (position, cell) in board.Cells)
         {
@@ -86,13 +87,19 @@ public class ZipZapStrategy : IBotCardStrategy
             if (freeCell.MinesAround == 0)
                 continue;
 
-            var takenNeighbors = board
-                .NeighbourPositions(position)
-                .Where(p => board.Cells.TryGetValue(p, out var neighbor) && neighbor.Status == CellStatus.Taken)
-                .Select(p => board.Cells[p].AsTaken())
-                .ToList();
+            var neighbourCount = board.GetNeighbours(position, neighboursBuffer);
+            var flaggedCount = 0;
 
-            var flaggedCount = takenNeighbors.Count(t => t.IsFlagged == true);
+            for (var i = 0; i < neighbourCount; i++)
+            {
+                if (board.Cells.TryGetValue(neighboursBuffer[i], out var neighbor) == false ||
+                    neighbor.Status != CellStatus.Taken)
+                    continue;
+
+                if (neighbor.AsTaken().IsFlagged == true)
+                    flaggedCount++;
+            }
+
             if (freeCell.MinesAround == flaggedCount)
                 continue; // All mines around this cell are already flagged
 

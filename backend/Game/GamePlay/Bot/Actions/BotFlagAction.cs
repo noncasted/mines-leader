@@ -84,6 +84,8 @@ public class BotFlagAction : IBotFlagAction
     private bool TryLevel1(out Position target, out string reason)
     {
         var board = _context.Bot.Board;
+        Span<Position> neighboursBuffer = stackalloc Position[8];
+        Span<Position> unflaggedBuffer = stackalloc Position[8];
 
         foreach (var (position, cell) in board.Cells)
         {
@@ -95,26 +97,47 @@ public class BotFlagAction : IBotFlagAction
             if (freeCell.MinesAround == 0)
                 continue;
 
-            var takenNeighbors = board
-                .NeighbourPositions(position)
-                .Where(p => board.Cells[p].Status == CellStatus.Taken)
-                .Select(p => board.Cells[p].AsTaken())
-                .ToList();
+            var neighbourCount = board.GetNeighbours(position, neighboursBuffer);
+            var flaggedCount = 0;
+            var unflaggedCount = 0;
 
-            var flaggedCount = takenNeighbors.Count(t => t.IsFlagged == true);
-            var unflaggedNeighbors = takenNeighbors.Where(t => t.IsFlagged == false).ToList();
+            for (var i = 0; i < neighbourCount; i++)
+            {
+                var neighbourPos = neighboursBuffer[i];
+                var neighbourCell = board.Cells[neighbourPos];
 
-            if (unflaggedNeighbors.Count == 0)
+                if (neighbourCell.Status != CellStatus.Taken)
+                    continue;
+
+                var taken = neighbourCell.AsTaken();
+
+                if (taken.IsFlagged == true)
+                    flaggedCount++;
+                else
+                    unflaggedBuffer[unflaggedCount++] = neighbourPos;
+            }
+
+            if (unflaggedCount == 0)
                 continue;
 
             var minesRemaining = freeCell.MinesAround - flaggedCount;
 
-            if (minesRemaining == unflaggedNeighbors.Count)
+            if (minesRemaining == unflaggedCount)
             {
-                var allMines = unflaggedNeighbors.All(t => t.HasMine == true);
+                var allMines = true;
+
+                for (var i = 0; i < unflaggedCount; i++)
+                {
+                    if (board.Cells[unflaggedBuffer[i]].AsTaken().HasMine == false)
+                    {
+                        allMines = false;
+                        break;
+                    }
+                }
+
                 if (allMines)
                 {
-                    target = unflaggedNeighbors[0].Position;
+                    target = unflaggedBuffer[0];
                     reason = $"Constraint solve at {position} (MinesAround={freeCell.MinesAround}, Flagged={flaggedCount})";
                     return true;
                 }
@@ -129,49 +152,74 @@ public class BotFlagAction : IBotFlagAction
     private bool TryLevel2(out Position target, out string reason)
     {
         var board = _context.Bot.Board;
+        var freeCells = new List<(Position Pos, int MinesAround)>();
 
-        var freeCells = board.Cells.Values
-            .Where(c => c.Status == CellStatus.Free)
-            .Select(c => new { Pos = c.Position, c.AsFree().MinesAround })
-            .ToList();
+        foreach (var (position, cell) in board.Cells)
+        {
+            if (cell.Status == CellStatus.Free)
+                freeCells.Add((position, cell.AsFree().MinesAround));
+        }
+
+        Span<Position> scratch = stackalloc Position[8];
+        Span<Position> neighborsA = stackalloc Position[8];
+        Span<Position> neighborsB = stackalloc Position[8];
+        Span<Position> unflaggedDiff = stackalloc Position[8];
 
         foreach (var a in freeCells)
         {
-            var neighborsA = board.NeighbourPositions(a.Pos)
-                .Where(p => board.Cells[p].Status == CellStatus.Taken)
-                .ToList();
+            var countA = BotProvenSafeCells.GetTakenNeighbours(board, a.Pos, scratch, neighborsA);
 
             foreach (var b in freeCells)
             {
                 if (a.Pos == b.Pos)
                     continue;
 
-                var neighborsB = board.NeighbourPositions(b.Pos)
-                    .Where(p => board.Cells[p].Status == CellStatus.Taken)
-                    .ToList();
+                var countB = BotProvenSafeCells.GetTakenNeighbours(board, b.Pos, scratch, neighborsB);
 
-                if (neighborsB.Count >= neighborsA.Count)
+                if (countB >= countA)
                     continue;
 
-                if (!neighborsB.All(nb => neighborsA.Contains(nb)))
+                if (BotProvenSafeCells.IsSubset(neighborsB[..countB], neighborsA[..countA]) == false)
                     continue;
 
-                var diff = neighborsA.Except(neighborsB).ToList();
-                var flagsInDiff = diff.Count(p => board.Cells[p].AsTaken().IsFlagged);
-                var unflaggedDiff = diff.Where(p => !board.Cells[p].AsTaken().IsFlagged).ToList();
+                var flagsInDiff = 0;
+                var unflaggedDiffCount = 0;
 
-                if (unflaggedDiff.Count == 0)
+                for (var i = 0; i < countA; i++)
+                {
+                    var candidate = neighborsA[i];
+
+                    if (BotProvenSafeCells.ContainsPosition(neighborsB[..countB], candidate))
+                        continue;
+
+                    if (board.Cells[candidate].AsTaken().IsFlagged)
+                        flagsInDiff++;
+                    else
+                        unflaggedDiff[unflaggedDiffCount++] = candidate;
+                }
+
+                if (unflaggedDiffCount == 0)
                     continue;
 
                 var minesDiff = a.MinesAround - b.MinesAround - flagsInDiff;
 
-                if (minesDiff == unflaggedDiff.Count)
+                if (minesDiff == unflaggedDiffCount)
                 {
-                    var allMines = unflaggedDiff.All(p => board.Cells[p].AsTaken().HasMine);
+                    var allMines = true;
+
+                    for (var i = 0; i < unflaggedDiffCount; i++)
+                    {
+                        if (board.Cells[unflaggedDiff[i]].AsTaken().HasMine == false)
+                        {
+                            allMines = false;
+                            break;
+                        }
+                    }
+
                     if (allMines)
                     {
                         target = unflaggedDiff[0];
-                        reason = $"Subset solve near {a.Pos}/{b.Pos} (diff={unflaggedDiff.Count})";
+                        reason = $"Subset solve near {a.Pos}/{b.Pos} (diff={unflaggedDiffCount})";
                         return true;
                     }
                 }

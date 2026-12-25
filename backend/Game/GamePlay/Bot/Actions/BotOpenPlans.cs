@@ -11,6 +11,8 @@ public static class BotOpenPlans
     public static BotOpenPlan? FindBestChord(IBoard board)
     {
         BotOpenPlan? best = null;
+        Span<Position> neighboursBuffer = stackalloc Position[8];
+        Span<Position> targetsBuffer = stackalloc Position[8];
 
         foreach (var (position, cell) in board.Cells)
         {
@@ -23,11 +25,13 @@ public static class BotOpenPlans
                 continue;
 
             var flagged = 0;
-            var targets = new List<Position>();
+            var targetsCount = 0;
             var blocked = false;
+            var neighbourCount = board.GetNeighbours(position, neighboursBuffer);
 
-            foreach (var neighbour in board.NeighbourPositions(position))
+            for (var i = 0; i < neighbourCount; i++)
             {
+                var neighbour = neighboursBuffer[i];
                 var neighbourCell = board.Cells[neighbour];
 
                 if (neighbourCell.Status != CellStatus.Taken)
@@ -48,21 +52,25 @@ public static class BotOpenPlans
                     break;
                 }
 
-                targets.Add(neighbour);
+                targetsBuffer[targetsCount++] = neighbour;
             }
 
-            if (blocked == true || targets.Count == 0)
+            if (blocked == true || targetsCount == 0)
                 continue;
 
             if (free.MinesAround != flagged)
                 continue;
 
-            var gain = BotOpenCascade.Estimate(board, targets);
+            var targetsSpan = targetsBuffer[..targetsCount];
+            var gain = BotOpenCascade.Estimate(board, targetsSpan);
 
             if (best != null && gain <= best.Value.Gain)
                 continue;
 
-            best = new BotOpenPlan(targets, gain, $"Chord at {position} ({targets.Count} cells, {gain} with cascade)");
+            best = new BotOpenPlan(
+                targetsSpan.ToArray(),
+                gain,
+                $"Chord at {position} ({targetsCount} cells, {gain} with cascade)");
         }
 
         return best;

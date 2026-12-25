@@ -21,11 +21,16 @@ public class BoardGenerator : IBoardGenerator
 
     public void Generate(Position from)
     {
-        var ignored = _board.NeighbourPositions(from);
-        ignored.Add(from);
+        Span<Position> safeBuffer = stackalloc Position[8];
+        var safeCount = _board.GetNeighbours(from, safeBuffer);
+
+        var requiredMines = _options.Value.Mines;
+        var ignored = new HashSet<Position>(safeCount + 1 + requiredMines) { from };
+
+        for (var i = 0; i < safeCount; i++)
+            ignored.Add(safeBuffer[i]);
 
         var minesSpawned = 0;
-        var requiredMines = _options.Value.Mines;
         var size = _options.Value.Size;
 
         for (var x = 0; x < size; x++)

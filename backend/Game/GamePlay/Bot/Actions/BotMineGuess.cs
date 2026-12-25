@@ -6,7 +6,12 @@ public static class BotMineGuess
 {
     public static bool TryFind(IBoard board, out Position target, out string reason)
     {
-        var probabilities = new List<(Position pos, float probability)>();
+        var hasBest = false;
+        var bestPos = new Position(-1, -1);
+        var bestProb = float.MaxValue;
+
+        Span<Position> neighboursBuffer = stackalloc Position[8];
+        Span<Position> freeNeighboursBuffer = stackalloc Position[8];
 
         foreach (var (position, cell) in board.Cells)
         {
@@ -17,47 +22,59 @@ public static class BotMineGuess
             if (taken.IsFlagged == true)
                 continue;
 
-            var freeNeighbors = board.NeighbourPositions(position)
-                .Where(p => board.Cells.TryGetValue(p, out var neighbor) && neighbor.Status == CellStatus.Free)
-                .Select(p => board.Cells[p].AsFree())
-                .ToList();
+            var neighbourCount = board.GetNeighbours(position, neighboursBuffer);
+            var maxProb = 0f;
 
-            if (freeNeighbors.Count == 0)
-                continue;
-
-            float maxProb = 0f;
-            foreach (var freeCell in freeNeighbors)
+            for (var i = 0; i < neighbourCount; i++)
             {
-                var freePos = freeCell.Position;
-                var takenNeighbors = board.NeighbourPositions(freePos)
-                    .Where(p => board.Cells.TryGetValue(p, out var n) && n.Status == CellStatus.Taken)
-                    .Select(p => board.Cells[p].AsTaken())
-                    .ToList();
-
-                var flaggedCount = takenNeighbors.Count(t => t.IsFlagged == true);
-                var unflaggedCount = takenNeighbors.Count(t => t.IsFlagged == false);
-
-                if (unflaggedCount == 0)
+                if (board.Cells.TryGetValue(neighboursBuffer[i], out var neighbor) == false ||
+                    neighbor.Status != CellStatus.Free)
                     continue;
-                if (freeCell.MinesAround <= flaggedCount)
+
+                var freeCell = neighbor.AsFree();
+                var freeNeighbourCount = board.GetNeighbours(freeCell.Position, freeNeighboursBuffer);
+                var flaggedCount = 0;
+                var unflaggedCount = 0;
+
+                for (var j = 0; j < freeNeighbourCount; j++)
+                {
+                    if (board.Cells.TryGetValue(freeNeighboursBuffer[j], out var n) == false ||
+                        n.Status != CellStatus.Taken)
+                        continue;
+
+                    if (n.AsTaken().IsFlagged == true)
+                        flaggedCount++;
+                    else
+                        unflaggedCount++;
+                }
+
+                if (unflaggedCount == 0 || freeCell.MinesAround <= flaggedCount)
                     continue;
 
                 var remainingMines = freeCell.MinesAround - flaggedCount;
                 var prob = (float)remainingMines / unflaggedCount;
+
                 if (prob > maxProb)
                     maxProb = prob;
             }
 
-            if (maxProb > 0)
-                probabilities.Add((position, maxProb));
+            if (maxProb > 0f && maxProb < bestProb)
+            {
+                hasBest = true;
+                bestPos = position;
+                bestProb = maxProb;
+            }
         }
 
-        if (probabilities.Count == 0)
+        if (hasBest == false)
         {
-            var randomUnflagged = board.Cells.Values
-                .Where(c => c.Status == CellStatus.Taken && !c.AsTaken().IsFlagged)
-                .Select(c => c.Position)
-                .ToList();
+            var randomUnflagged = new List<Position>();
+
+            foreach (var (position, cell) in board.Cells)
+            {
+                if (cell.Status == CellStatus.Taken && cell.AsTaken().IsFlagged == false)
+                    randomUnflagged.Add(position);
+            }
 
             if (randomUnflagged.Count == 0)
             {
@@ -71,9 +88,8 @@ public static class BotMineGuess
             return true;
         }
 
-        var best = probabilities.OrderBy(p => p.probability).First();
-        target = best.pos;
-        reason = $"Probabilistic-safe (P={best.probability:F2})";
+        target = bestPos;
+        reason = $"Probabilistic-safe (P={bestProb:F2})";
         return true;
     }
 }

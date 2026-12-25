@@ -55,11 +55,13 @@ public class BoardGenerationTests
         var start = new Position(4, 4);
         var board = CreateAndGenerate(size: 8, mines: 20, start: start);
 
-        var neighbours = board.NeighbourPositions(start);
-        neighbours.Should().HaveCount(8);
+        Span<Position> buffer = stackalloc Position[8];
+        var count = board.GetNeighbours(start, buffer);
+        count.Should().Be(8);
 
-        foreach (var neighbour in neighbours)
+        for (var i = 0; i < count; i++)
         {
+            var neighbour = buffer[i];
             board.Cells[neighbour]
                  .ToTaken()
                  .HasMine.Should()
@@ -75,11 +77,13 @@ public class BoardGenerationTests
 
         board.Cells[start].ToTaken().HasMine.Should().BeFalse();
 
-        var neighbours = board.NeighbourPositions(start);
-        neighbours.Should().HaveCount(3);
+        Span<Position> buffer = stackalloc Position[8];
+        var count = board.GetNeighbours(start, buffer);
+        count.Should().Be(3);
 
-        foreach (var neighbour in neighbours)
+        for (var i = 0; i < count; i++)
         {
+            var neighbour = buffer[i];
             board.Cells[neighbour]
                  .ToTaken()
                  .HasMine.Should()
