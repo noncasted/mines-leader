@@ -92,13 +92,26 @@ public class DeadMatchRecordsCleanupTests : IAsyncLifetime
     // The old setup had no names: an empty dictionary here, a missing key after StripNicknames.
     private static MatchSetup OldSetup(Guid first, Guid second)
     {
-        return new MatchSetup(GameMatchType.Single, DateTime.UtcNow, [first, second], Decks(first, second), new());
+        return new MatchSetup
+        {
+            Type = GameMatchType.Single,
+            StartDate = DateTime.UtcNow,
+            Participants = [first, second],
+            ParticipantDecks = Decks(first, second),
+            Nicknames = new()
+        };
     }
 
     private static MatchSetup NewSetup(Guid first, Guid second)
     {
-        return new MatchSetup(GameMatchType.LastManStandingTurnBased, DateTime.UtcNow, [first, second],
-            Decks(first, second), new Dictionary<Guid, string> { [first] = "Alice", [second] = "Bob" });
+        return new MatchSetup
+        {
+            Type = GameMatchType.LastManStandingTurnBased,
+            StartDate = DateTime.UtcNow,
+            Participants = [first, second],
+            ParticipantDecks = Decks(first, second),
+            Nicknames = new Dictionary<Guid, string> { [first] = "Alice", [second] = "Bob" }
+        };
     }
 
     private static Dictionary<Guid, IReadOnlyList<CardType>> Decks(Guid first, Guid second)

@@ -52,50 +52,48 @@ public class PlayerCardTestsBase
 
 public static class CardTestExtensions
 {
-    public static CardUseResult Use<TPayload>(this ICard<TPayload> card, IPlayer invoker, TPayload payload)
-        where TPayload : ICardUsePayload
+    extension<TPayload>(ICard<TPayload> card) where TPayload : ICardUsePayload
     {
-        var context = new CardUseContext
+        public CardUseResult Use(IPlayer invoker, TPayload payload)
         {
-            Invoker = invoker,
-            Snapshot = new MoveSnapshot(),
-            CardId = Guid.NewGuid()
-        };
-        return card.Use(context, payload);
-    }
+            var context = new CardUseContext
+            {
+                Invoker = invoker,
+                Snapshot = new MoveSnapshot(),
+                CardId = Guid.NewGuid()
+            };
+            return card.Use(context, payload);
+        }
 
-    public static CardUseResult Use<TPayload>(
-        this ICard<TPayload> card,
-        IPlayer invoker,
-        TPayload payload,
-        MoveSnapshot snapshot,
-        Guid? cardId = null)
-        where TPayload : ICardUsePayload
-    {
-        var context = new CardUseContext
+        public CardUseResult Use(
+            IPlayer invoker,
+            TPayload payload,
+            MoveSnapshot snapshot,
+            Guid? cardId = null)
         {
-            Invoker = invoker,
-            Snapshot = snapshot,
-            CardId = cardId ?? Guid.NewGuid()
-        };
-        return card.Use(context, payload);
-    }
+            var context = new CardUseContext
+            {
+                Invoker = invoker,
+                Snapshot = snapshot,
+                CardId = cardId ?? Guid.NewGuid()
+            };
+            return card.Use(context, payload);
+        }
 
-    public static (CardUseResult Result, MoveSnapshot Snapshot) UseCapture<TPayload>(
-        this ICard<TPayload> card,
-        IPlayer invoker,
-        TPayload payload)
-        where TPayload : ICardUsePayload
-    {
-        var snapshot = new MoveSnapshot();
-
-        var context = new CardUseContext
+        public (CardUseResult Result, MoveSnapshot Snapshot) UseCapture(
+            IPlayer invoker,
+            TPayload payload)
         {
-            Invoker = invoker,
-            Snapshot = snapshot,
-            CardId = Guid.NewGuid()
-        };
-        return (card.Use(context, payload), snapshot);
+            var snapshot = new MoveSnapshot();
+
+            var context = new CardUseContext
+            {
+                Invoker = invoker,
+                Snapshot = snapshot,
+                CardId = Guid.NewGuid()
+            };
+            return (card.Use(context, payload), snapshot);
+        }
     }
 
     public static T? GetLastCardAction<T>(this MoveSnapshot snapshot) where T : ICardActionData

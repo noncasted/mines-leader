@@ -16,9 +16,14 @@ public static class TestMatches
         var match = new MatchState();
         var ids = players.Select(player => player.Id).ToList();
 
-        match.Apply(new MatchSetup(type, start, ids,
-            ids.ToDictionary(id => id, _ => (IReadOnlyList<CardType>)new List<CardType> { CardType.Trebuchet }),
-            players.ToDictionary(player => player.Id, player => player.Name)));
+        match.Apply(new MatchSetup
+        {
+            Type = type,
+            StartDate = start,
+            Participants = ids,
+            ParticipantDecks = ids.ToDictionary(id => id, _ => (IReadOnlyList<CardType>)new List<CardType> { CardType.Trebuchet }),
+            Nicknames = players.ToDictionary(player => player.Id, player => player.Name)
+        });
 
         if (winner != null)
         {

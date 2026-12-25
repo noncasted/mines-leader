@@ -2,17 +2,10 @@ namespace MetaGateway.Matchmaking;
 
 public class SearchQueueEntry
 {
-    public SearchQueueEntry(Guid userId, Guid requestId, DateTime joinedAt)
-    {
-        UserId = userId;
-        RequestId = requestId;
-        JoinedAt = joinedAt;
-    }
-
-    public Guid UserId { get; }
+    public required Guid UserId { get; init; }
 
     // N10: SharedMatchmaking.SearchMatch.RequestId, echoed in the search result.
-    public Guid RequestId { get; }
+    public required Guid RequestId { get; init; }
 
-    public DateTime JoinedAt { get; }
+    public required DateTime JoinedAt { get; init; }
 }

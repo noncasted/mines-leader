@@ -75,7 +75,12 @@ public class Matchmaking : IMatchmaking, ICoordinatorSetupCompleted
         foreach (var (_, queue) in _searchQueue)
             queue.RemoveAll(e => e.UserId == userId);
 
-        _searchQueue[type].Add(new SearchQueueEntry(userId, requestId, DateTime.UtcNow));
+        _searchQueue[type].Add(new SearchQueueEntry
+        {
+            UserId = userId,
+            RequestId = requestId,
+            JoinedAt = DateTime.UtcNow
+        });
 
         _lock.Release();
 

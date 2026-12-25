@@ -39,7 +39,15 @@ public class Match : Grain, IMatch
         var decks = users.ToDictionary(r => r.UserId, r => r.Cards);
         var nicknames = users.ToDictionary(r => r.UserId, r => r.Name);
 
-        var state = await _state.Apply(new MatchSetup(type, DateTime.UtcNow, participants, decks, nicknames, isRanked));
+        var state = await _state.Apply(new MatchSetup
+        {
+            Type = type,
+            StartDate = DateTime.UtcNow,
+            Participants = participants,
+            ParticipantDecks = decks,
+            Nicknames = nicknames,
+            IsRanked = isRanked
+        });
         await Publish(state);
     }
 

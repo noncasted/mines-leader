@@ -4,18 +4,10 @@ namespace MetaGateway.Lobbies;
 
 public sealed class PrivateLobbyEntry
 {
-    public PrivateLobbyEntry(string code, Guid hostId, GameMatchType type, DateTime createdAt)
-    {
-        Code = code;
-        HostId = hostId;
-        Type = type;
-        CreatedAt = createdAt;
-    }
-
-    public string Code { get; }
-    public Guid HostId { get; }
-    public GameMatchType Type { get; }
-    public DateTime CreatedAt { get; }
+    public required string Code { get; init; }
+    public required Guid HostId { get; init; }
+    public required GameMatchType Type { get; init; }
+    public required DateTime CreatedAt { get; init; }
     public bool IsFull { get; private set; }
     public DateTime? MatchedAt { get; private set; }
 

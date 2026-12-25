@@ -46,7 +46,13 @@ public class PrivateLobbies : IPrivateLobbies
             RemoveWaitingLobbyLocked(hostId);
 
             code = LobbyCodeGenerator.GenerateUnique(_byCode.ContainsKey);
-            var entry = new PrivateLobbyEntry(code, hostId, type, DateTime.UtcNow);
+            var entry = new PrivateLobbyEntry
+            {
+                Code = code,
+                HostId = hostId,
+                Type = type,
+                CreatedAt = DateTime.UtcNow
+            };
             _byCode[code] = entry;
             _waitingByHost[hostId] = code;
         }

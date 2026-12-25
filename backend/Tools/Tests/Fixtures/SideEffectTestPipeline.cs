@@ -73,7 +73,12 @@ public class SideEffectTestPipeline
             }
 
             sw.Stop();
-            return new BatchExecutionInfo(entry.Id, true, sw.Elapsed, null);
+            return new BatchExecutionInfo
+            {
+                Id = entry.Id,
+                Success = true,
+                Duration = sw.Elapsed
+            };
         }
         catch (Exception ex)
         {
@@ -84,7 +89,13 @@ public class SideEffectTestPipeline
                 entry.RetryCount,
                 options.MaxRetryCount,
                 options.IncrementalRetryDelay);
-            return new BatchExecutionInfo(entry.Id, false, sw.Elapsed, ex.Message);
+            return new BatchExecutionInfo
+            {
+                Id = entry.Id,
+                Success = false,
+                Duration = sw.Elapsed,
+                ErrorMessage = ex.Message
+            };
         }
     }
 
@@ -171,8 +182,13 @@ public record PumpResult(IReadOnlyList<BatchExecutionInfo> Batches)
     public bool AllSucceeded => Batches.All(b => b.Success);
 }
 
-public record BatchExecutionInfo(Guid Id, bool Success, TimeSpan Duration, string? ErrorMessage)
+public record BatchExecutionInfo
 {
+    public required Guid Id { get; init; }
+    public required bool Success { get; init; }
+    public required TimeSpan Duration { get; init; }
+    public string? ErrorMessage { get; init; }
+
     public string? ShortError => ErrorMessage?.Split('\n').FirstOrDefault();
 }
 
@@ -188,27 +204,30 @@ public record DrainResult(IReadOnlyList<BatchExecutionInfo> ExecutionTrace, bool
 
 public static class DrainResultExtensions
 {
-    public static void AssertDrainedSuccessfully(this DrainResult result)
+    extension(DrainResult result)
     {
-        if (!result.ReachedQuiescence)
-            throw new Exception("Drain did not reach quiescence");
+        public void AssertDrainedSuccessfully()
+        {
+            if (!result.ReachedQuiescence)
+                throw new Exception("Drain did not reach quiescence");
 
-        if (!result.AllSucceeded)
-            throw new Exception($"Drain had failures: {FormatTrace(result)}");
-    }
+            if (!result.AllSucceeded)
+                throw new Exception($"Drain had failures: {FormatTrace(result)}");
+        }
 
-    public static void AssertDrainedWithWork(this DrainResult result)
-    {
-        result.AssertDrainedSuccessfully();
+        public void AssertDrainedWithWork()
+        {
+            result.AssertDrainedSuccessfully();
 
-        if (result.TotalTasks == 0)
-            throw new Exception("Drain completed but no work was executed");
-    }
+            if (result.TotalTasks == 0)
+                throw new Exception("Drain completed but no work was executed");
+        }
 
-    public static void AssertAllSucceeded(this DrainResult result)
-    {
-        if (!result.AllSucceeded)
-            throw new Exception($"Not all tasks succeeded: {FormatTrace(result)}");
+        public void AssertAllSucceeded()
+        {
+            if (!result.AllSucceeded)
+                throw new Exception($"Not all tasks succeeded: {FormatTrace(result)}");
+        }
     }
 
     private static string FormatTrace(DrainResult result)
