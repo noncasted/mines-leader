@@ -17,52 +17,52 @@ namespace Shared
         [MemoryPackable]
         public partial class CellTaken : IBoardSnapshotRecord
         {
-            public Position Position { get; init; }
+            public required Position Position { get; init; }
         }
 
         [MemoryPackable]
         public partial class CellFree : IBoardSnapshotRecord
         {
-            public Position Position { get; init; }
+            public required Position Position { get; init; }
         }
 
         [MemoryPackable]
         public partial class Flag : IBoardSnapshotRecord
         {
-            public Position Position { get; init; }
-            public bool IsFlagged { get; init; }
+            public required Position Position { get; init; }
+            public required bool IsFlagged { get; init; }
         }
 
         [MemoryPackable]
         public partial class MinesAround : IBoardSnapshotRecord
         {
-            public Position Position { get; init; }
-            public int Count { get; init; }
+            public required Position Position { get; init; }
+            public required int Count { get; init; }
         }
 
         [MemoryPackable]
         public partial class Explosion : IBoardSnapshotRecord
         {
-            public Position Position { get; init; }
+            public required Position Position { get; init; }
         }
 
         [MemoryPackable]
         public partial class EffectAdded : IBoardSnapshotRecord
         {
-            public Position Position { get; init; }
-            public CellEffectType Type { get; init; }
+            public required Position Position { get; init; }
+            public required CellEffectType Type { get; init; }
 
             [MemoryPackAllowSerialize]
-            public Guid EffectId { get; init; }
+            public required Guid EffectId { get; init; }
         }
 
         [MemoryPackable]
         public partial class EffectRemoved : IBoardSnapshotRecord
         {
-            public Position Position { get; init; }
+            public required Position Position { get; init; }
 
             [MemoryPackAllowSerialize]
-            public Guid EffectId { get; init; }
+            public required Guid EffectId { get; init; }
         }
     }
 

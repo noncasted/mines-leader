@@ -15,16 +15,9 @@ namespace Shared
 
     public sealed class AgentCardInfo
     {
-        public AgentCardInfo(string shape, AgentCardCells cells, string summary)
-        {
-            Shape = shape;
-            Cells = cells;
-            Summary = summary;
-        }
-
-        public string Shape { get; }
-        public AgentCardCells Cells { get; }
-        public string Summary { get; }
+        public required string Shape { get; init; }
+        public required AgentCardCells Cells { get; init; }
+        public required string Summary { get; init; }
     }
 
     /// <summary>
@@ -54,7 +47,12 @@ namespace Shared
             ShapeNone,
         };
 
-        private static readonly AgentCardInfo _unknown = new AgentCardInfo(ShapeNone, AgentCardCells.Any, "Unknown card");
+        private static readonly AgentCardInfo _unknown = new()
+        {
+            Shape = ShapeNone,
+            Cells = AgentCardCells.Any,
+            Summary = "Unknown card"
+        };
         private static readonly Dictionary<CardType, AgentCardInfo> _all = Build();
 
         public static IReadOnlyDictionary<CardType, AgentCardInfo> All => _all;
@@ -208,7 +206,12 @@ namespace Shared
             string summary,
             params CardType[] types)
         {
-            var info = new AgentCardInfo(shape, cells, summary);
+            var info = new AgentCardInfo
+            {
+                Shape = shape,
+                Cells = cells,
+                Summary = summary
+            };
 
             foreach (var type in types)
                 all.Add(type, info);

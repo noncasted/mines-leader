@@ -18,7 +18,7 @@ namespace Shared
         [MemoryPackable]
         public partial class SearchMatch : INetworkContext
         {
-            public GameMatchType Type { get; init; }
+            public required GameMatchType Type { get; init; }
 
             // Chosen by the client for each search: a result of an earlier (cancelled, replaced) search is told apart.
             public Guid RequestId { get; init; }
@@ -36,7 +36,7 @@ namespace Shared
         [MemoryPackable]
         public partial class CreateWithBot : INetworkContext
         {
-            public GameMatchType Type { get; init; }
+            public required GameMatchType Type { get; init; }
             public AgentMatchFixture Fixture { get; init; }
         }
 
@@ -76,11 +76,11 @@ namespace Shared
         [MemoryPackable]
         public partial class LobbyResult : INetworkContext
         {
-            public string ServerUrl { get; init; }
-            public Guid SessionId { get; init; }
+            public required string ServerUrl { get; init; }
+            public required Guid SessionId { get; init; }
 
             // S4: the entry into the session for this user (SharedSessionAuth.Request.Ticket), opaque to the client.
-            public string Ticket { get; init; }
+            public required string Ticket { get; init; }
         }
     }
 

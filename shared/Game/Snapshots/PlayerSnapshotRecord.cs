@@ -32,8 +32,8 @@ namespace Shared
         [MemoryPackable]
         public partial class CardRemove : IMoveSnapshotRecord
         {
-            public Guid PlayerId { get; init; }
-            public Guid CardId { get; init; }
+            public required Guid PlayerId { get; init; }
+            public required Guid CardId { get; init; }
             public bool IsStash { get; init; }
         }
 
@@ -58,25 +58,25 @@ namespace Shared
         [MemoryPackable]
         public partial class MovesUpdate : IMoveSnapshotRecord
         {
-            public Guid PlayerId { get; init; }
-            public int Left { get; init; }
-            public int BaseMax { get; init; }
-            public int ResultMax { get; init; }
-            public bool IsAvailable { get; init; }
+            public required Guid PlayerId { get; init; }
+            public required int Left { get; init; }
+            public required int BaseMax { get; init; }
+            public required int ResultMax { get; init; }
+            public required bool IsAvailable { get; init; }
         }
 
         [MemoryPackable]
         public partial class ModifierUpdate : IMoveSnapshotRecord
         {
-            public Guid PlayerId { get; init; }
+            public required Guid PlayerId { get; init; }
             public DurationalModifierOverview Overview { get; init; } = new();
         }
 
         [MemoryPackable]
         public partial class DeckUpdate : IMoveSnapshotRecord
         {
-            public Guid PlayerId { get; init; }
-            public int Count { get; init; }
+            public required Guid PlayerId { get; init; }
+            public required int Count { get; init; }
         }
 
         /// <summary>
@@ -86,22 +86,22 @@ namespace Shared
         [MemoryPackable]
         public partial class CardsStashed : IMoveSnapshotRecord
         {
-            public Guid PlayerId { get; init; }
+            public required Guid PlayerId { get; init; }
         }
 
         [MemoryPackable]
         public partial class StashUpdate : IMoveSnapshotRecord
         {
-            public Guid PlayerId { get; init; }
-            public int Count { get; init; }
+            public required Guid PlayerId { get; init; }
+            public required int Count { get; init; }
         }
 
         [MemoryPackable]
         public partial class BoardStateUpdate : IMoveSnapshotRecord
         {
-            public Guid PlayerId { get; init; }
-            public int Mines { get; init; }
-            public int Flags { get; init; }
+            public required Guid PlayerId { get; init; }
+            public required int Mines { get; init; }
+            public required int Flags { get; init; }
         }
     }
 }
