@@ -312,6 +312,7 @@
                 progressMarked++;
             }
         }).then((unityInstance) => {
+            window.unityInstance = unityInstance;
             startupTrace.end("Unity instance");
             progressBarFull.style.width = "100%";
         }).catch((message) => {

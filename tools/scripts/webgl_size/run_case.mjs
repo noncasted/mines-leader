@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
 const { launch } = await import(path.join(ROOT, 'tools/framework/tools/scripts/web-bench/stand/cdp.mjs'));
+const { summarizeFrameTimes } = await import(path.join(ROOT, 'tools/framework/tools/scripts/web-bench/stand/metrics.mjs'));
 const { capture } = await import(path.join(ROOT, 'tools/framework/tools/scripts/webgl-cut/capture.mjs'));
 const { decodePng, diffFrames, analyzeFrame } = await import(path.join(ROOT, 'tools/framework/tools/scripts/webgl-cut/visual.mjs'));
 
@@ -272,6 +273,38 @@ function buildPreloadScript(opts) {
             glErrors: [],
             lastCopied: null,
             copiedHistory: [],
+        };
+        // Collect rAF frame-to-frame deltas in a fixed ring buffer (zero per-frame allocs).
+        const FT_CAP = 4096;
+        const ftBuf = new Float64Array(FT_CAP);
+        let ftHead = 0;
+        let ftCount = 0;
+        let ftLast = -1;
+        const origRaf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : null;
+        if (origRaf) {
+            window.requestAnimationFrame = function (cb) {
+                return origRaf(function (t) {
+                    const now = typeof t === 'number' ? t : performance.now();
+                    if (window.__testState.unityReady || window.unityInstance) {
+                        if (ftLast >= 0) {
+                            const delta = now - ftLast;
+                            if (delta > 0) {
+                                ftBuf[ftHead] = delta;
+                                ftHead = (ftHead + 1) % FT_CAP;
+                                if (ftCount < FT_CAP) ftCount++;
+                            }
+                        }
+                        ftLast = now;
+                    }
+                    return cb(t);
+                });
+            };
+        }
+        window.__testState.getFrameTimes = () => {
+            const out = new Array(ftCount);
+            const start = ftCount < FT_CAP ? 0 : ftHead;
+            for (let i = 0; i < ftCount; i++) out[i] = ftBuf[(start + i) % FT_CAP];
+            return out;
         };
         try {
             const origClip = navigator.clipboard;
@@ -1030,8 +1063,10 @@ async function main() {
         const startupSpans = await session.evaluate('window.startupTrace ? window.startupTrace.read() : []');
         fs.writeFileSync(path.join(opts.out, 'startup.json'), JSON.stringify(startupSpans, null, 2) + '\n');
 
-        // Measure WASM heap before teardown.
+        // Measure WASM heap and rAF frame times before teardown.
         const heap = await measureWasmHeap(session);
+        const rawFrameTimes = await session.evaluate('window.__testState?.getFrameTimes ? window.__testState.getFrameTimes() : []');
+        const frameTimes = summarizeFrameTimes(rawFrameTimes);
         const audio = await session.evaluate('window.__testState?.audio || {}');
 
         // Capture end.png before Quit() (Quit destroys the canvas).
@@ -1099,6 +1134,8 @@ async function main() {
             mobile: opts.mobile,
             wasmTotalMB: heap.wasmTotalMB,
             wasmUsedMB: heap.wasmUsedMB,
+            frameP95Ms: frameTimes.p95,
+            frameTimes,
             audio,
             network: {
                 totalRequests: stats.requests.length,

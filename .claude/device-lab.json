@@ -1,4 +1,16 @@
 {
   "host": "minesleader.xyz",
-  "metaHost": "meta.minesleader.xyz"
+  "metaHost": "meta.minesleader.xyz",
+  "perfGate": {
+    "baselineDir": "docs/perf/baselines",
+    "strict": false,
+    "maxHostLoad": 2.0,
+    "maxIqrRatio": 0.15,
+    "thresholds": {
+      "download_kib": { "warnPct": 1.0, "failPct": 3.0, "warnAbs": 25.0, "failAbs": 50.0 },
+      "boot_ms": { "warnPct": 5.0, "failPct": 10.0 },
+      "frame_p95_ms": { "warnPct": 5.0, "failPct": 10.0 },
+      "peak_wasm_heap_mib": { "warnPct": 5.0, "failPct": 10.0 }
+    }
+  }
 }
