@@ -34,14 +34,17 @@ namespace GamePlay.Players
 
     public static class PlayerTurnsExtensions
     {
-        public static bool IsAvailable(this IPlayerTurns turns, IGameContext gameContext)
+        extension(IPlayerTurns turns)
         {
-            return turns.CanSpend(gameContext, 1);
-        }
+            public bool IsAvailable(IGameContext gameContext)
+            {
+                return turns.CanSpend(gameContext, 1);
+            }
 
-        public static bool CanSpend(this IPlayerTurns turns, IGameContext gameContext, int cost)
-        {
-            return gameContext.IsGameStarted && turns.IsTurn.Value == true && turns.Current.Value >= cost;
+            public bool CanSpend(IGameContext gameContext, int cost)
+            {
+                return gameContext.IsGameStarted && turns.IsTurn.Value == true && turns.Current.Value >= cost;
+            }
         }
     }
 }

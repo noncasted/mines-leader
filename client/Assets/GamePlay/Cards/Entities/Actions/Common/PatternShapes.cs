@@ -16,62 +16,62 @@ namespace GamePlay.Cards
         public static LineShape Line(int length, bool horizontal) => new(length, horizontal);
         public static CrossShape Cross(int size) => new(size);
 
-        // The selections add the cells of the shape centred on center to result: the caller owns and clears the
-        // buffer, so aiming allocates nothing per frame.
-        public static void SelectTaken(
-            this IPattenShape shape,
-            IBoard board,
-            Vector2Int center,
-            List<IBoardCell> result)
+        extension(IPattenShape shape)
         {
-            shape.Select(board, center, cell => cell.IsTaken(), result);
-        }
-
-        public static void SelectFree(
-            this IPattenShape shape,
-            IBoard board,
-            Vector2Int center,
-            List<IBoardCell> result)
-        {
-            shape.Select(board, center, cell => cell.IsFree(), result);
-        }
-
-        public static void All(this IPattenShape shape, IBoard board, Vector2Int center, List<IBoardCell> result)
-        {
-            shape.Select(board, center, _ => true, result);
-        }
-
-        public static void Select(
-            this IPattenShape shape,
-            IBoard board,
-            Vector2Int center,
-            Func<IBoardCell, bool> filter,
-            List<IBoardCell> result)
-        {
-            if (center == BoardExtensions.Outside)
-                return;
-
-            var size = shape.Positions.Count;
-            var halfSize = size / 2;
-            var start = center - new Vector2Int(halfSize, halfSize);
-            var cells = board.Cells;
-
-            for (var y = 0; y < size; y++)
+            // The selections add the cells of the shape centred on center to result: the caller owns and clears the
+            // buffer, so aiming allocates nothing per frame.
+            public void SelectTaken(
+                IBoard board,
+                Vector2Int center,
+                List<IBoardCell> result)
             {
-                var row = shape.Positions[y];
+                shape.Select(board, center, cell => cell.IsTaken(), result);
+            }
 
-                for (var x = 0; x < size; x++)
+            public void SelectFree(
+                IBoard board,
+                Vector2Int center,
+                List<IBoardCell> result)
+            {
+                shape.Select(board, center, cell => cell.IsFree(), result);
+            }
+
+            public void All(IBoard board, Vector2Int center, List<IBoardCell> result)
+            {
+                shape.Select(board, center, _ => true, result);
+            }
+
+            public void Select(
+                IBoard board,
+                Vector2Int center,
+                Func<IBoardCell, bool> filter,
+                List<IBoardCell> result)
+            {
+                if (center == BoardExtensions.Outside)
+                    return;
+
+                var size = shape.Positions.Count;
+                var halfSize = size / 2;
+                var start = center - new Vector2Int(halfSize, halfSize);
+                var cells = board.Cells;
+
+                for (var y = 0; y < size; y++)
                 {
-                    if (row[x] == false)
-                        continue;
+                    var row = shape.Positions[y];
 
-                    if (cells.TryGetValue(start + new Vector2Int(x, y), out var cell) == false)
-                        continue;
+                    for (var x = 0; x < size; x++)
+                    {
+                        if (row[x] == false)
+                            continue;
 
-                    if (filter(cell) == false)
-                        continue;
+                        if (cells.TryGetValue(start + new Vector2Int(x, y), out var cell) == false)
+                            continue;
 
-                    result.Add(cell);
+                        if (filter(cell) == false)
+                            continue;
+
+                        result.Add(cell);
+                    }
                 }
             }
         }

@@ -19,28 +19,27 @@ namespace Menu.Common
 {
     public static class MenuScopeExtensions
     {
-        public static async UniTask<ILoadedScope> LoadMenu(
-            this IServiceScopeLoader loader,
-            ILoadedScope parent)
+        extension(IServiceScopeLoader loader)
         {
-            var options = new ScopeLoadOptions(parent, Construct);
+            public async UniTask<ILoadedScope> LoadMenu(ILoadedScope parent)
+            {
+                var options = new ScopeLoadOptions(parent, Construct);
 
-            using var stage = GameProfiler.Stage("Menu");
+                using var stage = GameProfiler.Stage("Menu");
 
-            return await loader.Load(options);
-        }
+                return await loader.Load(options);
+            }
 
-        public static async UniTask<ILoadedScope> LoadMenuMock(
-            this IServiceScopeLoader loader,
-            ILoadedScope parent)
-        {
-            var options = new ScopeLoadOptions(parent, Construct)
-                          .WithRuntimeScene("Menu_Services")
-                          .AsMock();
+            public async UniTask<ILoadedScope> LoadMenuMock(ILoadedScope parent)
+            {
+                var options = new ScopeLoadOptions(parent, Construct)
+                              .WithRuntimeScene("Menu_Services")
+                              .AsMock();
 
-            using var stage = GameProfiler.Stage("Menu mock");
+                using var stage = GameProfiler.Stage("Menu mock");
 
-            return await loader.Load(options);
+                return await loader.Load(options);
+            }
         }
 
         [ContainerScopeParent(typeof(MetaScopeExtensions), nameof(MetaScopeExtensions.Construct))]

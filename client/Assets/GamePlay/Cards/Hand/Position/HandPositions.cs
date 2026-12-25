@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Global.Cameras;
 using Internal;
 using UnityEngine;
@@ -55,71 +56,73 @@ namespace GamePlay.Cards
 
         public void OnUpdate(float delta)
         {
-            UpdateEvaluation();
-            UpdateWeight();
-            UpdatePositions();
-            UpdateRenderOrder();
+            var handles = CollectionsMarshal.AsSpan(_handles);
 
-            void UpdateEvaluation()
+            UpdateEvaluation(handles);
+            UpdateWeight(handles);
+            UpdatePositions(handles);
+            UpdateRenderOrder(handles);
+
+            void UpdateEvaluation(Span<Handle> items)
             {
-                for (var i = 0; i < _handles.Count; i++)
+                for (var i = 0; i < items.Length; i++)
                 {
-                    var handle = _handles[i];
+                    var handle = items[i];
 
-                    if (_handles.Count == 1)
+                    if (items.Length == 1)
                     {
                         handle.Evaluation = 0.5f;
                         continue;
                     }
 
-                    var rawEvaluation = i / (float)(_handles.Count - 1);
+                    var rawEvaluation = i / (float)(items.Length - 1);
                     var evaluation = _options.EvaluationCurve.Evaluate(rawEvaluation);
                     handle.Evaluation = Mathf.Lerp(handle.Evaluation, evaluation, _options.MoveSpeed * delta);
                 }
             }
 
-            void UpdateWeight()
+            void UpdateWeight(Span<Handle> items)
             {
-                foreach (var handle in _handles)
+                foreach (var handle in items)
                     handle.Weight = handle.Evaluation;
 
-                for (var i = 0; i < _handles.Count; i++)
+                for (var i = 0; i < items.Length; i++)
                 {
-                    var startHandle = _handles[i];
+                    var startHandle = items[i];
                     var cardForce = startHandle.Force;
 
                     for (var l = i - 1; l >= 0; l--)
-                        CalculateWeight(l);
+                        CalculateWeight(items, l, i, cardForce);
 
-                    for (var r = i + 1; r < _handles.Count; r++)
-                        CalculateWeight(r);
-
-                    void CalculateWeight(int index)
-                    {
-                        var handle = _handles[index];
-                        var forceEvaluation = _options.ForceCurve.Evaluate(handle.Evaluation);
-                        var resultForce = forceEvaluation * cardForce;
-                        var weight = handle.Weight;
-
-                        if (index < i)
-                            weight -= resultForce;
-                        else
-                            weight += resultForce;
-
-                        handle.Weight = weight;
-                    }
+                    for (var r = i + 1; r < items.Length; r++)
+                        CalculateWeight(items, r, i, cardForce);
                 }
             }
 
-            void UpdatePositions()
+            void CalculateWeight(Span<Handle> items, int index, int sourceIndex, float cardForce)
+            {
+                var handle = items[index];
+                var forceEvaluation = _options.ForceCurve.Evaluate(handle.Evaluation);
+                var resultForce = forceEvaluation * cardForce;
+                var weight = handle.Weight;
+
+                if (index < sourceIndex)
+                    weight -= resultForce;
+                else
+                    weight += resultForce;
+
+                handle.Weight = weight;
+            }
+
+            void UpdatePositions(Span<Handle> items)
             {
                 var center = (Vector2)_center.position;
-                var length = _handles.Count * _options.XSizeCurve.Evaluate(_handles.Count) * _options.CardXSize;
+                var length = items.Length * _options.XSizeCurve.Evaluate(items.Length) * _options.CardXSize;
                 length = Mathf.Min(length, GetMaxLength(center));
 
                 var start = new Vector2(center.x - length / 2f, center.y);
 
-                foreach (var handle in _handles)
+                foreach (var handle in items)
                 {
                     var xEvaluation = _options.XCurve.Evaluate(handle.Weight);
                     var yEvaluation = _options.YCurve.Evaluate(handle.Weight);
@@ -133,10 +136,10 @@ namespace GamePlay.Cards
                 }
             }
 
-            void UpdateRenderOrder()
+            void UpdateRenderOrder(Span<Handle> items)
             {
-                for (var i = 0; i < _handles.Count; i++)
-                    _handles[i].RenderOrder = i;
+                for (var i = 0; i < items.Length; i++)
+                    items[i].RenderOrder = i;
             }
         }
 

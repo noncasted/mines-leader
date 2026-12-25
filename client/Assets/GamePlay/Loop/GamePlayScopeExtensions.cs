@@ -17,27 +17,28 @@ namespace GamePlay.Loop
 {
     public static class GamePlayScopeExtensions
     {
-        public static async UniTask<ILoadedScope> LoadPvp(
-            this IServiceScopeLoader loader,
-            ILoadedScope parent,
-            SharedMatchmaking.MatchResult sessionData)
+        extension(IServiceScopeLoader loader)
         {
-            var options = ScopeLoadOptions.Create(parent, Construct, sessionData)
-                .WithRuntimeScene("Game_Services");
+            public async UniTask<ILoadedScope> LoadPvp(
+                ILoadedScope parent,
+                SharedMatchmaking.MatchResult sessionData)
+            {
+                var options = ScopeLoadOptions.Create(parent, Construct, sessionData)
+                    .WithRuntimeScene("Game_Services");
 
-            return await loader.Load(options);
-        }
+                return await loader.Load(options);
+            }
 
-        public static async UniTask<ILoadedScope> LoadPvPMock(
-            this IServiceScopeLoader loader,
-            ILoadedScope parent,
-            SharedMatchmaking.MatchResult sessionData)
-        {
-            var options = ScopeLoadOptions.Create(parent, Construct, sessionData)
-                .WithRuntimeScene("Game_Services")
-                .AsMock();
+            public async UniTask<ILoadedScope> LoadPvPMock(
+                ILoadedScope parent,
+                SharedMatchmaking.MatchResult sessionData)
+            {
+                var options = ScopeLoadOptions.Create(parent, Construct, sessionData)
+                    .WithRuntimeScene("Game_Services")
+                    .AsMock();
 
-            return await loader.Load(options);
+                return await loader.Load(options);
+            }
         }
 
         [ContainerScopeParent(typeof(MetaScopeExtensions), nameof(MetaScopeExtensions.Construct))]

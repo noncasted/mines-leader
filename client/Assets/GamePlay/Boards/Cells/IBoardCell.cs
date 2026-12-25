@@ -33,23 +33,26 @@ namespace GamePlay.Boards
 
     public static class BoardCellExtensions
     {
-        public static bool IsTaken(this IBoardCell cell)
+        extension(IBoardCell cell)
         {
-            return cell.State.Value.Status == CellStatus.Taken;
-        }
+            public bool IsTaken()
+            {
+                return cell.State.Value.Status == CellStatus.Taken;
+            }
 
-        public static bool IsFree(this IBoardCell cell)
-        {
-            return cell.State.Value.Status == CellStatus.Free;
-        }
+            public bool IsFree()
+            {
+                return cell.State.Value.Status == CellStatus.Free;
+            }
 
-        public static bool HasFlag(this IBoardCell cell)
-        {
-            if (cell.State.Value.Status == CellStatus.Free)
-                return false;
+            public bool HasFlag()
+            {
+                if (cell.State.Value.Status == CellStatus.Free)
+                    return false;
 
-            var state = cell.EnsureTaken();
-            return state.IsFlagged.Value;
+                var state = cell.EnsureTaken();
+                return state.IsFlagged.Value;
+            }
         }
     }
 }

@@ -10,135 +10,131 @@ namespace Meta
     {
         private static readonly ILog _log = Logs.Of(typeof(BackendEndpoints));
 
-        // Queues the player; the result comes later as a MatchResult projection with this requestId.
-        public static UniTask SearchGame(this IMetaBackend backend, GameMatchType type, Guid requestId)
+        extension(IMetaBackend backend)
         {
-            return backend.ExecuteCommand(new SharedMatchmaking.SearchMatch()
+            // Queues the player; the result comes later as a MatchResult projection with this requestId.
+            public UniTask SearchGame(GameMatchType type, Guid requestId)
             {
-                Type = type,
-                RequestId = requestId
-            });
-        }
-
-        public static UniTask CancelSearch(this IMetaBackend backend)
-        {
-            return backend.ExecuteCommand(new SharedMatchmaking.CancelSearch());
-        }
-
-        // The session is created inside the command and comes as its response.
-        public static UniTask<SharedMatchmaking.MatchResult> CreateGame(this IMetaBackend backend)
-        {
-            return backend.Connection.Writer.WriteRequest<SharedMatchmaking.MatchResult>(
-                new SharedMatchmaking.Create());
-        }
-
-        public static UniTask<SharedMatchmaking.MatchResult> CreateGameWithBot(
-            this IMetaBackend backend,
-            GameMatchType type,
-            AgentMatchFixture fixture = null)
-        {
-            return backend.Connection.Writer.WriteRequest<SharedMatchmaking.MatchResult>(
-                new SharedMatchmaking.CreateWithBot()
+                return backend.ExecuteCommand(new SharedMatchmaking.SearchMatch()
                 {
                     Type = type,
-                    Fixture = fixture
+                    RequestId = requestId
                 });
-        }
+            }
 
-        public static UniTask<SharedMatchmaking.LobbyResult> SearchLobby(this IMetaBackend backend)
-        {
-            return backend.Connection.Writer.WriteRequest<SharedMatchmaking.LobbyResult>(
-                new SharedMatchmaking.SearchLobby());
-        }
+            public UniTask CancelSearch()
+            {
+                return backend.ExecuteCommand(new SharedMatchmaking.CancelSearch());
+            }
 
-        public static UniTask<SharedPrivateLobby.CreateResponse> CreatePrivateLobby(
-            this IMetaBackend backend,
-            GameMatchType type)
-        {
-            return backend.Connection.Writer.WriteRequest<SharedPrivateLobby.CreateResponse>(
-                new SharedPrivateLobby.CreateRequest
-                {
-                    Type = type
-                });
-        }
+            // The session is created inside the command and comes as its response.
+            public UniTask<SharedMatchmaking.MatchResult> CreateGame()
+            {
+                return backend.Connection.Writer.WriteRequest<SharedMatchmaking.MatchResult>(
+                    new SharedMatchmaking.Create());
+            }
 
-        public static UniTask CancelPrivateLobby(this IMetaBackend backend)
-        {
-            return backend.ExecuteCommand(new SharedPrivateLobby.CancelRequest());
-        }
+            public UniTask<SharedMatchmaking.MatchResult> CreateGameWithBot(
+                GameMatchType type,
+                AgentMatchFixture fixture = null)
+            {
+                return backend.Connection.Writer.WriteRequest<SharedMatchmaking.MatchResult>(
+                    new SharedMatchmaking.CreateWithBot()
+                    {
+                        Type = type,
+                        Fixture = fixture
+                    });
+            }
 
-        public static UniTask<SharedPrivateLobby.JoinResponse> JoinPrivateLobby(
-            this IMetaBackend backend,
-            string code)
-        {
-            return backend.Connection.Writer.WriteRequest<SharedPrivateLobby.JoinResponse>(
-                new SharedPrivateLobby.JoinRequest
-                {
-                    Code = code
-                });
-        }
+            public UniTask<SharedMatchmaking.LobbyResult> SearchLobby()
+            {
+                return backend.Connection.Writer.WriteRequest<SharedMatchmaking.LobbyResult>(
+                    new SharedMatchmaking.SearchLobby());
+            }
 
-        public static UniTask<SharedBackendUser.MatchHistoryResponse> GetMatchHistory(
-            this IMetaBackend backend,
-            int count)
-        {
-            return backend.Connection.Writer.WriteRequest<SharedBackendUser.MatchHistoryResponse>(
-                new SharedBackendUser.MatchHistoryRequest { Count = count });
-        }
+            public UniTask<SharedPrivateLobby.CreateResponse> CreatePrivateLobby(
+                GameMatchType type)
+            {
+                return backend.Connection.Writer.WriteRequest<SharedPrivateLobby.CreateResponse>(
+                    new SharedPrivateLobby.CreateRequest
+                    {
+                        Type = type
+                    });
+            }
 
-        public static UniTask<SharedBackendUser.MatchDetailsResponse> GetMatchDetails(
-            this IMetaBackend backend,
-            Guid matchId)
-        {
-            return backend.Connection.Writer.WriteRequest<SharedBackendUser.MatchDetailsResponse>(
-                new SharedBackendUser.MatchDetailsRequest { MatchId = matchId });
-        }
+            public UniTask CancelPrivateLobby()
+            {
+                return backend.ExecuteCommand(new SharedPrivateLobby.CancelRequest());
+            }
 
-        public static UniTask<SharedBackendUser.AchievementRewardOptionsResponse> GetAchievementRewardOptions(
-            this IMetaBackend backend,
-            InGameAchievementType type,
-            int tier)
-        {
-            return backend.Connection.Writer.WriteRequest<SharedBackendUser.AchievementRewardOptionsResponse>(
-                new SharedBackendUser.AchievementRewardOptionsRequest
-                {
-                    Type = type,
-                    Tier = tier
-                });
-        }
+            public UniTask<SharedPrivateLobby.JoinResponse> JoinPrivateLobby(
+                string code)
+            {
+                return backend.Connection.Writer.WriteRequest<SharedPrivateLobby.JoinResponse>(
+                    new SharedPrivateLobby.JoinRequest
+                    {
+                        Code = code
+                    });
+            }
 
-        public static async UniTask<bool> ClaimAchievementReward(
-            this IMetaBackend backend,
-            InGameAchievementType type,
-            int tier,
-            CardType card)
-        {
-            var response = await backend.Connection.Writer.WriteRequest<EmptyResponse>(
-                new SharedBackendUser.ClaimAchievementRewardRequest
-                {
-                    Type = type,
-                    Tier = tier,
-                    Card = card
-                });
+            public UniTask<SharedBackendUser.MatchHistoryResponse> GetMatchHistory(
+                int count)
+            {
+                return backend.Connection.Writer.WriteRequest<SharedBackendUser.MatchHistoryResponse>(
+                    new SharedBackendUser.MatchHistoryRequest { Count = count });
+            }
 
-            // A reward the rules refuse is EmptyResponse.Fail; a failed command throws (IConnectionWriter.WriteRequest).
-            if (response.HasError == true)
-                _log.Error("Claim achievement reward failed: {Message}", response.Message);
+            public UniTask<SharedBackendUser.MatchDetailsResponse> GetMatchDetails(
+                Guid matchId)
+            {
+                return backend.Connection.Writer.WriteRequest<SharedBackendUser.MatchDetailsResponse>(
+                    new SharedBackendUser.MatchDetailsRequest { MatchId = matchId });
+            }
 
-            return response.HasError == false;
-        }
+            public UniTask<SharedBackendUser.AchievementRewardOptionsResponse> GetAchievementRewardOptions(
+                InGameAchievementType type,
+                int tier)
+            {
+                return backend.Connection.Writer.WriteRequest<SharedBackendUser.AchievementRewardOptionsResponse>(
+                    new SharedBackendUser.AchievementRewardOptionsRequest
+                    {
+                        Type = type,
+                        Tier = tier
+                    });
+            }
 
-        // Throws when the command fails on the server (NetworkRequestException), on a timeout or a lost connection
-        // (see IConnectionWriter.WriteRequest), and on a refusal (EmptyResponse.Fail): the caller must not go on
-        // waiting for a result the server will not send.
-        public static async UniTask ExecuteCommand<TRequest>(this IMetaBackend backend, TRequest request)
-            where TRequest : INetworkContext
-        {
-            var response = await backend.Connection.Writer.WriteRequest<EmptyResponse>(request);
+            public async UniTask<bool> ClaimAchievementReward(
+                InGameAchievementType type,
+                int tier,
+                CardType card)
+            {
+                var response = await backend.Connection.Writer.WriteRequest<EmptyResponse>(
+                    new SharedBackendUser.ClaimAchievementRewardRequest
+                    {
+                        Type = type,
+                        Tier = tier,
+                        Card = card
+                    });
 
-            if (response.HasError == true)
-                throw new InvalidOperationException(
-                    $"Request {ErrorResponse.Describe(request)} is refused by the server: {response.Message}");
+                // A reward the rules refuse is EmptyResponse.Fail; a failed command throws (IConnectionWriter.WriteRequest).
+                if (response.HasError == true)
+                    _log.Error("Claim achievement reward failed: {Message}", response.Message);
+
+                return response.HasError == false;
+            }
+
+            // Throws when the command fails on the server (NetworkRequestException), on a timeout or a lost connection
+            // (see IConnectionWriter.WriteRequest), and on a refusal (EmptyResponse.Fail): the caller must not go on
+            // waiting for a result the server will not send.
+            public async UniTask ExecuteCommand<TRequest>(TRequest request)
+                where TRequest : INetworkContext
+            {
+                var response = await backend.Connection.Writer.WriteRequest<EmptyResponse>(request);
+
+                if (response.HasError == true)
+                    throw new InvalidOperationException(
+                        $"Request {ErrorResponse.Describe(request)} is refused by the server: {response.Message}");
+            }
         }
     }
 }

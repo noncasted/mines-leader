@@ -48,30 +48,53 @@ namespace Meta
         {
             code = string.Empty;
 
-            var fragmentIndex = input.IndexOf('#');
-            var withoutFragment = fragmentIndex >= 0 ? input.Substring(0, fragmentIndex) : input;
+            var span = input.AsSpan();
+            var fragmentIndex = span.IndexOf('#');
 
-            var queryIndex = withoutFragment.IndexOf('?');
-            var query = queryIndex >= 0 ? withoutFragment.Substring(queryIndex + 1) : withoutFragment;
+            if (fragmentIndex >= 0)
+                span = span[..fragmentIndex];
 
-            if (string.IsNullOrEmpty(query) == true)
+            var queryIndex = span.IndexOf('?');
+
+            if (queryIndex >= 0)
+                span = span[(queryIndex + 1)..];
+
+            if (span.IsEmpty)
                 return false;
 
-            var pairs = query.Split('&');
-
-            foreach (var pair in pairs)
+            while (span.IsEmpty == false)
             {
+                var ampIndex = span.IndexOf('&');
+                ReadOnlySpan<char> pair;
+
+                if (ampIndex >= 0)
+                {
+                    pair = span[..ampIndex];
+                    span = span[(ampIndex + 1)..];
+                }
+                else
+                {
+                    pair = span;
+                    span = ReadOnlySpan<char>.Empty;
+                }
+
                 var eqIndex = pair.IndexOf('=');
 
                 if (eqIndex <= 0)
                     continue;
 
-                var key = Uri.UnescapeDataString(pair.Substring(0, eqIndex)).Trim();
+                var keySpan = pair[..eqIndex].Trim();
+                var keyMatches = keySpan.IndexOf('%') >= 0
+                    ? string.Equals(Uri.UnescapeDataString(keySpan.ToString()).Trim(), QueryParameter, StringComparison.OrdinalIgnoreCase)
+                    : keySpan.Equals(QueryParameter.AsSpan(), StringComparison.OrdinalIgnoreCase);
 
-                if (string.Equals(key, QueryParameter, StringComparison.OrdinalIgnoreCase) == false)
+                if (keyMatches == false)
                     continue;
 
-                var rawValue = Uri.UnescapeDataString(pair.Substring(eqIndex + 1));
+                var valueSpan = pair[(eqIndex + 1)..];
+                var rawValue = valueSpan.IndexOf('%') >= 0
+                    ? Uri.UnescapeDataString(valueSpan.ToString())
+                    : valueSpan.ToString();
                 var normalized = LobbyCode.Normalize(rawValue);
 
                 if (LobbyCode.IsValid(normalized) == true)
@@ -86,17 +109,18 @@ namespace Meta
 
         private static string StripQueryAndFragment(string url)
         {
-            var queryIndex = url.IndexOf('?');
+            var span = url.AsSpan();
+            var queryIndex = span.IndexOf('?');
 
             if (queryIndex >= 0)
-                url = url.Substring(0, queryIndex);
+                span = span[..queryIndex];
 
-            var fragmentIndex = url.IndexOf('#');
+            var fragmentIndex = span.IndexOf('#');
 
             if (fragmentIndex >= 0)
-                url = url.Substring(0, fragmentIndex);
+                span = span[..fragmentIndex];
 
-            return url;
+            return span.Length == url.Length ? url : span.ToString();
         }
     }
 }
