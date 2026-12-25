@@ -289,7 +289,7 @@ export function buildPlan(_platform, mode, _ctx) {
             extraArgs: ['--meta-proxy', DEFAULT_CLUSTER_META, '--wait-menu-ready', '--settle-ms', '2000'],
             actions: [
                 // Select Tutorial mode card (right card) -> click Play
-                { op: 'click', x: 0.70, y: 0.40, wait: 400 },
+                { op: 'click', x: 0.78, y: 0.40, wait: 400 },
                 { op: 'click', x: 0.50, y: 0.71, wait: 7000 },
                 { op: 'shot', name: 's1_opening', changeFrom: 'start', minRatio: 0.40 },
                 // Step 1/8 Opening: wrong cell -> retry hint, then click Opening(4,4) -> TutorialTurns
@@ -428,7 +428,7 @@ export function buildPlan(_platform, mode, _ctx) {
             extraArgs: ['--meta-proxy', DEFAULT_CLUSTER_META, '--wait-menu-ready', '--settle-ms', '2000'],
             actions: [
                 // Enter Tutorial -> advance through Opening -> Exit early mid-lesson
-                { op: 'click', x: 0.70, y: 0.40, wait: 400 },
+                { op: 'click', x: 0.78, y: 0.40, wait: 400 },
                 { op: 'click', x: 0.50, y: 0.71, wait: 7000 },
                 { op: 'shot', name: 'first_entry', changeFrom: 'start', minRatio: 0.40 },
                 { op: 'click', x: 0.6719, y: 0.5819, wait: 1200 },
@@ -440,7 +440,7 @@ export function buildPlan(_platform, mode, _ctx) {
                 { op: 'click', x: 0.06, y: 0.065, wait: 3000 },
                 { op: 'shot', name: 'exited_early', changeFrom: 'mid_lesson', minRatio: 0.40 },
                 // Re-enter Tutorial -> verify clean reset (board closed again, step 1/8)
-                { op: 'click', x: 0.70, y: 0.40, wait: 400 },
+                { op: 'click', x: 0.78, y: 0.40, wait: 400 },
                 { op: 'click', x: 0.50, y: 0.71, wait: 7000 },
                 {
                     op: 'shot',

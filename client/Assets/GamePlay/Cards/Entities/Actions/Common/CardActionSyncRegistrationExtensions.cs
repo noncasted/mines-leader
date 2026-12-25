@@ -112,6 +112,7 @@ namespace GamePlay.Cards
             builder.AddCardActionSyncResolver<CardMirrorMatchAction.Snapshot, CardActionSnapshot.MirrorMatch>();
             builder.Injectable<DimensionRiftView>();
             builder.AddCardActionSyncResolver<CardDimensionRiftAction.Snapshot, CardActionSnapshot.DimensionRift>();
+            builder.Injectable<CardSlamDustView>();
         }
     }
 }
