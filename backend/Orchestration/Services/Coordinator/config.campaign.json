@@ -1,0 +1,590 @@
+{
+  "$type": "Shared.CampaignConfigOptions, Shared",
+  "Stages": {
+    "$type": "System.Collections.Generic.List`1[[Shared.CampaignStageConfig, Shared]], System.Private.CoreLib",
+    "$values": [
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 1,
+        "Act": 1,
+        "PortraitKey": "bruno",
+        "OpponentName": "Bruno the Simple",
+        "Archetype": "Tavern Brawler",
+        "FreedHint": "Cannot remember how many nights he sat at this table.",
+        "BotProfile": 0,
+        "OpponentHealth": 3,
+        "IsBoss": false,
+        "CutsceneAfterId": 0,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            200,
+            2600,
+            3100,
+            1100,
+            2700,
+            3200
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            200,
+            2600,
+            3100
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": []
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 2,
+        "Act": 1,
+        "PortraitKey": "luca",
+        "OpponentName": "Luca the Trickster",
+        "Archetype": "Coin Gambler",
+        "FreedHint": "Winks and slips three freed cards out of his sleeve.",
+        "BotProfile": 0,
+        "OpponentHealth": 3,
+        "IsBoss": false,
+        "CutsceneAfterId": 0,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            2900,
+            3600,
+            4900,
+            3700,
+            4500,
+            2600
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            2900,
+            3600,
+            4900
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            1200,
+            2400,
+            2600,
+            3600,
+            2700,
+            3100
+          ]
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 3,
+        "Act": 1,
+        "PortraitKey": "wulf",
+        "OpponentName": "Wulf the Woodsman",
+        "Archetype": "Mine Tracker",
+        "FreedHint": "Nods toward the staircase - the trail leads upstairs.",
+        "BotProfile": 0,
+        "OpponentHealth": 3,
+        "IsBoss": false,
+        "CutsceneAfterId": 0,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            1200,
+            2400,
+            200,
+            400,
+            100,
+            2700
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            1200,
+            2400,
+            100
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": []
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 4,
+        "Act": 1,
+        "PortraitKey": "gryz",
+        "OpponentName": "Gryz the Hoarder",
+        "Archetype": "Scrap Goblin",
+        "FreedHint": "Holds up torn blank card scraps swept from under the tables.",
+        "BotProfile": 1,
+        "OpponentHealth": 3,
+        "IsBoss": false,
+        "CutsceneAfterId": 0,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            2000,
+            3500,
+            5000,
+            3200,
+            500,
+            3000
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            2000,
+            3500,
+            3200
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            3200,
+            1100,
+            2000,
+            3500,
+            5000,
+            2500
+          ]
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 5,
+        "Act": 1,
+        "PortraitKey": "gorn",
+        "OpponentName": "Blacksmith Gorn",
+        "Archetype": "Act I Boss - Iron Guard",
+        "FreedHint": "Shakes off the purple haze and warns that the door is sealed.",
+        "BotProfile": 1,
+        "OpponentHealth": 4,
+        "IsBoss": true,
+        "CutsceneAfterId": 2,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            100,
+            300,
+            3900,
+            3200,
+            3300,
+            800
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            100,
+            3900,
+            3200
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": []
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 6,
+        "Act": 2,
+        "PortraitKey": "mara",
+        "OpponentName": "Mara the Herbalist",
+        "Archetype": "Fog Alchemist",
+        "FreedHint": "Pours out her sleeping brew and breaks free of the spell.",
+        "BotProfile": 1,
+        "OpponentHealth": 3,
+        "IsBoss": false,
+        "CutsceneAfterId": 0,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            1000,
+            4600,
+            1900,
+            1100,
+            2500,
+            3000
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            1000,
+            4600,
+            1100
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": []
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 7,
+        "Act": 2,
+        "PortraitKey": "vex",
+        "OpponentName": "Vex the Sparkmage",
+        "Archetype": "Arcane Conduit",
+        "FreedHint": "His arcs shift from cursed violet back to clear blue.",
+        "BotProfile": 1,
+        "OpponentHealth": 3,
+        "IsBoss": false,
+        "CutsceneAfterId": 0,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            600,
+            1800,
+            4800,
+            2700,
+            3300,
+            200
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            600,
+            1800,
+            4800
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            600,
+            100,
+            3900,
+            1800,
+            3300,
+            4800
+          ]
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 8,
+        "Act": 2,
+        "PortraitKey": "widow",
+        "OpponentName": "Frost Widow",
+        "Archetype": "Ice Witch",
+        "FreedHint": "The frost fades, revealing how long the upper hall stayed silent.",
+        "BotProfile": 1,
+        "OpponentHealth": 3,
+        "IsBoss": false,
+        "CutsceneAfterId": 0,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            4700,
+            4000,
+            2200,
+            2400,
+            3200,
+            1000
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            4700,
+            4000,
+            2200
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": []
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 9,
+        "Act": 2,
+        "PortraitKey": "vesper",
+        "OpponentName": "Vesper the Shade",
+        "Archetype": "Deck Thief",
+        "FreedHint": "Lifted three captive cards straight from the Judge's belt.",
+        "BotProfile": 2,
+        "OpponentHealth": 3,
+        "IsBoss": false,
+        "CutsceneAfterId": 0,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            5100,
+            5200,
+            900,
+            2100,
+            800,
+            3600
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            5100,
+            5200,
+            900
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            1000,
+            4700,
+            5100,
+            5200,
+            900,
+            2200
+          ]
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 10,
+        "Act": 2,
+        "PortraitKey": "kald",
+        "OpponentName": "Judge Kald",
+        "Archetype": "Act II Boss - Iron Warden",
+        "FreedHint": "Drops a cracked card bearing the Mentor's own portrait.",
+        "BotProfile": 2,
+        "OpponentHealth": 4,
+        "IsBoss": true,
+        "CutsceneAfterId": 3,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            3400,
+            2200,
+            1400,
+            2500,
+            3200,
+            100
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            3400,
+            2200,
+            1400
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": []
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 11,
+        "Act": 3,
+        "PortraitKey": "zola",
+        "OpponentName": "Zola the Bomber",
+        "Archetype": "Cursed Pyromancer",
+        "FreedHint": "Tried to blast the walls down to escape - now cheers you on.",
+        "BotProfile": 2,
+        "OpponentHealth": 4,
+        "IsBoss": false,
+        "CutsceneAfterId": 0,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            4400,
+            4300,
+            700,
+            4500,
+            100,
+            2600
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            4400,
+            4300,
+            700
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": []
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 12,
+        "Act": 3,
+        "PortraitKey": "mort",
+        "OpponentName": "Mort the Gravedigger",
+        "Archetype": "Keeper of Lost Cards",
+        "FreedHint": "Unseals three forgotten relics from the Innkeeper's discard pile.",
+        "BotProfile": 2,
+        "OpponentHealth": 4,
+        "IsBoss": false,
+        "CutsceneAfterId": 0,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            500,
+            2800,
+            5300,
+            1100,
+            2000,
+            1400
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            500,
+            2800,
+            5300
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            4400,
+            4300,
+            700,
+            500,
+            2800,
+            5300
+          ]
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 13,
+        "Act": 3,
+        "PortraitKey": "orin",
+        "OpponentName": "Orin the Weaver",
+        "Archetype": "Blind Stargazer",
+        "FreedHint": "Foresaw the final duel and points toward the sanctum altar.",
+        "BotProfile": 2,
+        "OpponentHealth": 4,
+        "IsBoss": false,
+        "CutsceneAfterId": 0,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            5500,
+            1700,
+            4100,
+            4200,
+            600,
+            3000
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            5500,
+            1700,
+            4100
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": []
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 14,
+        "Act": 3,
+        "PortraitKey": "mirror",
+        "OpponentName": "Your Mirror",
+        "Archetype": "Shadow Double",
+        "FreedHint": "Breaking your card-bound twin shatters the Innkeeper's snare.",
+        "BotProfile": 2,
+        "OpponentHealth": 4,
+        "IsBoss": false,
+        "CutsceneAfterId": 0,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            5400,
+            2100,
+            5100,
+            5200,
+            1000,
+            3200
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            5400,
+            2100,
+            5100
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            5500,
+            1700,
+            5400,
+            4100,
+            3400,
+            1400
+          ]
+        }
+      },
+      {
+        "$type": "Shared.CampaignStageConfig, Shared",
+        "Id": 15,
+        "Act": 3,
+        "PortraitKey": "innkeeper",
+        "OpponentName": "The Innkeeper",
+        "Archetype": "Final Boss - Deck Master",
+        "FreedHint": "His cursed deck shatters in golden light, freeing every prisoner.",
+        "BotProfile": 2,
+        "OpponentHealth": 5,
+        "IsBoss": true,
+        "CutsceneAfterId": 4,
+        "Deck": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            1700,
+            5500,
+            5300,
+            4800,
+            2200,
+            110
+          ]
+        },
+        "HighlightCards": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": [
+            1700,
+            5500,
+            5300
+          ]
+        },
+        "RewardPool": {
+          "$type": "System.Collections.Generic.List`1[[Shared.CardType, Shared]], System.Private.CoreLib",
+          "$values": []
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,164 @@
+@using System.Globalization
+@using System.Reflection
+@using System.Text.RegularExpressions
+<div class="flex flex-col gap-2 mb-3">
+    @foreach (var field in _fields)
+    {
+        var propName = field.Property.Name;
+        <PayloadFormField @key="propName"
+                          Label="@field.DisplayName"
+                          Value="@_values[propName]"
+                          InputType="@GetInputType(field.Property.PropertyType)"
+                          OnChanged="@(val => OnValueChanged(propName, val))" />
+    }
+</div>
+
+@code {
+    [Parameter] public required object Payload { get; set; }
+    [Parameter] public required EventCallback<object> PayloadChanged { get; set; }
+
+    [Inject] private ToastService ToastService { get; set; } = null!;
+
+    private readonly Dictionary<string, string> _values = new();
+
+    private EditableProperty[] _fields = [];
+    private object? _boundPayload;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(_boundPayload, Payload))
+            return;
+
+        _boundPayload = Payload;
+        _values.Clear();
+
+        var fields = new List<EditableProperty>();
+
+        foreach (var prop in Payload.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (prop.GetIndexParameters().Length > 0 || !IsSupportedType(prop.PropertyType))
+                continue;
+
+            var backingField = prop.CanWrite
+                ? null
+                : Payload.GetType().GetField($"<{prop.Name}>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance);
+
+            if (!prop.CanWrite && backingField == null)
+                continue;
+
+            fields.Add(new EditableProperty(prop, backingField, FormatPropertyName(prop.Name)));
+            var value = prop.GetValue(Payload);
+            _values[prop.Name] = value?.ToString() ?? string.Empty;
+        }
+
+        _fields = fields.ToArray();
+    }
+
+    private async Task OnValueChanged(string propName, string newValue)
+    {
+        _values[propName] = newValue;
+        await ApplyChanges();
+    }
+
+    private async Task ApplyChanges()
+    {
+        try
+        {
+            var pending = new List<(EditableProperty Field, object? Value)>(_fields.Length);
+
+            foreach (var field in _fields)
+            {
+                if (!_values.TryGetValue(field.Property.Name, out var raw))
+                    continue;
+
+                if (TryConvert(raw, field.Property.PropertyType, out var converted))
+                    pending.Add((field, converted));
+            }
+
+            // Mutate Payload only after every field parsed cleanly.
+            foreach (var (field, value) in pending)
+            {
+                if (field.Property.CanWrite)
+                    field.Property.SetValue(Payload, value);
+                else
+                    field.BackingField!.SetValue(Payload, value);
+            }
+
+            await PayloadChanged.InvokeAsync(Payload);
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException or ArgumentException)
+        {
+            // A value typed by hand that does not fit its field: the user is told, the payload keeps its last valid value.
+            ToastService.Error($"[PayloadForm] Invalid value: {ex.Message}", "Error");
+        }
+    }
+
+    private static bool TryConvert(string raw, Type propertyType, out object? value)
+    {
+        if (propertyType == typeof(string))
+        {
+            value = raw;
+            return true;
+        }
+
+        var underlying = Nullable.GetUnderlyingType(propertyType);
+
+        if (string.IsNullOrEmpty(raw))
+        {
+            if (underlying != null)
+            {
+                value = null;
+                return true;
+            }
+
+            value = null;
+            return false;
+        }
+
+        var targetType = underlying ?? propertyType;
+
+        if (targetType == typeof(Guid))
+        {
+            value = Guid.Parse(raw);
+            return true;
+        }
+
+        if (targetType.IsEnum)
+        {
+            value = Enum.Parse(targetType, raw, ignoreCase: true);
+            return true;
+        }
+
+        value = Convert.ChangeType(raw, targetType, CultureInfo.InvariantCulture);
+        return true;
+    }
+
+    private static bool IsSupportedType(Type propertyType)
+    {
+        var type = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
+
+        return type == typeof(string) ||
+               type == typeof(decimal) ||
+               type == typeof(Guid) ||
+               type.IsPrimitive ||
+               type.IsEnum;
+    }
+
+    private static InputType GetInputType(Type propertyType)
+    {
+        var type = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
+
+        return type == typeof(int) || type == typeof(long) ||
+               type == typeof(float) || type == typeof(double) ||
+               type == typeof(decimal)
+            ? InputType.Number
+            : InputType.Text;
+    }
+
+    private static string FormatPropertyName(string name)
+    {
+        return Regex.Replace(name, "([A-Z])", " $1").Trim();
+    }
+
+    private sealed record EditableProperty(PropertyInfo Property, FieldInfo? BackingField, string DisplayName);
+}
