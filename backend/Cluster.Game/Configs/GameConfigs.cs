@@ -36,6 +36,9 @@ public static class GameConfigsExtensions
         builder.AddAddressableState<PlayerConfigState>()
                .As<IPlayerConfig>();
 
+        builder.AddAddressableState<CampaignConfigState>()
+               .As<ICampaignConfig>();
+
         return builder;
     }
 }
@@ -53,6 +56,7 @@ public class GameConfigsSetup : ICoordinatorSetupCompleted
         IInGameAchievementConfig achievements,
         IUserDeckConfig userDeck,
         IPlayerConfig player,
+        ICampaignConfig campaign,
         ILogger<GameConfigsSetup> logger)
     {
         _environment = environment;
@@ -64,6 +68,7 @@ public class GameConfigsSetup : ICoordinatorSetupCompleted
         _achievements = achievements;
         _userDeck = userDeck;
         _player = player;
+        _campaign = campaign;
         _logger = logger;
     }
 
@@ -76,6 +81,7 @@ public class GameConfigsSetup : ICoordinatorSetupCompleted
     private readonly IInGameAchievementConfig _achievements;
     private readonly IUserDeckConfig _userDeck;
     private readonly IPlayerConfig _player;
+    private readonly ICampaignConfig _campaign;
     private readonly ILogger<GameConfigsSetup> _logger;
 
     public async Task OnCoordinatorSetupCompleted(IReadOnlyLifetime lifetime)
@@ -88,5 +94,6 @@ public class GameConfigsSetup : ICoordinatorSetupCompleted
         await ConfigsInitializer.Init(_environment, "config.achievements", _achievements, _logger);
         await ConfigsInitializer.Init(_environment, "config.userDeck", _userDeck, _logger);
         await ConfigsInitializer.Init(_environment, "config.player", _player, _logger);
+        await ConfigsInitializer.Init(_environment, "config.campaign", _campaign, _logger);
     }
 }

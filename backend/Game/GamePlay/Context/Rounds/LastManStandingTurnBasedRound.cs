@@ -68,10 +68,14 @@ public class LastManStandingTurnBasedRound : Service, IGameRound
         _snapshots.SendChecked("round:init", snapshot => {
             foreach (var player in _gameContext.Players)
             {
+                var health = player.User.IsBot && _matchOptions.Campaign != null
+                    ? _matchOptions.Campaign.OpponentHealth
+                    : ModeOptions.PlayerHealth;
+
                 PlayerBaseBuffs.Grant(
                     player,
                     snapshot,
-                    health: ModeOptions.PlayerHealth,
+                    health: health,
                     moves: ModeOptions.PlayerMoves,
                     mana: ModeOptions.PlayerStartMana);
             }

@@ -26,6 +26,18 @@ public class MatchPayloads
 
             // S4: the meta id of the human player the session reserves its place for.
             [Id(3)] public required Guid Participant { get; init; }
+
+            [Id(4)] public bool IsRanked { get; init; } = true;
+            [Id(5)] public CampaignPayload? Campaign { get; init; }
+        }
+
+        [GenerateSerializer]
+        public class CampaignPayload
+        {
+            [Id(0)] public int StageId { get; init; }
+            [Id(1)] public BotProfile BotProfile { get; init; }
+            [Id(2)] public int OpponentHealth { get; init; }
+            [Id(3)] public string OpponentName { get; init; } = string.Empty;
         }
 
         [GenerateSerializer]

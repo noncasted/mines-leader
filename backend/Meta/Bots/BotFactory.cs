@@ -16,6 +16,11 @@ public interface IBotFactory
     /// would not reach bots created at cluster start.
     /// </summary>
     Task AssignDeck(Guid botId);
+
+    /// <summary>
+    /// Assigns an explicit deck (e.g. a campaign rival's 6-card deck) and optional display name to the bot.
+    /// </summary>
+    Task AssignDeck(Guid botId, IReadOnlyList<CardType> cards, string? name = null);
 }
 
 public class BotFactory : IBotFactory
@@ -57,6 +62,37 @@ public class BotFactory : IBotFactory
     public Task AssignDeck(Guid botId)
     {
         return _orleans.Transactions.RunOrThrow(() => AssignDeckInTransaction(botId));
+    }
+
+    public Task AssignDeck(Guid botId, IReadOnlyList<CardType> cards, string? name = null)
+    {
+        return _orleans.Transactions.RunOrThrow(() => AssignExplicitDeckInTransaction(botId, cards, name));
+    }
+
+    private async Task AssignExplicitDeckInTransaction(Guid botId, IReadOnlyList<CardType> cards, string? name)
+    {
+        var handle = _orleans.CreateUserHandle(botId);
+        var deckSize = DeckOptions.DeckSize;
+        var selectedCards = new List<CardType>(cards);
+
+        while (selectedCards.Count > deckSize)
+            selectedCards.RemoveAt(selectedCards.Count - 1);
+        while (selectedCards.Count < deckSize)
+            selectedCards.Add(CardType.Dud);
+
+        if (string.IsNullOrWhiteSpace(name) == false)
+            await handle.Entity.SetName(name);
+
+        foreach (var card in selectedCards.Distinct())
+        {
+            if (await handle.Cards.HasCard(card) == false)
+                await handle.Cards.AddCard(card);
+        }
+
+        await handle.Deck.Update(0, selectedCards);
+
+        _logger.LogInformation("[Bot] Campaign deck assigned | Bot={BotId} Name={Name} Cards=[{Cards}]",
+            botId, name ?? "unchanged", string.Join(", ", selectedCards.Where(c => c != CardType.Dud)));
     }
 
     private async Task AssignDeckInTransaction(Guid botId)

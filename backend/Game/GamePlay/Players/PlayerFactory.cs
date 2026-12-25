@@ -17,16 +17,19 @@ public class PlayerFactory : IPlayerFactory
     public PlayerFactory(
         IOrleans orleans,
         IEntityFactory entityFactory,
-        IOptions<BoardOptions> boardOptions)
+        IOptions<BoardOptions> boardOptions,
+        MatchCreateOptions matchOptions)
     {
         _orleans = orleans;
         _entityFactory = entityFactory;
         _boardOptions = boardOptions;
+        _matchOptions = matchOptions;
     }
 
     private readonly IOrleans _orleans;
     private readonly IEntityFactory _entityFactory;
     private readonly IOptions<BoardOptions> _boardOptions;
+    private readonly MatchCreateOptions _matchOptions;
 
     public async Task<IPlayer> Create(IUser user)
     {
@@ -35,9 +38,13 @@ public class PlayerFactory : IPlayerFactory
 
         var entityBuilder = _entityFactory.Create(user.Seat);
 
+        var playerName = user.IsBot && _matchOptions.Campaign != null
+            ? _matchOptions.Campaign.OpponentName
+            : $"User_{user.Index}";
+
         entityBuilder.WithPayload(new PlayerCreatePayload()
         {
-            Name = $"User_{user.Index}",
+            Name = playerName,
             Id = user.Id,
             SelectedCharacter = CharacterType.BIBA
         });

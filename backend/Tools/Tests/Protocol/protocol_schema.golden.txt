@@ -1,4 +1,5 @@
 enum Shared.BotProfile System.Int32 Easy=0,Medium=1,Hard=2
+enum Shared.CampaignAct System.Int32 TavernHall=1,UpperHall=2,CursedHall=3
 enum Shared.CardGroup System.Int32 Scout=100,Defense=200,Attack=300,Buff=400,Debuff=500
 enum Shared.CardType System.Int32 Trebuchet=100,Trebuchet_Max=110,Bloodhound=200,Bloodhound_Max=210,TrebuchetAimer=300,TrebuchetAimer_Max=310,ErosionDozer=400,ErosionDozer_Max=410,Gravedigger=500,ZipZap=600,ZipZap_Max=610,OpponentBomb=700,OpponentFlagErase=800,OpponentFlagErase_Max=810,OpponentFlagReshuffle=900,OpponentFlagReshuffle_Max=910,Smoke=1000,Smoke_Max=1010,Medic=1100,MinefieldScout=1200,MinefieldScout_Max=1210,Siphon=1400,ChainReaction=1700,Overclock=1800,FogOfWar=1900,FogOfWar_Max=1910,Scavenger=2000,HandScramble=2100,Lockdown=2200,Sonar=2400,Purge=2500,Adrenaline=2600,ManaSurge=2700,BloodPact=2800,CoinToss=2900,ManaFountain=3000,Focus=3100,Shield=3200,PowerSurge=3300,Embargo=3400,Recycler=3500,MysticDraw=3600,DoubleOrNothing=3700,GamblersRuin=3800,Excavator=3900,Excavator_Max=3910,ThermalVision=4000,ThermalVision_Max=4010,ChaosDiamond=4100,ChaosScout=4200,MineCluster=4300,MineCluster_Max=4310,CarpetBomb=4400,CarpetBomb_Max=4410,FortuneBlast=4500,ChaosFog=4600,Frost=4700,Frost_Max=4710,Blackout=4800,Blackout_Max=4810,FortuneCookie=4900,Salvage=5000,CardThief=5100,SabotageDeck=5200,Dud=5210,SoulLink=5300,MirrorMatch=5400,DimensionRift=5500
 enum Shared.CellEffectType System.Int32 Smoke=100,Frost=200,Blackout=300,Fog=400,MineHighlight=500
@@ -37,6 +38,8 @@ type Shared.BoardSnapshotRecord+Flag Position:Shared.Position,IsFlagged:System.B
 type Shared.BoardSnapshotRecord+Generated
 type Shared.BoardSnapshotRecord+MinesAround Position:Shared.Position,Count:System.Int32
 type Shared.BoardState Mines:System.Int32,Flags:System.Int32
+type Shared.CampaignConfigOptions Stages:System.Collections.Generic.List<Shared.CampaignStageConfig>
+type Shared.CampaignStageConfig Id:System.Int32,Act:Shared.CampaignAct,PortraitKey:System.String,OpponentName:System.String,Archetype:System.String,FreedHint:System.String,BotProfile:Shared.BotProfile,OpponentHealth:System.Int32,IsBoss:System.Boolean,CutsceneAfterId:System.Int32,Deck:System.Collections.Generic.List<Shared.CardType>,HighlightCards:System.Collections.Generic.List<Shared.CardType>,RewardPool:System.Collections.Generic.List<Shared.CardType>
 type Shared.CardActionSnapshot+Adrenaline TargetPlayer:System.Guid
 type Shared.CardActionSnapshot+Blackout TargetPlayer:System.Guid,AffectedCells:System.Collections.Generic.IReadOnlyList<Shared.Position>,TargetCells:System.Collections.Generic.IReadOnlyList<Shared.Position>,EffectId:System.Guid
 type Shared.CardActionSnapshot+BloodPact TargetPlayer:System.Guid
@@ -294,6 +297,13 @@ type Shared.SharedBackendUser+RatingProjection Rating:System.Int32
 type Shared.SharedBackendUser+UpdateDeckRequest Projection:Shared.SharedBackendUser+DeckProjection
 type Shared.SharedBackendUser+UserStatsProjection Counters:System.Collections.Generic.Dictionary<Shared.UserStatType,System.Int64>,CardsPlayedByGroup:System.Collections.Generic.Dictionary<Shared.CardGroup,System.Int64>
 type Shared.SharedBoardSnapshot BoardOwnerId:System.Guid,Records:System.Collections.Generic.List<Shared.IBoardSnapshotRecord>
+type Shared.SharedCampaign+ClaimRewardRequest StageId:System.Int32,Card:Shared.CardType
+type Shared.SharedCampaign+MarkCutsceneWatchedRequest CutsceneId:System.Int32
+type Shared.SharedCampaign+Projection CompletedStages:System.Collections.Generic.List<System.Int32>,WatchedCutscenes:System.Collections.Generic.List<System.Int32>,Rewards:System.Collections.Generic.List<Shared.SharedCampaign+RewardEntry>
+type Shared.SharedCampaign+RewardEntry StageId:System.Int32,Claimed:System.Boolean,RewardCard:System.Nullable<Shared.CardType>
+type Shared.SharedCampaign+RewardOptionsRequest StageId:System.Int32
+type Shared.SharedCampaign+RewardOptionsResponse StageId:System.Int32,Options:System.Collections.Generic.List<Shared.CardType>
+type Shared.SharedCampaign+StartStageRequest StageId:System.Int32
 type Shared.SharedClientTelemetry+Batch SessionId:System.Guid,Names:Shared.SharedClientTelemetry+MetricName[],Samples:Shared.SharedClientTelemetry+Sample[],Errors:Shared.SharedClientTelemetry+Error[],Marks:Shared.SharedClientTelemetry+Mark[]
 type Shared.SharedClientTelemetry+BatchResult Enabled:System.Boolean
 type Shared.SharedClientTelemetry+Device Platform:System.String,BuildVersion:System.String,Browser:System.String,BrowserMajor:System.Int32,Os:System.String,OsMajor:System.Int32,Gpu:System.String,Cores:System.Int32,MemoryClass:System.Double,ScreenWidth:System.Int32,ScreenHeight:System.Int32,Dpr:System.Double
@@ -628,6 +638,13 @@ union Shared.INetworkContext 1051 Shared.SharedPrivateLobby+CancelRequest
 union Shared.INetworkContext 1052 Shared.SharedPrivateLobby+JoinRequest
 union Shared.INetworkContext 1053 Shared.SharedPrivateLobby+JoinResponse
 union Shared.INetworkContext 1054 Shared.SharedPrivateLobby+MatchStarted
+union Shared.INetworkContext 1055 Shared.CampaignConfigOptions
+union Shared.INetworkContext 1056 Shared.SharedCampaign+Projection
+union Shared.INetworkContext 1057 Shared.SharedCampaign+StartStageRequest
+union Shared.INetworkContext 1058 Shared.SharedCampaign+RewardOptionsRequest
+union Shared.INetworkContext 1059 Shared.SharedCampaign+RewardOptionsResponse
+union Shared.INetworkContext 1060 Shared.SharedCampaign+ClaimRewardRequest
+union Shared.INetworkContext 1061 Shared.SharedCampaign+MarkCutsceneWatchedRequest
 union Shared.INetworkContext 11 Shared.SharedSessionAuth+Response
 union Shared.INetworkContext 12 Shared.SharedBackendSocketAuth+Request
 union Shared.INetworkContext 13 Shared.SharedBackendSocketAuth+Response

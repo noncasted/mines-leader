@@ -11,6 +11,9 @@ public static class MatchBotProfile
         if (options.Fixture?.BotProfile != null)
             return options.Fixture.BotProfile.Value;
 
+        if (options.Campaign != null)
+            return options.Campaign.BotProfile;
+
         return config.Value.CurrentProfile;
     }
 

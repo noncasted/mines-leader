@@ -27,6 +27,7 @@ public static class MetaHost
             .AddUserCommands()
             .AddMatchCommands()
             .AddAchievementCommands()
+            .AddCampaignCommands()
             .AddClientTelemetryCommands()
             .AddMatchMetricsCommands();
 

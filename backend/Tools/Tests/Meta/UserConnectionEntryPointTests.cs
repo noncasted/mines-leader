@@ -232,6 +232,7 @@ public class UserConnectionEntryPointTests(OrleansTestClusterFixture fixture)
                 Substitute.For<ICardConfigs>(),
                 Substitute.For<IInGameAchievementConfig>(),
                 Substitute.For<IMatchMakingConfig>(),
+                Substitute.For<ICampaignConfig>(),
                 previews,
                 NullLogger<UserConnectionEntryPoint>.Instance);
 

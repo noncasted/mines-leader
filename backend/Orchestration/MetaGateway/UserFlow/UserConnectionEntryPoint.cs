@@ -33,6 +33,7 @@ public class UserConnectionEntryPoint : IUserConnectionEntryPoint
         ICardConfigs cardConfigs,
         IInGameAchievementConfig achievementConfig,
         IMatchMakingConfig matchMakingConfig,
+        ICampaignConfig campaignConfig,
         ICardPreviewGenerator cardPreviewGenerator,
         ILogger<UserConnectionEntryPoint> logger)
     {
@@ -44,6 +45,7 @@ public class UserConnectionEntryPoint : IUserConnectionEntryPoint
         _cardConfigs = cardConfigs;
         _achievementConfig = achievementConfig;
         _matchMakingConfig = matchMakingConfig;
+        _campaignConfig = campaignConfig;
         _cardPreviewGenerator = cardPreviewGenerator;
         _logger = logger;
     }
@@ -56,6 +58,7 @@ public class UserConnectionEntryPoint : IUserConnectionEntryPoint
     private readonly ICardConfigs _cardConfigs;
     private readonly IInGameAchievementConfig _achievementConfig;
     private readonly IMatchMakingConfig _matchMakingConfig;
+    private readonly ICampaignConfig _campaignConfig;
     private readonly ICardPreviewGenerator _cardPreviewGenerator;
     private readonly ILogger<UserConnectionEntryPoint> _logger;
 
@@ -91,6 +94,7 @@ public class UserConnectionEntryPoint : IUserConnectionEntryPoint
             _cardConfigs.View(user.Lifetime, value => writer.WriteOneWay(value.ToProjection()));
             _achievementConfig.View(user.Lifetime, value => writer.WriteOneWay(value.ToProjection()));
             _matchMakingConfig.View(user.Lifetime, value => writer.WriteOneWay(value.ToProjection()));
+            _campaignConfig.View(user.Lifetime, value => writer.WriteOneWay(value.ToProjection()));
 
             _logger.LogTrace("[User] [EntryPoint] User {UserId} projection setup completed successfully",
                 user.UserId);

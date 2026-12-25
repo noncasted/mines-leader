@@ -21,6 +21,7 @@ public class UserHandle
     public IUserDeck Deck => _orleans.GetGrain<IUserDeck>(_id);
     public IUserCards Cards => _orleans.GetGrain<IUserCards>(_id);
     public IUserAuth Auth => _orleans.GetGrain<IUserAuth>(_id);
+    public IUserCampaign Campaign => _orleans.GetGrain<IUserCampaign>(_id);
 }
 
 public static class UserHandleExtensions

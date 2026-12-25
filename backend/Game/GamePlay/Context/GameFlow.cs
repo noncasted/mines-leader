@@ -3,6 +3,8 @@ using Common.Extensions;
 using Game.Session;
 using Infrastructure;
 using Meta.Matches;
+using Meta.Users;
+using IUser = Game.Session.IUser;
 
 namespace Game.GamePlay;
 
@@ -73,6 +75,7 @@ public class GameFlow : Service, IGameFlow
         // Players are known by their session ids, the meta by the user ids (S3). Taken at the start: a user that
         // leaves is removed from the session users, its result still goes to the meta.
         var ids = new MatchUserIds(_users);
+        var humanIds = _users.Where(u => u.IsBot == false).Select(u => u.Id).ToHashSet();
 
         _sessionLogger.LogSessionCreated(_sessionData.Type, _sessionData.Id);
         await _orleans.InTransaction(() => match.Setup(_matchOptions.Type, ids.ToBackend(playerIds), _matchOptions.IsRanked));
@@ -108,6 +111,14 @@ public class GameFlow : Service, IGameFlow
 
         if (winner == Guid.Empty)
             await _orleans.InTransaction(match.Close);
+
+        if (_matchOptions.Campaign != null && winner != Guid.Empty && humanIds.Contains(winner))
+        {
+            var winnerBackendId = ids.ToBackend(winner);
+            var stageId = _matchOptions.Campaign.StageId;
+            await _orleans.InTransaction(() =>
+                _orleans.CreateUserHandle(winnerBackendId).Campaign.CompleteStage(stageId));
+        }
 
         var completionSnapshot = new MoveSnapshot();
         completionSnapshot.RecordGameCompleted(winner, playerIds, matchStats, summary, _context.Boards.Values);

@@ -199,6 +199,8 @@ public class OrleansTestClusterFixture : IAsyncLifetime
         RegisterConfig<IPlayerConfig, PlayerConfigOptions>(services, "config.player");
         RegisterConfig<IInGameAchievementConfig, InGameAchievementOptions>(services, "config.achievements",
             _ => InGameAchievementOptions.CreateDefault());
+        RegisterConfig<ICampaignConfig, CampaignConfigOptions>(services, "config.campaign",
+            _ => CampaignConfigOptions.CreateDefault());
 
         // Cluster features
         var features = new TestAddressableState<ClusterFeaturesState>();

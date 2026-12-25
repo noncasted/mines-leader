@@ -15,6 +15,7 @@ public interface IMatchFactory
 {
     Task<CreatedMatch> Create(IReadOnlyList<Guid> participants, GameMatchType type, bool isRanked = true);
     Task<CreatedMatch> CreateWithBot(Guid participant, GameMatchType type, AgentMatchFixture? fixture = null);
+    Task<CreatedMatch> CreateCampaignMatch(Guid participant, CampaignStageConfig stage);
 }
 
 public class CreatedMatch
@@ -115,6 +116,47 @@ public class MatchFactory : IMatchFactory
 
         _logger.LogInformation("[MatchFactory] Created match {MatchID} on server {ServerURL} with bot {BotID}",
             response.SessionId, targetServer.Url, botId);
+
+        return new CreatedMatch
+        {
+            SessionId = response.SessionId,
+            ServerUrl = targetServer.Url.ServerUrlToWebSocket(),
+            Type = type,
+            Tickets = new Dictionary<Guid, string> { [participant] = _tickets.Issue(participant, response.SessionId) }
+        };
+    }
+
+    public async Task<CreatedMatch> CreateCampaignMatch(Guid participant, CampaignStageConfig stage)
+    {
+        var botId = GetRandomBotId();
+
+        if (botId != Guid.Empty)
+            await _botFactory.AssignDeck(botId, stage.Deck, stage.OpponentName);
+
+        var targetServer = _gameServers.Pick();
+        const GameMatchType type = GameMatchType.LastManStandingTurnBased;
+
+        var request = new MatchPayloads.Match.RequestWithBot
+        {
+            Type = type,
+            BotId = botId,
+            Participant = participant,
+            IsRanked = false,
+            Campaign = new MatchPayloads.Match.CampaignPayload
+            {
+                StageId = stage.Id,
+                BotProfile = stage.BotProfile,
+                OpponentHealth = stage.OpponentHealth,
+                OpponentName = stage.OpponentName
+            }
+        };
+
+        var pipeId = new MessagePipeServiceRequestId(targetServer, request.GetType());
+        var response = await _messaging.SendPipe<MatchPayloads.Match.Response>(pipeId, request);
+
+        _logger.LogInformation(
+            "[MatchFactory] Created campaign stage {StageId} ({Opponent}) match {MatchID} on server {ServerURL} with bot {BotID}",
+            stage.Id, stage.OpponentName, response.SessionId, targetServer.Url, botId);
 
         return new CreatedMatch
         {

@@ -43,6 +43,13 @@ namespace Shared
     [MemoryPackUnion(NetworkContextTags.MatchMetricsOpened, typeof(SharedMatchMetrics.Opened))]
     [MemoryPackUnion(NetworkContextTags.MatchMetricsBatch, typeof(SharedMatchMetrics.Batch))]
     [MemoryPackUnion(NetworkContextTags.MatchMetricsBatchResult, typeof(SharedMatchMetrics.BatchResult))]
+    [MemoryPackUnion(1055, typeof(CampaignConfigOptions))]
+    [MemoryPackUnion(1056, typeof(SharedCampaign.Projection))]
+    [MemoryPackUnion(1057, typeof(SharedCampaign.StartStageRequest))]
+    [MemoryPackUnion(1058, typeof(SharedCampaign.RewardOptionsRequest))]
+    [MemoryPackUnion(1059, typeof(SharedCampaign.RewardOptionsResponse))]
+    [MemoryPackUnion(1060, typeof(SharedCampaign.ClaimRewardRequest))]
+    [MemoryPackUnion(1061, typeof(SharedCampaign.MarkCutsceneWatchedRequest))]
     public partial class NetworkContextUnion
     {
     }

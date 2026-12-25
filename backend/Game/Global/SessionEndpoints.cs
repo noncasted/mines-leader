@@ -68,10 +68,22 @@ public class SessionEndpoints : ICoordinatorSetupCompleted
 
         Task<MatchPayloads.Match.Response> CreateMatchWithBot(MatchPayloads.Match.RequestWithBot request)
         {
+            var campaign = request.Campaign == null
+                ? null
+                : new CampaignMatchOptions
+                {
+                    StageId = request.Campaign.StageId,
+                    BotProfile = request.Campaign.BotProfile,
+                    OpponentHealth = request.Campaign.OpponentHealth,
+                    OpponentName = request.Campaign.OpponentName
+                };
+
             var id = _sessionFactory.CreateMatchWithBot(request.BotId, new MatchCreateOptions
             {
                 Type = request.Type,
                 Fixture = request.Fixture?.ToShared(),
+                Campaign = campaign,
+                IsRanked = request.IsRanked,
             }, request.Participant);
 
             return Task.FromResult(new MatchPayloads.Match.Response
