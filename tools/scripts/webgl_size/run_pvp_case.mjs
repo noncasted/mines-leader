@@ -213,7 +213,7 @@ async function main() {
         ]);
 
         // Wait for both players to match and load GamePlay scene.
-        await sleep(5000);
+        await sleep(8000);
 
         steps0.push(
             ...(await runActions(
