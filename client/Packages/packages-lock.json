@@ -320,9 +320,9 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.render-pipelines.core": {
-      "version": "17.7.0",
+      "version": "file:../../tools/framework/client/packages/com.unity.render-pipelines.core",
       "depth": 0,
-      "source": "builtin",
+      "source": "local",
       "dependencies": {
         "com.unity.burst": "1.8.14",
         "com.unity.collections": "2.4.3",
@@ -394,9 +394,9 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.ugui": {
-      "version": "7.0.0",
+      "version": "file:../../tools/framework/client/packages/com.unity.ugui",
       "depth": 0,
-      "source": "builtin",
+      "source": "local",
       "dependencies": {
         "com.unity.modules.ui": "1.0.0"
       }

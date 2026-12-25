@@ -59,12 +59,12 @@
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.unity.project-auditor": "2.0.0",
     "com.unity.recorder": "5.1.8",
-    "com.unity.render-pipelines.core": "17.7.0",
+    "com.unity.render-pipelines.core": "file:../../tools/framework/client/packages/com.unity.render-pipelines.core",
     "com.unity.sdk.linux-x86_64": "1.1.0",
     "com.unity.test-framework": "1.9.0",
     "com.unity.timeline": "6.7.0",
     "com.unity.toolchain.linux-x86_64-linux": "1.1.0",
-    "com.unity.ugui": "7.0.0",
+    "com.unity.ugui": "file:../../tools/framework/client/packages/com.unity.ugui",
     "com.unity.web.stripping-tool": "file:../../tools/framework/client/packages/com.unity.web.stripping-tool"
   },
   "testables": [

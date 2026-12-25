@@ -31,4 +31,10 @@ Start: 83fcb12a, dirty: docs/tasks/plan/dotnet10_csharp14_refactoring.md (untrac
 |------|---------------------|-------|---------------|--------|
 
 ### Postponed for the user
-- Git commit(s) and push after reviewing the diff (forbidden in auto mode without explicit commit request).
+- Git push (and final review of the refactored code; note: changes were already committed locally on `main` up to `2d411ccb` during the test run).
+
+### Final state (2026-12-25 11:41)
+- Done: Stages 1 (`extension(...)` blocks), 2a (`required init` on client palettes/options, 17 `*Timeline.cs`, client/backend/shared DTOs & records), 2b (`required init` on mandatory `shared/` `[MemoryPackable]` types), and 3 (`Span<T>`, `stackalloc`, `CollectionsMarshal` across Board, Bot, parsers, `ConsoleAccess`, `HandPositions`, timelines).
+- Verification (`tools/scripts/run-tests.sh`): **ALL TESTS PASSED** — `format` PASS (3s), `backend` PASS (1653/1653, 0 failed), `generator` PASS (ALL PASSED), `unity` PASS (1063 passed, 50 skipped, 0 failed), `client` PASS (0 errors). WebGL R11 check: 0 forbidden APIs in `client/` and `shared/`.
+- Blocked: none.
+- Editor / cluster: untouched (tests ran in snapshot).

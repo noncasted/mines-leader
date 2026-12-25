@@ -42,9 +42,8 @@ def resolve_inputs(export_dir: Path):
     raise FileNotFoundError(f"Expected WebGL build in {raw_dir} or {export_dir}")
 
 
-DEFAULT_DROP_DATA = (
-    "Il2CppData/Icu/icudt.dat",
-)
+# Unity 7000.0.0b2+ enables Invariant Globalization by default on WebGL and omits Il2CppData/Icu/icudt.dat.
+DEFAULT_DROP_DATA = ()
 
 DEFAULT_DROP_BUILTIN_RESOURCES = (
     "Mesh:*",

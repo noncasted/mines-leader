@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Produces a disposable Unity 7000.0.0b1 WebGL export with embedded WASM function names
+# Produces a disposable Unity 7000.0.0b2 WebGL export with embedded WASM function names
 # preserved (RemoveEmbeddedDebugSymbols: 0 in the copy only) and Bee/MethodMap artifacts
 # retained for symbol-aware cutting and dead-data zeroing.
 #
@@ -98,8 +98,8 @@ if ((code != 0)); then
     exit "$code"
 fi
 
-if ! grep -q "UnityLinker.*--dotnet-runtime-feature=InvariantGlobalization,UseSystemResourceKeys" "$LOG"; then
-    echo "[export] FAIL: UnityLinker did not receive InvariantGlobalization,UseSystemResourceKeys in $LOG" >&2
+if ! grep -q "UnityLinker.*--dotnet-runtime-feature=UseSystemResourceKeys" "$LOG"; then
+    echo "[export] FAIL: UnityLinker did not receive UseSystemResourceKeys in $LOG" >&2
     exit 1
 fi
 

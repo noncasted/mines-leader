@@ -7,8 +7,9 @@ using UnityEngine;
 namespace Internal;
 
 /// <summary>
-///     Applies the Unity 7 WebGL size linker switches (InvariantGlobalization, UseSystemResourceKeys, and BCL vector
+///     Applies the Unity 7 WebGL size linker switches (UseSystemResourceKeys and BCL vector
 ///     substitutions) through Unity's VMUnityLinkerAdditionalArgs diagnostic switch around every WebGL player build.
+///     InvariantGlobalization is enabled by default for WebGL in Unity 7000.0.0b2+.
 /// </summary>
 public sealed class WebGlSizeBuildStep : IPlayerBuildStep
 {
@@ -29,7 +30,7 @@ public sealed class WebGlSizeBuildStep : IPlayerBuildStep
         if (File.Exists(substitutionsPath) == false)
             throw new FileNotFoundException($"Missing UnityLinker vector substitutions file: {substitutionsPath}", substitutionsPath);
 
-        var arguments = $"--dotnet-runtime-feature=InvariantGlobalization,UseSystemResourceKeys --substitutions={substitutionsPath}";
+        var arguments = $"--dotnet-runtime-feature=UseSystemResourceKeys --substitutions={substitutionsPath}";
         var diagnosticSwitch = GetDiagnosticSwitch();
         var valueProperty = diagnosticSwitch.GetType().GetProperty("value")
                             ?? throw new MissingMemberException(diagnosticSwitch.GetType().FullName, "value");
