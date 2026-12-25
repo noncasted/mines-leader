@@ -83,18 +83,8 @@ namespace Meta
 
     public class AchievementRow : IAchievementRow
     {
-        public AchievementRow(
-            InGameAchievementType type,
-            string name,
-            System.Collections.Generic.IReadOnlyList<IAchievementTier> tiers)
-        {
-            Type = type;
-            Name = name;
-            Tiers = tiers;
-        }
-
-        public InGameAchievementType Type { get; }
-        public string Name { get; }
-        public System.Collections.Generic.IReadOnlyList<IAchievementTier> Tiers { get; }
+        public required InGameAchievementType Type { get; init; }
+        public required string Name { get; init; }
+        public required System.Collections.Generic.IReadOnlyList<IAchievementTier> Tiers { get; init; }
     }
 }

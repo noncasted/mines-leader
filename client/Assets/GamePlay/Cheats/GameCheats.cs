@@ -31,7 +31,14 @@ namespace GamePlay.Cheats
             var result = new List<CheatCardInfo>();
 
             foreach (var (type, definition) in _cards.Entries)
-                result.Add(new CheatCardInfo((int)type, definition.Name, definition.Image));
+            {
+                result.Add(new CheatCardInfo
+                {
+                    TypeId = (int)type,
+                    Name = definition.Name,
+                    Icon = definition.Image
+                });
+            }
 
             return result;
         }

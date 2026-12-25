@@ -29,10 +29,28 @@ namespace GamePlay.Agent
 
             return cell.State.Value switch
             {
-                ICellFreeState free => new CellInspect(
-                    x, y, true, "free", false, free.MinesAround.Value, effects, cell.PlayingAnimation),
-                ICellTakenState taken => new CellInspect(
-                    x, y, true, "taken", taken.IsFlagged.Value, null, effects, cell.PlayingAnimation),
+                ICellFreeState free => new CellInspect
+                {
+                    X = x,
+                    Y = y,
+                    Exists = true,
+                    State = "free",
+                    Flagged = false,
+                    MinesAround = free.MinesAround.Value,
+                    Effects = effects,
+                    Animator = cell.PlayingAnimation
+                },
+                ICellTakenState taken => new CellInspect
+                {
+                    X = x,
+                    Y = y,
+                    Exists = true,
+                    State = "taken",
+                    Flagged = taken.IsFlagged.Value,
+                    MinesAround = null,
+                    Effects = effects,
+                    Animator = cell.PlayingAnimation
+                },
                 _ => throw new InvalidOperationException($"Cell ({x}, {y}) has no state")
             };
         }

@@ -37,7 +37,12 @@ namespace GamePlay.Tutorial
             void Build(IEntityBuilder builder)
             {
                 builder.AddPlayerComponents();
-                builder.RegisterInstance(new GamePlayerInfo(Guid.NewGuid(), true, CharacterType.BOMJ))
+                builder.RegisterInstance(new GamePlayerInfo
+                {
+                    Id = Guid.NewGuid(),
+                    IsLocal = true,
+                    SelectedCharacter = CharacterType.BOMJ
+                })
                        .As<IGamePlayerInfo>();
                 builder.Register<GamePlayer>()
                        .As<IGamePlayer>();

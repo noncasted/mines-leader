@@ -162,7 +162,12 @@ namespace Flow.Tests
 
                 if (_loads == 1)
                 {
-                    var rematch = new GameEndTransition.Rematch(new SessionData("url", Guid.NewGuid(), "ticket"));
+                    var rematch = new GameEndTransition.Rematch(new SessionData
+                    {
+                        ServerUrl = "url",
+                        SessionId = Guid.NewGuid(),
+                        Ticket = "ticket"
+                    });
                     return UniTask.FromResult<IGameEndTransition>(rematch);
                 }
 

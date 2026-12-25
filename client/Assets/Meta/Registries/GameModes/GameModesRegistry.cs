@@ -39,7 +39,13 @@ namespace Meta
             foreach (var entry in payload.modes)
             {
                 var type = (GameMatchType)Enum.Parse(typeof(GameMatchType), entry.type);
-                var definition = new GameModeDefinition(type, entry.name, entry.description, TypeToSprite(type));
+                var definition = new GameModeDefinition
+                {
+                    Type = type,
+                    Name = entry.name,
+                    Description = entry.description,
+                    Image = TypeToSprite(type)
+                };
                 _modes[type] = definition;
             }
         }

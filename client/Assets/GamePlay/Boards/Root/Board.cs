@@ -64,8 +64,12 @@ namespace GamePlay.Boards
             {
                 _cellsDictionary.Add(cell.BoardPosition, cell);
                 cell.OnSetup(lifetime);
-                cell.OnExploded.Advise(lifetime, type => _cellExploded.Invoke(
-                    new BoardCellExplosion(cell.BoardPosition, cell.WorldPosition, type)));
+                cell.OnExploded.Advise(lifetime, type => _cellExploded.Invoke(new BoardCellExplosion
+                {
+                    Position = cell.BoardPosition,
+                    WorldPosition = cell.WorldPosition,
+                    Type = type
+                }));
             }
         }
 

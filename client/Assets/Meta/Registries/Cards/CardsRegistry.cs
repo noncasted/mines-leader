@@ -29,7 +29,14 @@ namespace Meta
                 var group = options.All[type].Group;
                 var sprite = TypeToSprite(type);
 
-                var definition = new CardDefinition(type, group, entry.name, entry.description, sprite);
+                var definition = new CardDefinition
+                {
+                    Type = type,
+                    Group = group,
+                    Name = entry.name,
+                    Description = entry.description,
+                    Image = sprite
+                };
                 _cards[type] = definition;
             }
         }

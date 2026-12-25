@@ -31,7 +31,12 @@ namespace GamePlay.Players
             INetworkUser owner,
             CharacterType character)
         {
-            builder.RegisterInstance(new GamePlayerInfo(owner.Id, owner.IsLocal, character))
+            builder.RegisterInstance(new GamePlayerInfo
+            {
+                Id = owner.Id,
+                IsLocal = owner.IsLocal,
+                SelectedCharacter = character
+            })
                    .As<IGamePlayerInfo>();
 
             builder.Register<GamePlayer>()

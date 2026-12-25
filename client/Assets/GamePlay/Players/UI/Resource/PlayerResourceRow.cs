@@ -134,22 +134,10 @@ namespace GamePlay.Players.Resource
         /// </summary>
         public readonly struct Elements
         {
-            public Elements(
-                GameObject largeRoot,
-                PlayerResourceEntry[] large,
-                GameObject smallRoot,
-                PlayerResourceEntry[] small)
-            {
-                LargeRoot = largeRoot;
-                Large = large;
-                SmallRoot = smallRoot;
-                Small = small;
-            }
-
-            public GameObject LargeRoot { get; }
-            public PlayerResourceEntry[] Large { get; }
-            public GameObject SmallRoot { get; }
-            public PlayerResourceEntry[] Small { get; }
+            public required GameObject LargeRoot { get; init; }
+            public required PlayerResourceEntry[] Large { get; init; }
+            public required GameObject SmallRoot { get; init; }
+            public required PlayerResourceEntry[] Small { get; init; }
         }
     }
 }

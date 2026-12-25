@@ -47,13 +47,13 @@ namespace GamePlay.Tests
         [Test]
         public void TriggerPulse_SupportsFourConcurrentPulsesAndReplacesOldestWhenFull()
         {
-            _driver.TriggerPulse(new BackgroundPulse(new Vector2(0.1f, 0.1f), Color.red, 1.0f, 1.0f));
+            _driver.TriggerPulse(new BackgroundPulse { OriginUv = new Vector2(0.1f, 0.1f), Color = Color.red, Radius = 1.0f, Duration = 1.0f });
             _driver.Tick(0.2f);
-            _driver.TriggerPulse(new BackgroundPulse(new Vector2(0.2f, 0.2f), Color.green, 1.0f, 1.0f));
+            _driver.TriggerPulse(new BackgroundPulse { OriginUv = new Vector2(0.2f, 0.2f), Color = Color.green, Radius = 1.0f, Duration = 1.0f });
             _driver.Tick(0.2f);
-            _driver.TriggerPulse(new BackgroundPulse(new Vector2(0.3f, 0.3f), Color.blue, 1.0f, 1.0f));
+            _driver.TriggerPulse(new BackgroundPulse { OriginUv = new Vector2(0.3f, 0.3f), Color = Color.blue, Radius = 1.0f, Duration = 1.0f });
             _driver.Tick(0.2f);
-            _driver.TriggerPulse(new BackgroundPulse(new Vector2(0.4f, 0.4f), Color.yellow, 1.0f, 1.0f));
+            _driver.TriggerPulse(new BackgroundPulse { OriginUv = new Vector2(0.4f, 0.4f), Color = Color.yellow, Radius = 1.0f, Duration = 1.0f });
 
             Assert.AreEqual(4, _driver.Pulses.Count);
             Assert.IsTrue(_driver.Pulses[0].IsActive);
@@ -62,7 +62,7 @@ namespace GamePlay.Tests
             Assert.IsTrue(_driver.Pulses[3].IsActive);
 
             // Slot 0 is oldest (progress 0.6); a 5th pulse replaces slot 0.
-            _driver.TriggerPulse(new BackgroundPulse(new Vector2(0.9f, 0.9f), Color.cyan, 1.2f, 0.5f));
+            _driver.TriggerPulse(new BackgroundPulse { OriginUv = new Vector2(0.9f, 0.9f), Color = Color.cyan, Radius = 1.2f, Duration = 0.5f });
 
             Assert.AreEqual(new Vector2(0.9f, 0.9f), _driver.Pulses[0].OriginUv);
             Assert.AreEqual(Color.cyan, _driver.Pulses[0].Color);
@@ -72,7 +72,7 @@ namespace GamePlay.Tests
         [Test]
         public void TriggerPulse_AdvancesProgressAndDeactivatesAfterDuration()
         {
-            _driver.TriggerPulse(new BackgroundPulse(new Vector2(0.5f, 0.5f), Color.white, 1.0f, 0.5f));
+            _driver.TriggerPulse(new BackgroundPulse { OriginUv = new Vector2(0.5f, 0.5f), Color = Color.white, Radius = 1.0f, Duration = 0.5f });
 
             _driver.Tick(0.25f);
             Assert.IsTrue(_driver.Pulses[0].IsActive);

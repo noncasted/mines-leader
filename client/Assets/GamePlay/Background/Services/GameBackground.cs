@@ -108,11 +108,13 @@ namespace GamePlay.Background
             var clampedUv = new Vector2(Mathf.Clamp01(screenUv.x), Mathf.Clamp01(screenUv.y));
             var color = GameBackgroundPalette.ExplosionColor(type);
 
-            _driver.TriggerPulse(new BackgroundPulse(
-                clampedUv,
-                color,
-                GameBackgroundPalette.ExplosionRadius,
-                GameBackgroundPalette.ExplosionDuration));
+            _driver.TriggerPulse(new BackgroundPulse
+            {
+                OriginUv = clampedUv,
+                Color = color,
+                Radius = GameBackgroundPalette.ExplosionRadius,
+                Duration = GameBackgroundPalette.ExplosionDuration
+            });
         }
 
         private void OnTick(float delta)

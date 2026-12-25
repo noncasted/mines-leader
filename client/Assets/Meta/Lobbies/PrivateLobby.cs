@@ -43,7 +43,12 @@ namespace Meta
 
             var response = await _backend.CreatePrivateLobby(type);
             var url = _urlBridge.BuildInviteUrl(response.Code);
-            var lobby = new ActivePrivateLobby(response.Code, response.Type, url);
+            var lobby = new ActivePrivateLobby
+            {
+                Code = response.Code,
+                Type = response.Type,
+                InviteUrl = url
+            };
 
             _active.Set(lobby);
             _log.Info("Created private lobby {Code} for {Type}", lobby.Code, lobby.Type);

@@ -89,13 +89,15 @@ namespace Meta
 
             foreach (var match in response.Matches)
             {
-                entries.Add(new ProfileMatchEntry(
-                    id: match.Id,
-                    type: match.Type,
-                    opponentName: match.OpponentName,
-                    won: match.Winner == userId,
-                    date: match.Date,
-                    time: match.Time));
+                entries.Add(new ProfileMatchEntry
+                {
+                    Id = match.Id,
+                    Type = match.Type,
+                    OpponentName = match.OpponentName,
+                    Won = match.Winner == userId,
+                    Date = match.Date,
+                    Time = match.Time
+                });
             }
 
             return entries;
@@ -111,15 +113,17 @@ namespace Meta
                 return null;
             }
 
-            return new ProfileMatchDetails(
-                id: response.MatchId,
-                type: response.Type,
-                opponentName: response.OpponentName,
-                won: response.Won,
-                time: response.Time,
-                ratingChange: response.RatingChange,
-                ownCards: response.OwnCards ?? new List<CardType>(),
-                opponentCards: response.OpponentCards ?? new List<CardType>());
+            return new ProfileMatchDetails
+            {
+                Id = response.MatchId,
+                Type = response.Type,
+                OpponentName = response.OpponentName,
+                Won = response.Won,
+                Time = response.Time,
+                RatingChange = response.RatingChange,
+                OwnCards = response.OwnCards ?? new List<CardType>(),
+                OpponentCards = response.OpponentCards ?? new List<CardType>()
+            };
         }
     }
 }

@@ -65,7 +65,12 @@ namespace Meta
                 }
 
                 _rowTiers.Add(rowTiers);
-                _rows.Add(new AchievementRow(group.Type, group.Name, tiers));
+                _rows.Add(new AchievementRow
+                {
+                    Type = group.Type,
+                    Name = group.Name,
+                    Tiers = tiers
+                });
             }
 
             Refresh();

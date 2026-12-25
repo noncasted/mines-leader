@@ -4,17 +4,9 @@ namespace Global.Background
 {
     public readonly struct BackgroundPulse
     {
-        public BackgroundPulse(Vector2 originUv, Color color, float radius, float duration)
-        {
-            OriginUv = originUv;
-            Color = color;
-            Radius = radius;
-            Duration = duration;
-        }
-
-        public readonly Vector2 OriginUv;
-        public readonly Color Color;
-        public readonly float Radius;
-        public readonly float Duration;
+        public required Vector2 OriginUv { get; init; }
+        public required Color Color { get; init; }
+        public required float Radius { get; init; }
+        public required float Duration { get; init; }
     }
 }

@@ -12,15 +12,8 @@ namespace GamePlay.Players
 
     public class GamePlayerInfo : IGamePlayerInfo
     {
-        public GamePlayerInfo(Guid id, bool isLocal, CharacterType selectedCharacter)
-        {
-            Id = id;
-            IsLocal = isLocal;
-            SelectedCharacter = selectedCharacter;
-        }
-
-        public Guid Id { get; }
-        public bool IsLocal { get; }
-        public CharacterType SelectedCharacter { get; }
+        public required Guid Id { get; init; }
+        public required bool IsLocal { get; init; }
+        public required CharacterType SelectedCharacter { get; init; }
     }
 }

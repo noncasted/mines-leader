@@ -18,18 +18,10 @@ namespace Meta
 
     public class ModifierDefinition : IModifierDefinition
     {
-        public ModifierDefinition(string type, string name, string description, Sprite image)
-        {
-            Type = type;
-            Name = name;
-            Description = description;
-            Image = image;
-        }
-
-        public string Type { get; }
-        public string Name { get; }
-        public string Description { get; }
-        public Sprite Image { get; }
+        public required string Type { get; init; }
+        public required string Name { get; init; }
+        public required string Description { get; init; }
+        public required Sprite Image { get; init; }
 
         public string Describe(float value)
         {

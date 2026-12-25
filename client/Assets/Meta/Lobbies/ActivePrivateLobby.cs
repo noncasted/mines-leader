@@ -4,15 +4,8 @@ namespace Meta
 {
     public sealed class ActivePrivateLobby
     {
-        public ActivePrivateLobby(string code, GameMatchType type, string inviteUrl)
-        {
-            Code = code;
-            Type = type;
-            InviteUrl = inviteUrl;
-        }
-
-        public string Code { get; }
-        public GameMatchType Type { get; }
-        public string InviteUrl { get; }
+        public required string Code { get; init; }
+        public required GameMatchType Type { get; init; }
+        public required string InviteUrl { get; init; }
     }
 }

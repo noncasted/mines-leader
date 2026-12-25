@@ -92,7 +92,12 @@ namespace GamePlay.Tests
 
         internal void NotifyExploded(FakeCell cell, CellExplosionType type)
         {
-            _cellExploded.Invoke(new BoardCellExplosion(cell.BoardPosition, cell.WorldPosition, type));
+            _cellExploded.Invoke(new BoardCellExplosion
+            {
+                Position = cell.BoardPosition,
+                WorldPosition = cell.WorldPosition,
+                Type = type
+            });
         }
     }
 }

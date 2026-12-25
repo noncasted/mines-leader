@@ -6,48 +6,23 @@ namespace GamePlay.Loop
 {
     public class MatchCompletedData
     {
-        public MatchCompletedData(
-            MatchResultType type,
-            TimeSpan duration,
-            int ratingChange,
-            int currentRating,
-            IUserStatsState stats,
-            Guid loserId,
-            IReadOnlyList<BoardRevealState> boards)
-        {
-            Type = type;
-            Duration = duration;
-            RatingChange = ratingChange;
-            CurrentRating = currentRating;
-            Stats = stats;
-            LoserId = loserId;
-            Boards = boards;
-        }
-
-        public MatchResultType Type { get; }
-        public TimeSpan Duration { get; }
-        public int RatingChange { get; }
-        public int CurrentRating { get; }
+        public required MatchResultType Type { get; init; }
+        public TimeSpan Duration { get; init; } = TimeSpan.Zero;
+        public int RatingChange { get; init; }
+        public int CurrentRating { get; init; }
 
         // Stats of the local player in the match. Empty when the match ended without results.
-        public IUserStatsState Stats { get; }
+        public IUserStatsState Stats { get; init; } = new MatchPlayerStats();
 
-        public Guid LoserId { get; }
+        public Guid LoserId { get; init; } = Guid.Empty;
 
         // Server states of both boards at the end of the match. Empty when the match ended without results.
-        public IReadOnlyList<BoardRevealState> Boards { get; }
+        public IReadOnlyList<BoardRevealState> Boards { get; init; } = Array.Empty<BoardRevealState>();
 
         // A match that ended without results (a leave, a broken sync): no duration, rating, stats or boards.
         public static MatchCompletedData WithoutResults(MatchResultType type)
         {
-            return new MatchCompletedData(
-                type: type,
-                duration: TimeSpan.Zero,
-                ratingChange: 0,
-                currentRating: 0,
-                stats: new MatchPlayerStats(),
-                loserId: Guid.Empty,
-                boards: Array.Empty<BoardRevealState>());
+            return new MatchCompletedData { Type = type };
         }
     }
 }

@@ -7,27 +7,11 @@ namespace Meta
     // only between visits of the profile screen.
     public class ProfileMatchEntry
     {
-        public ProfileMatchEntry(
-            Guid id,
-            GameMatchType type,
-            string opponentName,
-            bool won,
-            DateTime date,
-            TimeSpan time)
-        {
-            Id = id;
-            Type = type;
-            OpponentName = opponentName;
-            Won = won;
-            Date = date;
-            Time = time;
-        }
-
-        public Guid Id { get; }
-        public GameMatchType Type { get; }
-        public string OpponentName { get; }
-        public bool Won { get; }
-        public DateTime Date { get; }
-        public TimeSpan Time { get; }
+        public required Guid Id { get; init; }
+        public required GameMatchType Type { get; init; }
+        public required string OpponentName { get; init; }
+        public required bool Won { get; init; }
+        public required DateTime Date { get; init; }
+        public required TimeSpan Time { get; init; }
     }
 }

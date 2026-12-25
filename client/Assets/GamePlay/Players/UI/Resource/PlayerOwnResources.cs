@@ -23,35 +23,41 @@ namespace GamePlay.Players.Resource
 
         public void OnLocalPlayer(IReadOnlyLifetime lifetime, IGamePlayer player)
         {
-            var manaOptions = new PlayerResourceOptions(
-                largeBaseFull: Sprites.GameUI.ManaLargeBaseFull,
-                largeBaseEmpty: Sprites.GameUI.ManaLargeBaseEmpty,
-                largeAdditionalFull: Sprites.GameUI.ManaLargeAdditionalFull,
-                largeAdditionalEmpty: Sprites.GameUI.ManaLargeAdditionalEmpty,
-                smallBaseFull: Sprites.GameUI.ManaMediumBaseFull,
-                smallBaseEmpty: Sprites.GameUI.ManaMediumBaseEmpty,
-                smallAdditionalFull: Sprites.GameUI.ManaMediumAdditionalFull,
-                smallAdditionalEmpty: Sprites.GameUI.ManaMediumAdditionalEmpty);
+            var manaOptions = new PlayerResourceOptions
+            {
+                LargeBaseFull = Sprites.GameUI.ManaLargeBaseFull,
+                LargeBaseEmpty = Sprites.GameUI.ManaLargeBaseEmpty,
+                LargeAdditionalFull = Sprites.GameUI.ManaLargeAdditionalFull,
+                LargeAdditionalEmpty = Sprites.GameUI.ManaLargeAdditionalEmpty,
+                SmallBaseFull = Sprites.GameUI.ManaMediumBaseFull,
+                SmallBaseEmpty = Sprites.GameUI.ManaMediumBaseEmpty,
+                SmallAdditionalFull = Sprites.GameUI.ManaMediumAdditionalFull,
+                SmallAdditionalEmpty = Sprites.GameUI.ManaMediumAdditionalEmpty
+            };
 
-            var turnsOptions = new PlayerResourceOptions(
-                largeBaseFull: Sprites.GameUI.TurnLargeBaseFull,
-                largeBaseEmpty: Sprites.GameUI.TurnLargeBaseEmpty,
-                largeAdditionalFull: Sprites.GameUI.TurnLargeAdditionalFull,
-                largeAdditionalEmpty: Sprites.GameUI.TurnLargeAdditionalEmpty,
-                smallBaseFull: Sprites.GameUI.TurnMediumBaseFull,
-                smallBaseEmpty: Sprites.GameUI.TurnMediumBaseEmpty,
-                smallAdditionalFull: Sprites.GameUI.TurnMediumAdditionalFull,
-                smallAdditionalEmpty: Sprites.GameUI.TurnMediumAdditionalEmpty);
+            var turnsOptions = new PlayerResourceOptions
+            {
+                LargeBaseFull = Sprites.GameUI.TurnLargeBaseFull,
+                LargeBaseEmpty = Sprites.GameUI.TurnLargeBaseEmpty,
+                LargeAdditionalFull = Sprites.GameUI.TurnLargeAdditionalFull,
+                LargeAdditionalEmpty = Sprites.GameUI.TurnLargeAdditionalEmpty,
+                SmallBaseFull = Sprites.GameUI.TurnMediumBaseFull,
+                SmallBaseEmpty = Sprites.GameUI.TurnMediumBaseEmpty,
+                SmallAdditionalFull = Sprites.GameUI.TurnMediumAdditionalFull,
+                SmallAdditionalEmpty = Sprites.GameUI.TurnMediumAdditionalEmpty
+            };
 
-            var healthOptions = new PlayerResourceOptions(
-                largeBaseFull: Sprites.GameUI.HealthLargeBaseFull,
-                largeBaseEmpty: Sprites.GameUI.HealthLargeBaseEmpty,
-                largeAdditionalFull: Sprites.GameUI.HealthLargeAdditionalFull,
-                largeAdditionalEmpty: Sprites.GameUI.HealthLargeAdditionalEmpty,
-                smallBaseFull: Sprites.GameUI.HealthMediumBaseFull,
-                smallBaseEmpty: Sprites.GameUI.HealthMediumBaseEmpty,
-                smallAdditionalFull: Sprites.GameUI.HealthMediumAdditionalFull,
-                smallAdditionalEmpty: Sprites.GameUI.HealthMediumAdditionalEmpty);
+            var healthOptions = new PlayerResourceOptions
+            {
+                LargeBaseFull = Sprites.GameUI.HealthLargeBaseFull,
+                LargeBaseEmpty = Sprites.GameUI.HealthLargeBaseEmpty,
+                LargeAdditionalFull = Sprites.GameUI.HealthLargeAdditionalFull,
+                LargeAdditionalEmpty = Sprites.GameUI.HealthLargeAdditionalEmpty,
+                SmallBaseFull = Sprites.GameUI.HealthMediumBaseFull,
+                SmallBaseEmpty = Sprites.GameUI.HealthMediumBaseEmpty,
+                SmallAdditionalFull = Sprites.GameUI.HealthMediumAdditionalFull,
+                SmallAdditionalEmpty = Sprites.GameUI.HealthMediumAdditionalEmpty
+            };
 
             var container = _bindings.Resources.Container;
 
@@ -66,11 +72,13 @@ namespace GamePlay.Players.Resource
             IPlayerResource resource,
             PlayerResourceOptions options)
         {
-            var elements = new PlayerResourceRow.Elements(
-                row.LargeRow.GameObject,
-                Large(row),
-                row.SmallRow.GameObject,
-                Small(row));
+            var elements = new PlayerResourceRow.Elements
+            {
+                LargeRoot = row.LargeRow.GameObject,
+                Large = Large(row),
+                SmallRoot = row.SmallRow.GameObject,
+                Small = Small(row)
+            };
 
             row.PlayerResourceRow.Setup(lifetime, resource, options, elements, reverse: false);
         }

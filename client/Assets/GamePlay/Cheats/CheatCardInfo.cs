@@ -5,16 +5,9 @@ namespace GamePlay.Cheats
 {
     public readonly struct CheatCardInfo
     {
-        public CheatCardInfo(int typeId, string name, Sprite icon)
-        {
-            TypeId = typeId;
-            Name = name;
-            Icon = icon;
-        }
-
-        public int TypeId { get; }
-        public string Name { get; }
-        public Sprite Icon { get; }
+        public required int TypeId { get; init; }
+        public required string Name { get; init; }
+        public required Sprite Icon { get; init; }
     }
 }
 #endif

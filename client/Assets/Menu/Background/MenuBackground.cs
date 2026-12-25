@@ -77,11 +77,13 @@ namespace Menu.Background
         {
             _isSearching = false;
             _isMatchFound = true;
-            _driver.TriggerPulse(new BackgroundPulse(
-                new Vector2(0.5f, 0.5f),
-                MenuBackgroundTheme.MatchFound.FoundColor,
-                2.25f,
-                MatchFoundPulseDuration));
+            _driver.TriggerPulse(new BackgroundPulse
+            {
+                OriginUv = new Vector2(0.5f, 0.5f),
+                Color = MenuBackgroundTheme.MatchFound.FoundColor,
+                Radius = 2.25f,
+                Duration = MatchFoundPulseDuration
+            });
             RefreshTarget();
         }
 

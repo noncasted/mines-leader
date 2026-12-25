@@ -4,17 +4,10 @@ namespace Meta
 {
     public class SessionData
     {
-        public SessionData(string serverUrl, Guid sessionId, string ticket)
-        {
-            ServerUrl = serverUrl;
-            SessionId = sessionId;
-            Ticket = ticket;
-        }
-
-        public string ServerUrl { get; }
-        public Guid SessionId { get; }
+        public required string ServerUrl { get; init; }
+        public required Guid SessionId { get; init; }
 
         // S4: the entry of this user into the session (SharedSessionAuth.Request.Ticket).
-        public string Ticket { get; }
+        public required string Ticket { get; init; }
     }
 }

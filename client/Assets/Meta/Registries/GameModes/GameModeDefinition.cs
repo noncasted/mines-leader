@@ -13,17 +13,9 @@ namespace Meta
 
     public class GameModeDefinition : IGameModeDefinition
     {
-        public GameModeDefinition(GameMatchType type, string name, string description, Sprite image)
-        {
-            Type = type;
-            Name = name;
-            Description = description;
-            Image = image;
-        }
-
-        public GameMatchType Type { get; }
-        public string Name { get; }
-        public string Description { get; }
-        public Sprite Image { get; }
+        public required GameMatchType Type { get; init; }
+        public required string Name { get; init; }
+        public required string Description { get; init; }
+        public required Sprite Image { get; init; }
     }
 }
