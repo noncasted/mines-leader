@@ -12,28 +12,12 @@ namespace GamePlay.Cards
     {
         public readonly struct SwarmCell
         {
-            public SwarmCell(
-                IBoardCell cell,
-                Position position,
-                Vector2 spawnWorld,
-                float swirlSign,
-                int startFrame,
-                int applyFrame)
-            {
-                Cell = cell;
-                Position = position;
-                SpawnWorld = spawnWorld;
-                SwirlSign = swirlSign;
-                StartFrame = startFrame;
-                ApplyFrame = applyFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public Vector2 SpawnWorld { get; }
-            public float SwirlSign { get; }
-            public int StartFrame { get; }
-            public int ApplyFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required Vector2 SpawnWorld { get; init; }
+            public required float SwirlSign { get; init; }
+            public required int StartFrame { get; init; }
+            public required int ApplyFrame { get; init; }
         }
 
         public const int TravelFrames = 7;
@@ -86,7 +70,15 @@ namespace GamePlay.Cards
                 var swirlSign = (i % 2 == 0) ? 1f : -1f;
                 var startFrame = (i % 6) * 2;
                 var applyFrame = startFrame + TravelFrames;
-                unsorted.Add(new SwarmCell(cell, position, spawn, swirlSign, startFrame, applyFrame));
+                unsorted.Add(new SwarmCell
+                {
+                    Cell = cell,
+                    Position = position,
+                    SpawnWorld = spawn,
+                    SwirlSign = swirlSign,
+                    StartFrame = startFrame,
+                    ApplyFrame = applyFrame
+                });
 
                 if (applyFrame > lastApply)
                     lastApply = applyFrame;

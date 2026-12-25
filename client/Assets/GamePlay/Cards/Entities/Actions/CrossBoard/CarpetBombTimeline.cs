@@ -12,16 +12,9 @@ namespace GamePlay.Cards
     {
         public readonly struct Target
         {
-            public Target(IBoardCell cell, Position position, int triggerFrame)
-            {
-                Cell = cell;
-                Position = position;
-                TriggerFrame = triggerFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public int TriggerFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required int TriggerFrame { get; init; }
         }
 
         public const int RollStartFrame = 2;
@@ -85,7 +78,12 @@ namespace GamePlay.Cards
                 var along = Vector2.Dot(cell.WorldPosition - StartWorld, axisDir);
                 var fraction = Mathf.Clamp01(along / totalDist);
                 var trigger = RollStartFrame + (int)Math.Round(fraction * RollFrames);
-                _targets.Add(new Target(cell, position, trigger));
+                _targets.Add(new Target
+                {
+                    Cell = cell,
+                    Position = position,
+                    TriggerFrame = trigger
+                });
             }
 
             End = RollStartFrame + RollFrames + TailFrames;

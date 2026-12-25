@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Cysharp.Threading.Tasks;
 using GamePlay.Boards;
 using Internal;
@@ -12,18 +13,10 @@ namespace GamePlay.Cards
     {
         public readonly struct Target
         {
-            public Target(IBoardCell cell, Position position, int ring, int triggerFrame)
-            {
-                Cell = cell;
-                Position = position;
-                Ring = ring;
-                TriggerFrame = triggerFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public int Ring { get; }
-            public int TriggerFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required int Ring { get; init; }
+            public required int TriggerFrame { get; init; }
         }
 
         public const int ShellImpactFrame = 8;
@@ -63,7 +56,13 @@ namespace GamePlay.Cards
                 var ring = Math.Abs(position.x - CenterGrid.x) + Math.Abs(position.y - CenterGrid.y);
                 var trigger = ShellImpactFrame + ring * FramesPerRing;
                 var cell = board.GetSyncedCell(payload.TargetPlayer, position);
-                unsorted.Add(new Target(cell, position, ring, trigger));
+                unsorted.Add(new Target
+                {
+                    Cell = cell,
+                    Position = position,
+                    Ring = ring,
+                    TriggerFrame = trigger
+                });
 
                 if (trigger > lastTrigger)
                     lastTrigger = trigger;
@@ -131,8 +130,8 @@ namespace GamePlay.Cards
 
             foreach (var p in targets)
             {
-                xCounts[p.x] = xCounts.TryGetValue(p.x, out var cx) ? cx + 1 : 1;
-                yCounts[p.y] = yCounts.TryGetValue(p.y, out var cy) ? cy + 1 : 1;
+                CollectionsMarshal.GetValueRefOrAddDefault(xCounts, p.x, out _)++;
+                CollectionsMarshal.GetValueRefOrAddDefault(yCounts, p.y, out _)++;
             }
 
             return new Position(PickMode(xCounts), PickMode(yCounts));

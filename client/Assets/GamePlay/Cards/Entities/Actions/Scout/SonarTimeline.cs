@@ -12,18 +12,10 @@ namespace GamePlay.Cards
     {
         public readonly struct Mine
         {
-            public Mine(IBoardCell cell, Position position, float clockwiseAngle, int triggerFrame)
-            {
-                Cell = cell;
-                Position = position;
-                ClockwiseAngle = clockwiseAngle;
-                TriggerFrame = triggerFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public float ClockwiseAngle { get; }
-            public int TriggerFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required float ClockwiseAngle { get; init; }
+            public required int TriggerFrame { get; init; }
         }
 
         public const int SweepStartFrame = 5;
@@ -81,7 +73,13 @@ namespace GamePlay.Cards
                     angle += Mathf.PI * 2f;
 
                 var triggerFrame = SweepStartFrame + (int)Math.Round(angle / (Mathf.PI * 2f) * SweepFrames);
-                unsorted.Add(new Mine(cell, position, angle, triggerFrame));
+                unsorted.Add(new Mine
+                {
+                    Cell = cell,
+                    Position = position,
+                    ClockwiseAngle = angle,
+                    TriggerFrame = triggerFrame
+                });
             }
 
             unsorted.Sort((a, b) => a.TriggerFrame != b.TriggerFrame

@@ -12,18 +12,10 @@ namespace GamePlay.Cards
     {
         public readonly struct VentCell
         {
-            public VentCell(IBoardCell cell, Position position, int startFrame, int applyFrame)
-            {
-                Cell = cell;
-                Position = position;
-                StartFrame = startFrame;
-                ApplyFrame = applyFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public int StartFrame { get; }
-            public int ApplyFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required int StartFrame { get; init; }
+            public required int ApplyFrame { get; init; }
         }
 
         public const int FramesPerRing = 2;
@@ -70,7 +62,13 @@ namespace GamePlay.Cards
                 var ring = (int)Math.Round(Math.Abs(position.x - cx) + Math.Abs(position.y - cy));
                 var startFrame = ring * FramesPerRing;
                 var cell = board.GetSyncedCell(payload.TargetPlayer, position);
-                unsorted.Add(new VentCell(cell, position, startFrame, startFrame + ApplyOffset));
+                unsorted.Add(new VentCell
+                {
+                    Cell = cell,
+                    Position = position,
+                    StartFrame = startFrame,
+                    ApplyFrame = startFrame + ApplyOffset
+                });
 
                 if (startFrame > lastStart)
                     lastStart = startFrame;

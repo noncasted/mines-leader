@@ -12,18 +12,10 @@ namespace GamePlay.Cards
     {
         public readonly struct PillarMine
         {
-            public PillarMine(IBoardCell cell, Position position, int startFrame, int applyFrame)
-            {
-                Cell = cell;
-                Position = position;
-                StartFrame = startFrame;
-                ApplyFrame = applyFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public int StartFrame { get; }
-            public int ApplyFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required int StartFrame { get; init; }
+            public required int ApplyFrame { get; init; }
         }
 
         public const int StaggerFrames = 3;
@@ -56,7 +48,13 @@ namespace GamePlay.Cards
                 var position = ordered[i];
                 var cell = board.GetSyncedCell(payload.TargetPlayer, position);
                 var startFrame = i * StaggerFrames;
-                _mines.Add(new PillarMine(cell, position, startFrame, startFrame + ApplyOffset));
+                _mines.Add(new PillarMine
+                {
+                    Cell = cell,
+                    Position = position,
+                    StartFrame = startFrame,
+                    ApplyFrame = startFrame + ApplyOffset
+                });
                 lastStart = startFrame;
             }
 

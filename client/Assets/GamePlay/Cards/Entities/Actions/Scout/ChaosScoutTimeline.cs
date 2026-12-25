@@ -12,28 +12,12 @@ namespace GamePlay.Cards
     {
         public readonly struct Target
         {
-            public Target(
-                IBoardCell cell,
-                Position position,
-                bool isMine,
-                bool opens,
-                int minesAround,
-                int triggerFrame)
-            {
-                Cell = cell;
-                Position = position;
-                IsMine = isMine;
-                Opens = opens;
-                MinesAround = minesAround;
-                TriggerFrame = triggerFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public bool IsMine { get; }
-            public bool Opens { get; }
-            public int MinesAround { get; }
-            public int TriggerFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required bool IsMine { get; init; }
+            public required bool Opens { get; init; }
+            public required int MinesAround { get; init; }
+            public required int TriggerFrame { get; init; }
         }
 
         public const int RollStartFrame = 2;
@@ -103,7 +87,15 @@ namespace GamePlay.Cards
                 var minesAround = 0;
                 var opens = !isMine && opened.TryGetValue(position, out minesAround);
 
-                _targets.Add(new Target(cell, position, isMine, opens, minesAround, trigger));
+                _targets.Add(new Target
+                {
+                    Cell = cell,
+                    Position = position,
+                    IsMine = isMine,
+                    Opens = opens,
+                    MinesAround = minesAround,
+                    TriggerFrame = trigger
+                });
                 _targetedPositions.Add(position);
             }
 

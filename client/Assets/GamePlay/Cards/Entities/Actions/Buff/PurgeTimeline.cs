@@ -12,16 +12,9 @@ namespace GamePlay.Cards
     {
         public readonly struct CleansedCell
         {
-            public CleansedCell(IBoardCell cell, Position position, int triggerFrame)
-            {
-                Cell = cell;
-                Position = position;
-                TriggerFrame = triggerFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public int TriggerFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required int TriggerFrame { get; init; }
         }
 
         public const int FramesPerRing = 2;
@@ -70,7 +63,12 @@ namespace GamePlay.Cards
                 _positions.Add(pos);
                 var dist = Vector2.Distance(cell.WorldPosition, CenterWorld) / Math.Max(0.01f, cellSize);
                 var trigger = (int)Math.Round(dist * FramesPerRing);
-                _cells.Add(new CleansedCell(cell, pos, trigger));
+                _cells.Add(new CleansedCell
+                {
+                    Cell = cell,
+                    Position = pos,
+                    TriggerFrame = trigger
+                });
 
                 if (trigger > lastTrigger)
                     lastTrigger = trigger;

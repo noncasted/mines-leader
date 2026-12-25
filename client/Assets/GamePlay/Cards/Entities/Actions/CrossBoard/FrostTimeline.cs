@@ -12,20 +12,11 @@ namespace GamePlay.Cards
     {
         public readonly struct IceCell
         {
-            public IceCell(IBoardCell cell, Position position, int ring, int startFrame, int applyFrame)
-            {
-                Cell = cell;
-                Position = position;
-                Ring = ring;
-                StartFrame = startFrame;
-                ApplyFrame = applyFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public int Ring { get; }
-            public int StartFrame { get; }
-            public int ApplyFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required int Ring { get; init; }
+            public required int StartFrame { get; init; }
+            public required int ApplyFrame { get; init; }
         }
 
         public const int FramesPerRing = 3;
@@ -83,7 +74,14 @@ namespace GamePlay.Cards
                 var ring = (int)Math.Round(Math.Abs(position.x - cx) + Math.Abs(position.y - cy));
                 var startFrame = ring * FramesPerRing;
                 var cell = board.GetSyncedCell(payload.TargetPlayer, position);
-                unsorted.Add(new IceCell(cell, position, ring, startFrame, startFrame + ApplyOffset));
+                unsorted.Add(new IceCell
+                {
+                    Cell = cell,
+                    Position = position,
+                    Ring = ring,
+                    StartFrame = startFrame,
+                    ApplyFrame = startFrame + ApplyOffset
+                });
 
                 if (startFrame > lastStart)
                     lastStart = startFrame;

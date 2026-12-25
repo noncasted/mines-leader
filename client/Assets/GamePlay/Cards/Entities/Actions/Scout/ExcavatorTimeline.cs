@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Cysharp.Threading.Tasks;
 using GamePlay.Boards;
 using Internal;
@@ -12,34 +13,14 @@ namespace GamePlay.Cards
     {
         public readonly struct Target
         {
-            public Target(
-                IBoardCell cell,
-                Position position,
-                int ring,
-                bool isCenter,
-                bool isMine,
-                bool opens,
-                int minesAround,
-                int triggerFrame)
-            {
-                Cell = cell;
-                Position = position;
-                Ring = ring;
-                IsCenter = isCenter;
-                IsMine = isMine;
-                Opens = opens;
-                MinesAround = minesAround;
-                TriggerFrame = triggerFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public int Ring { get; }
-            public bool IsCenter { get; }
-            public bool IsMine { get; }
-            public bool Opens { get; }
-            public int MinesAround { get; }
-            public int TriggerFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required int Ring { get; init; }
+            public required bool IsCenter { get; init; }
+            public required bool IsMine { get; init; }
+            public required bool Opens { get; init; }
+            public required int MinesAround { get; init; }
+            public required int TriggerFrame { get; init; }
         }
 
         public readonly struct Arm
@@ -117,7 +98,17 @@ namespace GamePlay.Cards
                 var opens = !isMine && opened.TryGetValue(position, out minesAround);
                 var isCenter = ring == 0;
 
-                unsorted.Add(new Target(cell, position, ring, isCenter, isMine, opens, minesAround, triggerFrame));
+                unsorted.Add(new Target
+                {
+                    Cell = cell,
+                    Position = position,
+                    Ring = ring,
+                    IsCenter = isCenter,
+                    IsMine = isMine,
+                    Opens = opens,
+                    MinesAround = minesAround,
+                    TriggerFrame = triggerFrame
+                });
                 _targetedPositions.Add(position);
 
                 if (isMine)
@@ -206,8 +197,8 @@ namespace GamePlay.Cards
 
             foreach (var p in targets)
             {
-                xCounts[p.x] = xCounts.TryGetValue(p.x, out var cx) ? cx + 1 : 1;
-                yCounts[p.y] = yCounts.TryGetValue(p.y, out var cy) ? cy + 1 : 1;
+                CollectionsMarshal.GetValueRefOrAddDefault(xCounts, p.x, out _)++;
+                CollectionsMarshal.GetValueRefOrAddDefault(yCounts, p.y, out _)++;
             }
 
             var bestX = PickMode(xCounts);

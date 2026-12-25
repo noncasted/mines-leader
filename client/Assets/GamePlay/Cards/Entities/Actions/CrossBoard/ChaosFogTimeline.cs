@@ -12,18 +12,10 @@ namespace GamePlay.Cards
     {
         public readonly struct BreachCell
         {
-            public BreachCell(IBoardCell cell, Position position, int startFrame, int applyFrame)
-            {
-                Cell = cell;
-                Position = position;
-                StartFrame = startFrame;
-                ApplyFrame = applyFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public int StartFrame { get; }
-            public int ApplyFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required int StartFrame { get; init; }
+            public required int ApplyFrame { get; init; }
         }
 
         public const int ApplyOffset = 2;
@@ -52,7 +44,13 @@ namespace GamePlay.Cards
                 var slot = Math.Abs(position.x * 5 + position.y * 3) % 7;
                 var startFrame = slot * 2;
                 var cell = board.GetSyncedCell(payload.TargetPlayer, position);
-                unsorted.Add(new BreachCell(cell, position, startFrame, startFrame + ApplyOffset));
+                unsorted.Add(new BreachCell
+                {
+                    Cell = cell,
+                    Position = position,
+                    StartFrame = startFrame,
+                    ApplyFrame = startFrame + ApplyOffset
+                });
 
                 if (startFrame > lastStart)
                     lastStart = startFrame;

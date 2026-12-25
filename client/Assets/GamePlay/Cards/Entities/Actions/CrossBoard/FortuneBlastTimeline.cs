@@ -12,18 +12,10 @@ namespace GamePlay.Cards
     {
         public readonly struct CoinDrop
         {
-            public CoinDrop(IBoardCell cell, Position position, int startFrame, int impactFrame)
-            {
-                Cell = cell;
-                Position = position;
-                StartFrame = startFrame;
-                ImpactFrame = impactFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public int StartFrame { get; }
-            public int ImpactFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required int StartFrame { get; init; }
+            public required int ImpactFrame { get; init; }
         }
 
         public const int FallFrames = 6;
@@ -56,7 +48,13 @@ namespace GamePlay.Cards
                 var startFrame = slot * 2;
                 var impactFrame = startFrame + FallFrames;
                 var cell = board.GetSyncedCell(payload.TargetPlayer, position);
-                unsorted.Add(new CoinDrop(cell, position, startFrame, impactFrame));
+                unsorted.Add(new CoinDrop
+                {
+                    Cell = cell,
+                    Position = position,
+                    StartFrame = startFrame,
+                    ImpactFrame = impactFrame
+                });
 
                 if (impactFrame > lastImpact)
                     lastImpact = impactFrame;

@@ -11,16 +11,9 @@ namespace GamePlay.Cards
     {
         public readonly struct Mine
         {
-            public Mine(IBoardCell cell, Position position, int triggerFrame)
-            {
-                Cell = cell;
-                Position = position;
-                TriggerFrame = triggerFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public int TriggerFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required int TriggerFrame { get; init; }
         }
 
         public const int SweepStartFrame = 3;
@@ -74,7 +67,12 @@ namespace GamePlay.Cards
                 var cell = board.GetSyncedCell(payload.TargetPlayer, position);
                 var fraction = Mathf.Clamp01((TopY - cell.WorldPosition.y) / spanY);
                 var triggerFrame = SweepStartFrame + (int)Math.Round(fraction * SweepFrames);
-                mines.Add(new Mine(cell, position, triggerFrame));
+                mines.Add(new Mine
+                {
+                    Cell = cell,
+                    Position = position,
+                    TriggerFrame = triggerFrame
+                });
             }
 
             mines.Sort((a, b) => a.TriggerFrame != b.TriggerFrame

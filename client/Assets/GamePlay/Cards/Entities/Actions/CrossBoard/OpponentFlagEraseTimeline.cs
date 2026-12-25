@@ -12,18 +12,10 @@ namespace GamePlay.Cards
     {
         public readonly struct BurnTarget
         {
-            public BurnTarget(IBoardCell cell, Position position, int startFrame, int unflagFrame)
-            {
-                Cell = cell;
-                Position = position;
-                StartFrame = startFrame;
-                UnflagFrame = unflagFrame;
-            }
-
-            public IBoardCell Cell { get; }
-            public Position Position { get; }
-            public int StartFrame { get; }
-            public int UnflagFrame { get; }
+            public required IBoardCell Cell { get; init; }
+            public required Position Position { get; init; }
+            public required int StartFrame { get; init; }
+            public required int UnflagFrame { get; init; }
         }
 
         public const int StaggerFrames = 2;
@@ -80,7 +72,13 @@ namespace GamePlay.Cards
                 var position = ordered[i];
                 var cell = board.GetSyncedCell(payload.TargetPlayer, position);
                 var startFrame = i * StaggerFrames;
-                _targets.Add(new BurnTarget(cell, position, startFrame, startFrame + UnflagOffset));
+                _targets.Add(new BurnTarget
+                {
+                    Cell = cell,
+                    Position = position,
+                    StartFrame = startFrame,
+                    UnflagFrame = startFrame + UnflagOffset
+                });
                 lastStart = startFrame;
             }
 
