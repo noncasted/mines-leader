@@ -39,7 +39,8 @@ namespace GamePlay.Tutorial
                    .As<IGameInput>()
                    .As<ICellsSelection>();
             builder.Register<TutorialRequests>()
-                   .As<IGameActionRequests>();
+                   .As<IGameActionRequests>()
+                   .AsSelf();
             builder.Register<BoardSnapshotHandler>();
             builder.Register<CardActionSnapshotHandler>();
 

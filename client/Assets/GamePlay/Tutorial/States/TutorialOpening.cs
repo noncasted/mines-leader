@@ -16,7 +16,7 @@ namespace GamePlay.Tutorial
             if (action is not SharedGameAction.Open open || open.Position != Target)
                 return TutorialChange.Rejected;
 
-            return new TutorialChange(new TutorialClue(), opened: board.Reveal(new[] { open.Position }));
+            return new TutorialChange(new TutorialTurns(), opened: board.Reveal(new[] { open.Position }));
         }
     }
 }

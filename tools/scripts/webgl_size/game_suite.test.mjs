@@ -28,6 +28,7 @@ test('ALL_GROUPS and buildPlan cover mandatory boot, lifecycle, faults, and onli
         'menu-profile-and-settings',
         'menu-play-modes-and-lobby-ui',
         'tutorial-full-flow',
+        'tutorial-early-exit-and-replay',
         'gameplay-pvp-full-lifecycle',
         'gameplay-vs-bot-match',
     ]) {

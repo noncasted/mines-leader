@@ -13,6 +13,16 @@ namespace GamePlay.Tutorial
             Configs = configs;
         }
 
+        private static readonly HashSet<Position> _reservedMines = new()
+        {
+            TutorialOptions.Mine,
+            TutorialOptions.Bloodhound,
+            new Position(11, 10),
+            TutorialOptions.ZipZap,
+            new Position(4, 13),
+            new Position(3, 13)
+        };
+
         private readonly HashSet<Position> _mines = new(TutorialOptions.Mines);
         private readonly HashSet<Position> _open = new();
 
@@ -32,7 +42,29 @@ namespace GamePlay.Tutorial
 
         public bool IsMine(Position position) => _mines.Contains(position);
 
+        public bool IsReservedMine(Position position) => _reservedMines.Contains(position);
+
         public bool IsOpen(Position position) => _open.Contains(position);
+
+        public IReadOnlyList<OpenedCell> Explode(Position mine)
+        {
+            if (_mines.Remove(mine) == false)
+                throw new InvalidOperationException($"Expected a mine at {mine}");
+
+            _open.Add(mine);
+            var updated = new List<OpenedCell>
+            {
+                new() { Position = mine, MinesAround = Count(mine) }
+            };
+
+            foreach (var neighbour in Neighbours(mine))
+            {
+                if (IsOpen(neighbour))
+                    updated.Add(new OpenedCell { Position = neighbour, MinesAround = Count(neighbour) });
+            }
+
+            return updated;
+        }
 
         public IReadOnlyList<OpenedCell> Reveal(IReadOnlyList<Position> targets)
         {

@@ -6,7 +6,7 @@ namespace GamePlay.Tutorial
     {
         public override TutorialFocus Focus => TutorialFocus.Flag;
         public override string Title => "Mark a mine";
-        public override string Hint => "Only one covered square touches this 1. It hides a mine.";
+        public override string Hint => "A 1 means one mine touches it, even diagonally. Only one covered square touches this 1.";
         public override string Instruction => "Right-click or hold the mine";
         public override string Retry => "Count diagonals. Flag the only covered neighbour of the 1.";
         public override Position? Target => TutorialOptions.MineClue;

@@ -44,25 +44,32 @@ namespace GamePlay.Tutorial
             var mana = configs.BloodHound_Normal.ManaCost + configs.ZipZap_Normal.ManaCost;
             player.Mana.Set(mana, mana, mana);
             player.Turns.Set(Moves, Moves, Moves, true);
+            player.Health.Set(TutorialOptions.Health, TutorialOptions.Health, TutorialOptions.Health);
             player.Board.UpdateState(Scenario.Mines, Scenario.Flags);
             _player.Set(player);
         }
 
-        public void Spend(INetworkContext action)
+        public void Spend(INetworkContext action, TutorialChange change)
         {
             var player = _context.Self;
-            var turns = player.Turns.Current.Value;
-            if (action is SharedGameAction.CardUse card)
-            {
-                var cost = _configs.Value.All[card.Payload.Type].ManaCost;
-                var mana = player.Mana;
-                mana.Set(mana.Current.Value - cost, mana.BaseMax.Value, mana.ResultMax.Value);
-                turns -= CardCost;
-            }
-            else if (action is SharedGameAction.Open)
-                turns--;
+            player.Health.Set(Scenario.Health, TutorialOptions.Health, TutorialOptions.Health);
 
-            player.Turns.Set(turns, Moves, Moves, !Scenario.Completed);
+            if (change.Damaged == false)
+            {
+                var turns = player.Turns.Current.Value;
+                if (action is SharedGameAction.CardUse card)
+                {
+                    var cost = _configs.Value.All[card.Payload.Type].ManaCost;
+                    var mana = player.Mana;
+                    mana.Set(mana.Current.Value - cost, mana.BaseMax.Value, mana.ResultMax.Value);
+                    turns -= CardCost;
+                }
+                else if (action is SharedGameAction.Open)
+                    turns--;
+
+                player.Turns.Set(turns, Moves, Moves, !Scenario.Completed);
+            }
+
             player.Board.UpdateState(Scenario.Mines, Scenario.Flags);
         }
 

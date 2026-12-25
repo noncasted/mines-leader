@@ -20,39 +20,46 @@ namespace GamePlay.Tests
         }
 
         [Test]
-        public void Inspections_AdvanceOnlyOnMatchingTap_WithoutPlaying()
+        public void Inspections_FollowActions_AdvanceOnlyOnMatchingFocus()
         {
-            Assert.That(TutorialScenario.StepCount, Is.EqualTo(10));
-            Assert.That(_lesson.Title, Is.EqualTo("Your board"));
-            Assert.That(_lesson.Hint, Is.EqualTo("Open safe squares and flag mines."));
-            Assert.That(_lesson.Instruction, Is.EqualTo("Tap the board to continue"));
-            var open = Open(TutorialOptions.Opening);
-            CheckInspection(TutorialFocus.Board, 1, TutorialFocus.Mana);
-            CheckInspection(TutorialFocus.Mana, 2, TutorialFocus.Board);
-            CheckInspection(TutorialFocus.Turns, 3, TutorialFocus.Mana);
+            Assert.That(TutorialScenario.StepCount, Is.EqualTo(8));
+            AssertStep(TutorialFocus.Opening, 1);
+            Assert.That(_lesson.Title, Is.EqualTo("First move"));
+            Assert.That(_lesson.Target, Is.EqualTo(TutorialOptions.Opening));
+            Assert.That(_lesson.Inspect(TutorialFocus.Turns).Accepted, Is.False);
 
-            Assert.That(_lesson.Inspect(TutorialFocus.Opening), Is.False);
-            AssertStep(TutorialFocus.Opening, 4);
+            var open = Open(TutorialOptions.Opening);
             var first = _lesson.Apply(open);
             Assert.That(first.Opened.Any(c => c.Position == TutorialOptions.MineClue), Is.True);
-            Assert.That(_lesson.Target, Is.EqualTo(TutorialOptions.MineClue));
-            CheckInspection(TutorialFocus.Clue, 5, TutorialFocus.Turns);
-            Assert.That(_lesson.Inspect(TutorialFocus.Clue), Is.False);
-            AssertStep(TutorialFocus.Flag, 6);
 
-            void CheckInspection(TutorialFocus focus, int number, TutorialFocus wrong)
+            CheckInspection(TutorialFocus.Turns, 2, TutorialFocus.Mana, expectGrant: null);
+            Assert.That(_lesson.Inspect(TutorialFocus.Turns).Accepted, Is.False);
+            AssertStep(TutorialFocus.Flag, 3);
+            Assert.That(_lesson.Target, Is.EqualTo(TutorialOptions.MineClue));
+
+            _lesson.Apply(Flag(TutorialOptions.Mine));
+            var safe = _lesson.Apply(Open(new Position(3, 8)));
+            var bloodhound = _lesson.Apply(Play(safe.Grant, TutorialOptions.Bloodhound));
+            Assert.That(bloodhound.Grant, Is.Null);
+
+            CheckInspection(TutorialFocus.Mana, 6, TutorialFocus.Turns, expectGrant: CardType.ZipZap);
+            AssertStep(TutorialFocus.ZipZap, 7);
+
+            void CheckInspection(TutorialFocus focus, int number, TutorialFocus wrong, CardType? expectGrant)
             {
                 AssertStep(focus, number);
-                var hint = _lesson.Hint;
-                Assert.That(_lesson.Inspect(wrong), Is.False);
-                Assert.That(_lesson.Hint, Is.Not.EqualTo(hint));
+                Assert.That(_lesson.Inspect(wrong).Accepted, Is.False);
                 AssertRejected(open);
                 AssertRejected(Flag(TutorialOptions.Mine));
                 AssertRejected(new SharedGameAction.CardUse());
                 AssertStep(focus, number);
-                Assert.That(_lesson.Inspect(focus), Is.True);
-                Assert.That(_lesson.Mines, Is.EqualTo(TutorialOptions.Mines.Count));
-                Assert.That(_lesson.Flags, Is.Zero);
+
+                var result = _lesson.Inspect(focus);
+                Assert.That(result.Accepted, Is.True);
+                if (expectGrant.HasValue)
+                    AssertGrant(result.Grant, expectGrant.Value);
+                else
+                    Assert.That(result.Grant, Is.Null);
             }
         }
 
@@ -68,21 +75,23 @@ namespace GamePlay.Tests
             {
                 BloodHound_Normal = new CardConfigOptions.Bloodhound { Size = size }
             });
-            InspectResources(_lesson);
-            AssertStep(TutorialFocus.Opening, 4);
+            AssertStep(TutorialFocus.Opening, 1);
+            Assert.That(_lesson.Health, Is.EqualTo(TutorialOptions.Health));
             Assert.That(_lesson.Target, Is.EqualTo(TutorialOptions.Opening));
+
             var start = _lesson.Apply(Open(TutorialOptions.Opening));
             Assert.That(start.Grant, Is.Null);
             Assert.That(start.Opened.Count, Is.GreaterThan(1));
-            Assert.That(_lesson.Target, Is.EqualTo(TutorialOptions.MineClue));
             AssertClue(start.Opened, TutorialOptions.MineClue, TutorialOptions.Mine);
             AssertClue(start.Opened, TutorialOptions.SafeClue, TutorialOptions.Mine, new Position(3, 8));
 
-            AssertStep(TutorialFocus.Clue, 5);
-            Assert.That(_lesson.Inspect(TutorialFocus.Clue), Is.True);
-            AssertStep(TutorialFocus.Flag, 6);
+            AssertStep(TutorialFocus.Turns, 2);
+            Assert.That(_lesson.Inspect(TutorialFocus.Turns).Accepted, Is.True);
+
+            AssertStep(TutorialFocus.Flag, 3);
+            Assert.That(_lesson.Target, Is.EqualTo(TutorialOptions.MineClue));
             var flag = _lesson.Apply(Flag(TutorialOptions.Mine));
-            AssertStep(TutorialFocus.Neighbour, 7);
+            AssertStep(TutorialFocus.Neighbour, 4);
             Assert.That(flag.Grant, Is.Null);
             Assert.That(flag.Flag.IsFlagged, Is.True);
             Assert.That(flag.Flag.Position, Is.EqualTo(TutorialOptions.Mine));
@@ -91,12 +100,13 @@ namespace GamePlay.Tests
             var move = Open(new Position(firstX, firstY));
             var safe = _lesson.Apply(move);
             Assert.That(safe.Opened.Single().Position, Is.EqualTo(move.Position));
-            AssertStep(TutorialFocus.Bloodhound, 8);
+            AssertStep(TutorialFocus.Bloodhound, 5);
             AssertGrant(safe.Grant, CardType.Bloodhound);
             AssertRejected(move);
 
             var bloodhound = Play(safe.Grant, TutorialOptions.Bloodhound);
             var first = _lesson.Apply(bloodhound);
+            Assert.That(first.Grant, Is.Null);
             Assert.That(first.Use.CardId, Is.EqualTo(safe.Grant.CardId));
             var cleared = (CardActionSnapshot.Bloodhound)first.Use.Data;
             Assert.That(cleared.TargetPlayer, Is.EqualTo(_player));
@@ -104,15 +114,19 @@ namespace GamePlay.Tests
             Assert.That(cleared.OpenedCells.Any(c => c.Position == TutorialOptions.ZipZap), Is.False);
             Assert.That(cleared.OpenedCells.Any(c => c.Position.DistanceTo(TutorialOptions.ZipZap) == 1), Is.True);
             Assert.That(_lesson.Mines, Is.EqualTo(TutorialOptions.Mines.Count - 2));
-            AssertStep(TutorialFocus.ZipZap, 9);
-            AssertGrant(first.Grant, CardType.ZipZap);
-            Assert.That(first.Grant.CardId, Is.Not.EqualTo(safe.Grant.CardId));
             AssertRejected(bloodhound);
 
-            var zipZap = Play(first.Grant, TutorialOptions.ZipZap);
+            AssertStep(TutorialFocus.Mana, 6);
+            var mana = _lesson.Inspect(TutorialFocus.Mana);
+            Assert.That(mana.Accepted, Is.True);
+            AssertGrant(mana.Grant, CardType.ZipZap);
+            Assert.That(mana.Grant.CardId, Is.Not.EqualTo(safe.Grant.CardId));
+            AssertStep(TutorialFocus.ZipZap, 7);
+
+            var zipZap = Play(mana.Grant, TutorialOptions.ZipZap);
             var second = _lesson.Apply(zipZap);
             Assert.That(second.Grant, Is.Null);
-            Assert.That(second.Use.CardId, Is.EqualTo(first.Grant.CardId));
+            Assert.That(second.Use.CardId, Is.EqualTo(mana.Grant.CardId));
             var chain = (CardActionSnapshot.ZipZap)second.Use.Data;
             Assert.That(chain.TargetCells, Is.EqualTo(new[] { TutorialOptions.ZipZap, new Position(4, 13), new Position(3, 13) }));
             Assert.That(chain.OpenedCells.Select(c => c.Position), Is.SupersetOf(chain.TargetCells));
@@ -121,16 +135,89 @@ namespace GamePlay.Tests
             AssertRejected(zipZap);
             Assert.That(_lesson.Target, Is.Null);
             Assert.That(_lesson.Completed, Is.False);
-            AssertStep(TutorialFocus.FreePlay, 10);
+            AssertStep(TutorialFocus.FreePlay, 8);
 
-            AssertRejected(Open(new Position(4, 10)));
             var last = Open(new Position(lastX, lastY));
             var finish = _lesson.Apply(last);
             Assert.That(finish.Grant, Is.Null);
             Assert.That(finish.Opened.Single().Position, Is.EqualTo(last.Position));
             Assert.That(_lesson.Completed, Is.True);
-            AssertStep(TutorialFocus.Complete, 10);
+            AssertStep(TutorialFocus.Complete, 8);
+            Assert.That(_lesson.Health, Is.EqualTo(TutorialOptions.Health));
             AssertRejected(last);
+        }
+
+        [Test]
+        public void OpeningReservedMine_ExplainsHealthOnce_AndKeepsMineFlaggable()
+        {
+            _lesson.Apply(Open(TutorialOptions.Opening));
+            _lesson.Inspect(TutorialFocus.Turns);
+            AssertStep(TutorialFocus.Flag, 3);
+
+            var hit = _lesson.Apply(Open(TutorialOptions.Mine));
+            Assert.That(hit.Accepted, Is.True);
+            Assert.That(hit.Damaged, Is.True);
+            Assert.That(hit.Explosion, Is.Null);
+            Assert.That(hit.Opened, Is.Empty);
+            Assert.That(_lesson.Mines, Is.EqualTo(TutorialOptions.Mines.Count));
+            Assert.That(_lesson.Health, Is.EqualTo(TutorialOptions.Health - 1));
+            AssertStep(TutorialFocus.Health, 3);
+
+            Assert.That(_lesson.Inspect(TutorialFocus.Health).Accepted, Is.True);
+            AssertStep(TutorialFocus.Flag, 3);
+
+            // Second attempt on the reserved mine does not re-show health or drain HP again.
+            AssertRejected(Open(TutorialOptions.Mine));
+            Assert.That(_lesson.Health, Is.EqualTo(TutorialOptions.Health - 1));
+            AssertStep(TutorialFocus.Flag, 3);
+
+            // The mine is still intact and flaggable.
+            Assert.That(_lesson.Apply(Flag(TutorialOptions.Mine)).Accepted, Is.True);
+            AssertStep(TutorialFocus.Neighbour, 4);
+        }
+
+        [Test]
+        public void OpeningNonReservedMine_Explodes_ShowsHealthOnce_AndClampsHealthAtOne()
+        {
+            _lesson.Apply(Open(TutorialOptions.Opening));
+            _lesson.Inspect(TutorialFocus.Turns);
+            _lesson.Apply(Flag(TutorialOptions.Mine));
+            var safe = _lesson.Apply(Open(new Position(3, 8)));
+            _lesson.Apply(Play(safe.Grant, TutorialOptions.Bloodhound));
+            var mana = _lesson.Inspect(TutorialFocus.Mana);
+            _lesson.Apply(Play(mana.Grant, TutorialOptions.ZipZap));
+            AssertStep(TutorialFocus.FreePlay, 8);
+
+            var minesBefore = _lesson.Mines;
+            var firstMine = new Position(4, 10);
+            var hit = _lesson.Apply(Open(firstMine));
+            Assert.That(hit.Accepted, Is.True);
+            Assert.That(hit.Damaged, Is.True);
+            Assert.That(hit.Explosion, Is.EqualTo(firstMine));
+            Assert.That(hit.Opened.Any(c => c.Position == firstMine), Is.True);
+            Assert.That(_lesson.Mines, Is.EqualTo(minesBefore - 1));
+            Assert.That(_lesson.Health, Is.EqualTo(TutorialOptions.Health - 1));
+            AssertStep(TutorialFocus.Health, 8);
+
+            Assert.That(_lesson.Inspect(TutorialFocus.Health).Accepted, Is.True);
+            AssertStep(TutorialFocus.FreePlay, 8);
+
+            // Further mine hits explode without repeating the Health detour and never kill the player.
+            var secondHit = _lesson.Apply(Open(new Position(5, 9)));
+            Assert.That(secondHit.Accepted, Is.True);
+            Assert.That(secondHit.Damaged, Is.True);
+            Assert.That(secondHit.Explosion, Is.EqualTo(new Position(5, 9)));
+            Assert.That(_lesson.Health, Is.EqualTo(1));
+            AssertStep(TutorialFocus.FreePlay, 8);
+
+            var thirdHit = _lesson.Apply(Open(new Position(8, 9)));
+            Assert.That(thirdHit.Accepted, Is.True);
+            Assert.That(_lesson.Health, Is.EqualTo(1));
+            AssertStep(TutorialFocus.FreePlay, 8);
+
+            // Safe opening still completes the lesson.
+            Assert.That(_lesson.Apply(Open(new Position(4, 7))).Accepted, Is.True);
+            Assert.That(_lesson.Completed, Is.True);
         }
 
         [Test]
@@ -139,12 +226,12 @@ namespace GamePlay.Tests
             var initial = _lesson.Hint;
             AssertRejected(Flag(TutorialOptions.Mine));
             Assert.That(_lesson.Hint, Is.Not.EqualTo(initial));
-            InspectResources(_lesson);
+
             var first = Open(TutorialOptions.Opening);
             var opening = _lesson.Apply(first);
             AssertRejected(first);
-            Assert.That(_lesson.Inspect(TutorialFocus.Clue), Is.True);
-            AssertRejected(Open(TutorialOptions.Mine));
+            Assert.That(_lesson.Inspect(TutorialFocus.Turns).Accepted, Is.True);
+
             AssertRejected(Flag(new Position(3, 8)));
             Assert.That(_lesson.Flags, Is.Zero);
             Assert.That(_lesson.Target, Is.EqualTo(TutorialOptions.MineClue));
@@ -153,22 +240,20 @@ namespace GamePlay.Tests
             Assert.That(_lesson.Apply(flag).Accepted, Is.True);
             AssertRejected(flag);
             AssertRejected(new SharedGameAction.RemoveFlag { Position = TutorialOptions.Mine });
-            AssertRejected(Open(TutorialOptions.Bloodhound));
             AssertGrant(_lesson.Apply(Open(new Position(3, 8))).Grant, CardType.Bloodhound);
 
             var replay = new TutorialScenario(_player, new CardConfigOptions());
             Assert.That(replay.Flags, Is.Zero);
+            Assert.That(replay.Health, Is.EqualTo(TutorialOptions.Health));
             Assert.That(replay.Hint, Is.EqualTo(initial));
-            InspectResources(replay);
             Assert.That(replay.Apply(first).Opened, Is.EquivalentTo(opening.Opened));
         }
 
         [Test]
         public void CancelledDropOrWrongCard_LeavesTheSameCardPlayable()
         {
-            InspectResources(_lesson);
             _lesson.Apply(Open(TutorialOptions.Opening));
-            Assert.That(_lesson.Inspect(TutorialFocus.Clue), Is.True);
+            _lesson.Inspect(TutorialFocus.Turns);
             _lesson.Apply(Flag(TutorialOptions.Mine));
             var card = _lesson.Apply(Open(new Position(3, 8))).Grant;
             AssertRejected(Play(card, CardDropResult.Failed.Position.ToPosition()));
@@ -186,17 +271,11 @@ namespace GamePlay.Tests
             Assert.That(_lesson.Target, Is.EqualTo(TutorialOptions.Bloodhound));
             Assert.That(_lesson.Mines, Is.EqualTo(TutorialOptions.Mines.Count));
 
-            var next = _lesson.Apply(Play(card, TutorialOptions.Bloodhound)).Grant;
+            Assert.That(_lesson.Apply(Play(card, TutorialOptions.Bloodhound)).Accepted, Is.True);
+            var next = _lesson.Inspect(TutorialFocus.Mana).Grant;
             AssertGrant(next, CardType.ZipZap);
             AssertRejected(Play(next, CardDropResult.Failed.Position.ToPosition()));
             Assert.That(_lesson.Apply(Play(next, TutorialOptions.ZipZap)).Accepted, Is.True);
-        }
-
-        private static void InspectResources(TutorialScenario scenario)
-        {
-            Assert.That(scenario.Inspect(TutorialFocus.Board), Is.True);
-            Assert.That(scenario.Inspect(TutorialFocus.Mana), Is.True);
-            Assert.That(scenario.Inspect(TutorialFocus.Turns), Is.True);
         }
 
         private void AssertStep(TutorialFocus focus, int number)
@@ -230,6 +309,8 @@ namespace GamePlay.Tests
             Assert.That(result.Use, Is.Null);
             Assert.That(result.Opened, Is.Empty);
             Assert.That(result.Flag, Is.Null);
+            Assert.That(result.Explosion, Is.Null);
+            Assert.That(result.Damaged, Is.False);
         }
 
         private void AssertGrant(PlayerSnapshotRecord.CardAdd grant, CardType type)

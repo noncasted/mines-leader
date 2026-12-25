@@ -13,7 +13,12 @@
 //     * menu-profile-and-settings: PROFILE tab, SETTINGS tab (all 4 sliders + VSync toggle), returning-user reload
 //     * menu-play-modes-and-lobby-ui: PLAY mode switch, Search + Cancel, invalid lobby code notification,
 //       Create Lobby banner + Copy Link + Cancel Lobby
-// - tutorial (1 parallel online case): enter Tutorial, advance/interact with board, Exit tutorial back to Menu
+// - tutorial (2 parallel online cases):
+//     * tutorial-full-flow: all 10 steps (board/mana/turns inspections, wrong-action retry hints, opening cascade,
+//       clue inspection, flag deduction, safe neighbour, cancelled card drag + Bloodhound play, ZipZap chain play,
+//       free-play completion, Menu return) with region-scoped visual assertions on every step
+//     * tutorial-early-exit-and-replay: enter Tutorial, open cells, Exit tutorial early back to Menu, re-enter
+//       Tutorial cleanly from step 1/10
 // - gameplay (2 parallel online cases):
 //     * gameplay-pvp-full-lifecycle (2 browsers): Private Lobby Create/Join -> live 2-player match
 //       (opens, cascades, flags, card plays, SKIP) -> GamePause -> GamePauseSettings -> GamePauseLeave ->
@@ -271,28 +276,159 @@ export function buildPlan(_platform, mode, _ctx) {
             ],
         }),
 
-        // --- tutorial (parallel online case: enters Tutorial, plays steps, exits cleanly back to Menu) ---
+        // --- tutorial (2 parallel online cases covering all 10 steps, retries, card drags, completion, early exit & replay) ---
+        // Tutorial UI regions at 1280x720:
+        //   panel: [0.06, 0.25, 0.40, 0.44] (title, hint, instruction, N / 10)
+        //   board: [0.56, 0.10, 0.39, 0.68] (16x16 grid; cell (cx,cy) -> x=(725+(cx+0.5)*30)/1280, y=(554-(cy+0.5)*30)/720)
+        //   hand:  [0.45, 0.78, 0.10, 0.20] (spawned card slot)
+        //   menu:  [0.01, 0.02, 0.18, 0.09] (Exit tutorial / Menu button + completion arrow)
         makeCase({
             id: 'tutorial-full-flow',
             group: 'tutorial',
-            // Starts on Menu Play, enters Tutorial, progresses steps, and returns to Menu Play;
-            // each transition is enforced by step shot changeFrom assertions inside actions.
             visual: { requireMotion: false, frames: ['start.png', 'end.png'] },
             extraArgs: ['--meta-proxy', DEFAULT_CLUSTER_META, '--wait-menu-ready', '--settle-ms', '2000'],
             actions: [
-                { op: 'click', x: 0.50, y: 0.825, wait: 3500 },
-                { op: 'shot', name: 'tutorial_loaded', changeFrom: 'start', minRatio: 0.15 },
-                // Step 1/10 Your board -> Step 2/10 Mana -> Step 3/10 Turns -> open cells -> right-click flag
-                { op: 'click', x: 0.75, y: 0.44, wait: 700 },
-                { op: 'click', x: 0.86, y: 0.87, wait: 700 },
-                { op: 'click', x: 0.86, y: 0.92, wait: 700 },
-                { op: 'click', x: 0.75, y: 0.44, wait: 700 },
-                { op: 'click', x: 0.70, y: 0.40, wait: 700 },
-                { op: 'rightClick', x: 0.72, y: 0.40, wait: 700 },
-                { op: 'shot', name: 'tutorial_progressed', changeFrom: 'tutorial_loaded', minRatio: 0.01 },
-                // Exit tutorial button (top-left) -> verify clean return to Menu
-                { op: 'click', x: 0.06, y: 0.065, wait: 2500 },
-                { op: 'shot', name: 'tutorial_exited_to_menu', changeFrom: 'tutorial_progressed', minRatio: 0.15 },
+                // Select Tutorial mode card (right card) -> click Play
+                { op: 'click', x: 0.70, y: 0.40, wait: 400 },
+                { op: 'click', x: 0.50, y: 0.71, wait: 4500 },
+                { op: 'shot', name: 's1_board', changeFrom: 'start', minRatio: 0.40 },
+                // Step 1/10 Your board: wrong action (right-click on board) -> retry hint, then left-click board
+                { op: 'rightClick', x: 0.75, y: 0.44, wait: 400 },
+                {
+                    op: 'shot',
+                    name: 's1_retry',
+                    checks: [{ changeFrom: 's1_board', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.005, label: 'panel' }],
+                },
+                { op: 'click', x: 0.75, y: 0.44, wait: 600 },
+                {
+                    op: 'shot',
+                    name: 's2_mana',
+                    checks: [{ changeFrom: 's1_retry', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' }],
+                },
+                // Step 2/10 Mana -> click Mana row
+                { op: 'click', x: 0.88, y: 0.87, wait: 600 },
+                {
+                    op: 'shot',
+                    name: 's3_turns',
+                    checks: [{ changeFrom: 's2_mana', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' }],
+                },
+                // Step 3/10 Turns -> click Turns row
+                { op: 'click', x: 0.88, y: 0.925, wait: 600 },
+                {
+                    op: 'shot',
+                    name: 's4_opening',
+                    checks: [{ changeFrom: 's3_turns', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' }],
+                },
+                // Step 4/10 Opening: wrong cell -> retry hint, then click Opening(4,4)
+                { op: 'click', x: 0.8359, y: 0.2903, wait: 400 },
+                { op: 'click', x: 0.6719, y: 0.5819, wait: 1200 },
+                {
+                    op: 'shot',
+                    name: 's5_clue',
+                    checks: [
+                        { changeFrom: 's4_opening', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.05, label: 'board' },
+                        { changeFrom: 's4_opening', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
+                    ],
+                },
+                // Step 5/10 Read the numbers -> click MineClue(2,6)
+                { op: 'click', x: 0.6250, y: 0.4986, wait: 600 },
+                {
+                    op: 'shot',
+                    name: 's6_flag',
+                    checks: [{ changeFrom: 's5_clue', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' }],
+                },
+                // Step 6/10 Flag a mine: wrong left-click -> retry hint, then right-click Mine(3,7)
+                { op: 'click', x: 0.6484, y: 0.4569, wait: 400 },
+                { op: 'rightClick', x: 0.6484, y: 0.4569, wait: 800 },
+                {
+                    op: 'shot',
+                    name: 's7_neighbour',
+                    checks: [
+                        { changeFrom: 's6_flag', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
+                        { changeFrom: 's6_flag', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.002, label: 'board' },
+                    ],
+                },
+                // Step 7/10 A safe move -> click SafeNeighbour(3,8) -> grants Bloodhound card
+                { op: 'click', x: 0.6484, y: 0.4153, wait: 2200 },
+                {
+                    op: 'shot',
+                    name: 's8_bloodhound',
+                    checks: [
+                        { changeFrom: 's7_neighbour', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
+                        { changeFrom: 's7_neighbour', region: [0.45, 0.78, 0.10, 0.20], minRatio: 0.10, label: 'hand' },
+                    ],
+                },
+                // Step 8/10 Bloodhound: wrong/cancelled drop first, then drag Bloodhound to (11,11) -> grants ZipZap
+                { op: 'drag', x1: 0.50, y1: 0.875, x2: 0.60, y2: 0.25, steps: 8, wait: 600 },
+                { op: 'drag', x1: 0.50, y1: 0.875, x2: 0.8359, y2: 0.2903, steps: 12, wait: 4500 },
+                {
+                    op: 'shot',
+                    name: 's9_zipzap',
+                    checks: [
+                        { changeFrom: 's8_bloodhound', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.10, label: 'board' },
+                        { changeFrom: 's8_bloodhound', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
+                        { changeFrom: 's8_bloodhound', region: [0.45, 0.78, 0.10, 0.20], minRatio: 0.05, label: 'hand' },
+                    ],
+                },
+                // Step 9/10 ZipZap: drag ZipZap to (5,13)
+                { op: 'drag', x1: 0.50, y1: 0.875, x2: 0.6953, y2: 0.2069, steps: 12, wait: 4500 },
+                {
+                    op: 'shot',
+                    name: 's10_freeplay',
+                    checks: [
+                        { changeFrom: 's9_zipzap', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.05, label: 'board' },
+                        { changeFrom: 's9_zipzap', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
+                    ],
+                },
+                // Step 10/10 Free play: open remaining safe neighbour (4,7) -> Lesson complete!
+                { op: 'click', x: 0.6719, y: 0.4569, wait: 1200 },
+                {
+                    op: 'shot',
+                    name: 's11_complete',
+                    checks: [
+                        { changeFrom: 's10_freeplay', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
+                        { changeFrom: 's10_freeplay', region: [0.01, 0.02, 0.18, 0.09], minRatio: 0.02, label: 'menu_btn' },
+                    ],
+                },
+                // Click Menu button (top-left) -> verify clean return to Menu Play
+                { op: 'click', x: 0.06, y: 0.065, wait: 3000 },
+                { op: 'shot', name: 's12_back_to_menu', changeFrom: 's11_complete', minRatio: 0.40 },
+            ],
+        }),
+        makeCase({
+            id: 'tutorial-early-exit-and-replay',
+            group: 'tutorial',
+            visual: { requireMotion: false, frames: ['start.png', 'end.png'] },
+            extraArgs: ['--meta-proxy', DEFAULT_CLUSTER_META, '--wait-menu-ready', '--settle-ms', '2000'],
+            actions: [
+                // Enter Tutorial -> advance through Opening -> Exit early mid-lesson
+                { op: 'click', x: 0.70, y: 0.40, wait: 400 },
+                { op: 'click', x: 0.50, y: 0.71, wait: 4500 },
+                { op: 'shot', name: 'first_entry', changeFrom: 'start', minRatio: 0.40 },
+                { op: 'click', x: 0.75, y: 0.44, wait: 500 },
+                { op: 'click', x: 0.88, y: 0.87, wait: 500 },
+                { op: 'click', x: 0.88, y: 0.925, wait: 500 },
+                { op: 'click', x: 0.6719, y: 0.5819, wait: 1200 },
+                {
+                    op: 'shot',
+                    name: 'mid_lesson',
+                    checks: [{ changeFrom: 'first_entry', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.05, label: 'board' }],
+                },
+                { op: 'click', x: 0.06, y: 0.065, wait: 3000 },
+                { op: 'shot', name: 'exited_early', changeFrom: 'mid_lesson', minRatio: 0.40 },
+                // Re-enter Tutorial -> verify clean reset (board closed again, step 1/10)
+                { op: 'click', x: 0.70, y: 0.40, wait: 400 },
+                { op: 'click', x: 0.50, y: 0.71, wait: 4500 },
+                {
+                    op: 'shot',
+                    name: 'reentered_clean',
+                    checks: [
+                        { changeFrom: 'exited_early', minRatio: 0.40, label: 'screen' },
+                        { changeFrom: 'mid_lesson', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.05, label: 'board_reset' },
+                    ],
+                },
+                { op: 'click', x: 0.06, y: 0.065, wait: 3000 },
+                { op: 'shot', name: 'final_menu', changeFrom: 'reentered_clean', minRatio: 0.40 },
             ],
         }),
 

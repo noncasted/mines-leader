@@ -7,6 +7,7 @@ namespace GamePlay.Tutorial
     {
         public const int Width = 16;
         public const int Height = 16;
+        public const int Health = 3;
 
         public static Position Opening => new(4, 4);
         public static Position MineClue => new(2, 6);

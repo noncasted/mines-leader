@@ -11,13 +11,17 @@ namespace GamePlay.Tutorial
             IReadOnlyList<OpenedCell> opened = null,
             BoardSnapshotRecord.Flag flag = null,
             PlayerSnapshotRecord.CardUse use = null,
-            PlayerSnapshotRecord.CardAdd grant = null)
+            PlayerSnapshotRecord.CardAdd grant = null,
+            Position? explosion = null,
+            bool damaged = false)
         {
             Next = next;
             Opened = opened ?? Array.Empty<OpenedCell>();
             Flag = flag;
             Use = use;
             Grant = grant;
+            Explosion = explosion;
+            Damaged = damaged;
         }
 
         internal static TutorialChange Rejected { get; } = new(null);
@@ -27,5 +31,7 @@ namespace GamePlay.Tutorial
         public BoardSnapshotRecord.Flag Flag { get; }
         public PlayerSnapshotRecord.CardUse Use { get; }
         public PlayerSnapshotRecord.CardAdd Grant { get; }
+        public Position? Explosion { get; }
+        public bool Damaged { get; }
     }
 }

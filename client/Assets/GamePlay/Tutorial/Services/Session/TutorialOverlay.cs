@@ -32,7 +32,6 @@ namespace GamePlay.Tutorial
             _players.Canvas.worldCamera = _camera.Camera;
             _players.Opponent.GameObject.SetActive(false);
             _players.Player.Buffs.GameObject.SetActive(false);
-            _players.Player.Resources.Container.Health.GameObject.SetActive(false);
             _players.GameObject.SetActive(true);
 
             _round.Canvas.worldCamera = _camera.Camera;

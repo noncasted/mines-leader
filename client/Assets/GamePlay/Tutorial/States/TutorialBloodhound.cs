@@ -31,8 +31,7 @@ namespace GamePlay.Tutorial
                 ExplodedCells = mines
             });
 
-            var next = new TutorialZipZap();
-            return new TutorialChange(next, use: record, grant: next.Grant(board.PlayerId));
+            return new TutorialChange(new TutorialMana(), use: record);
         }
     }
 }

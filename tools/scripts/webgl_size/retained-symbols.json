@@ -1,6 +1,21 @@
 {
   "version": 1,
   "symbols": {
+    "managed:System.Private.CoreLib::System.Collections.Generic.IEnumerator`1<T> System.Collections.Generic.HashSet`1<Unity.IL2CPP.Metadata.__Il2CppFullySharedGenericType>::System.Collections.Generic.IEnumerable<T>.GetEnumerator()": {
+      "reason": "TutorialBoard.Reveal enumerates HashSet<Position> via LINQ Where (IL2CPP shared generic)",
+      "category": "bcl",
+      "addedAt": "2026-12-25"
+    },
+    "managed:System.Private.CoreLib::System.Globalization.CalendarId System.Globalization.UmAlQuraCalendar::get_BaseCalendarID()": {
+      "reason": "auto-recovered trap in tutorial-full-flow (round 2)",
+      "category": "bcl",
+      "addedAt": "2026-12-25"
+    },
+    "managed:System.Text.RegularExpressions::System.Void System.Text.RegularExpressions.GroupCollection/<get_Values>d__51::System.IDisposable.Dispose()": {
+      "reason": "auto-recovered trap in tutorial-full-flow (round 1)",
+      "category": "bcl",
+      "addedAt": "2026-12-25"
+    },
     "managed:UnityEngine.CoreModule::System.Void UnityEngine.Application::Internal_RaiseExitCancellationToken()": {
       "reason": "Unity 7000.0.0b1 Quit() teardown path",
       "category": "unity",

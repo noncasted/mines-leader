@@ -16,7 +16,39 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
 const { launch } = await import(path.join(ROOT, 'tools/framework/tools/scripts/web-bench/stand/cdp.mjs'));
 const { capture } = await import(path.join(ROOT, 'tools/framework/tools/scripts/webgl-cut/capture.mjs'));
-const { diffFrames, analyzeFrame } = await import(path.join(ROOT, 'tools/framework/tools/scripts/webgl-cut/visual.mjs'));
+const { decodePng, diffFrames, analyzeFrame } = await import(path.join(ROOT, 'tools/framework/tools/scripts/webgl-cut/visual.mjs'));
+
+function diffRegion(pngPathA, pngPathB, region) {
+    if (!region) return diffFrames(pngPathA, pngPathB);
+    const a = decodePng(fs.readFileSync(pngPathA));
+    const b = decodePng(fs.readFileSync(pngPathB));
+    if (a.width !== b.width || a.height !== b.height)
+        return { resized: true, changedRatio: 1, meanAbsDiff: 255 };
+    const [rx, ry, rw, rh] = region;
+    const x0 = Math.max(0, Math.floor(rx * a.width));
+    const y0 = Math.max(0, Math.floor(ry * a.height));
+    const x1 = Math.min(a.width, Math.ceil((rx + rw) * a.width));
+    const y1 = Math.min(a.height, Math.ceil((ry + rh) * a.height));
+    let count = 0;
+    let changed = 0;
+    let totalDiff = 0;
+    for (let y = y0; y < y1; y += 2) {
+        for (let x = x0; x < x1; x += 2) {
+            const i = (y * a.width + x) * 4;
+            const d = (Math.abs(a.rgba[i] - b.rgba[i]) +
+                       Math.abs(a.rgba[i + 1] - b.rgba[i + 1]) +
+                       Math.abs(a.rgba[i + 2] - b.rgba[i + 2])) / 3;
+            totalDiff += d;
+            if (d > 8) changed++;
+            count++;
+        }
+    }
+    return {
+        resized: false,
+        changedRatio: +(changed / Math.max(1, count)).toFixed(4),
+        meanAbsDiff: +(totalDiff / Math.max(1, count)).toFixed(2),
+    };
+}
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -592,20 +624,40 @@ async function runActions(session, actions, { viewport, outDir, timeoutMs = 9000
             if (info.isBlank && act.allowBlank !== true) {
                 throw new Error(`Step screenshot '${act.name}' is blank/flat (std=${info.stdLuma}, buckets=${info.uniqueBuckets})`);
             }
-            if (act.changeFrom) {
-                const refPath = shots.get(act.changeFrom) || path.join(outDir, act.changeFrom);
-                if (!fs.existsSync(refPath)) {
-                    throw new Error(`Missing reference screenshot '${act.changeFrom}' for step '${act.name}'`);
-                }
-                const diff = diffFrames(refPath, fpath);
-                rec.changeFrom = act.changeFrom;
-                rec.changedRatio = diff.changedRatio;
-                rec.meanAbsDiff = diff.meanAbsDiff;
-                const minRatio = act.minRatio ?? 0.01;
-                if (diff.changedRatio < minRatio && diff.meanAbsDiff < 1.5) {
-                    throw new Error(
-                        `Step '${act.name}' did not visually change from '${act.changeFrom}' (changedRatio=${diff.changedRatio} < ${minRatio}, meanAbsDiff=${diff.meanAbsDiff})`
-                    );
+            const checks = Array.isArray(act.checks)
+                ? act.checks
+                : act.changeFrom
+                    ? [{ changeFrom: act.changeFrom, region: act.region || null, minRatio: act.minRatio ?? 0.01, label: act.regionLabel || null }]
+                    : [];
+            if (checks.length > 0) {
+                rec.checks = [];
+                for (const chk of checks) {
+                    const refPath = shots.get(chk.changeFrom) || path.join(outDir, chk.changeFrom);
+                    if (!fs.existsSync(refPath)) {
+                        throw new Error(`Missing reference screenshot '${chk.changeFrom}' for step '${act.name}'`);
+                    }
+                    const diff = diffRegion(refPath, fpath, chk.region || null);
+                    const minRatio = chk.minRatio ?? 0.01;
+                    const entry = {
+                        changeFrom: chk.changeFrom,
+                        label: chk.label || undefined,
+                        region: chk.region || undefined,
+                        changedRatio: diff.changedRatio,
+                        meanAbsDiff: diff.meanAbsDiff,
+                    };
+                    rec.checks.push(entry);
+                    if (checks.length === 1 && !chk.region) {
+                        rec.changeFrom = chk.changeFrom;
+                        rec.changedRatio = diff.changedRatio;
+                        rec.meanAbsDiff = diff.meanAbsDiff;
+                    }
+                    const minDiff = chk.region ? 0.4 : 1.5;
+                    if (diff.changedRatio < minRatio && diff.meanAbsDiff < minDiff) {
+                        const area = chk.label ? ` [${chk.label}]` : chk.region ? ` [${chk.region.join(',')}]` : '';
+                        throw new Error(
+                            `Step '${act.name}'${area} did not visually change from '${chk.changeFrom}' (changedRatio=${diff.changedRatio} < ${minRatio}, meanAbsDiff=${diff.meanAbsDiff})`
+                        );
+                    }
                 }
             }
             shots.set(act.name, fpath);

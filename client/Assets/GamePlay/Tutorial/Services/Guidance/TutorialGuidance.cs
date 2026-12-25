@@ -17,22 +17,27 @@ namespace GamePlay.Tutorial
             PlayersOverlayUIBindings overlay,
             IGameContext context,
             IGameInput input,
-            IUpdater updater)
+            IUpdater updater,
+            TutorialRequests requests)
         {
             _host = overlay.GetComponent<TutorialPanelHost>();
             _mana = overlay.Player.Resources.Container.Mana.RectTransform;
             _turns = overlay.Player.Resources.Container.Turns.RectTransform;
+            _health = overlay.Player.Resources.Container.Health.RectTransform;
             _context = context;
             _input = input;
             _updater = updater;
+            _requests = requests;
         }
 
         private readonly TutorialPanelHost _host;
         private readonly RectTransform _mana;
         private readonly RectTransform _turns;
+        private readonly RectTransform _health;
         private readonly IGameContext _context;
         private readonly IGameInput _input;
         private readonly IUpdater _updater;
+        private readonly TutorialRequests _requests;
 
         public async UniTask Show(IReadOnlyLifetime lifetime, TutorialScenario scenario)
         {
@@ -69,23 +74,21 @@ namespace GamePlay.Tutorial
 
             switch (focus)
             {
-                case TutorialFocus.Board:
-                    pointer.Board(step, _updater);
-                    InspectWhen(() => board.TryGetCellAt(_input.World, out _));
-                    break;
-                case TutorialFocus.Mana:
-                case TutorialFocus.Turns:
-                    var row = focus == TutorialFocus.Mana ? _mana : _turns;
-                    pointer.Row(step, _updater, row);
-                    InspectWhen(() => row.rect.Contains(row.InverseTransformPoint(_input.World)));
-                    break;
                 case TutorialFocus.Opening:
                     pointer.Cell(step, _updater, Cell(scenario.Target.Value));
                     break;
-                case TutorialFocus.Clue:
-                    var clue = Cell(scenario.Target.Value);
-                    pointer.Cell(step, _updater, clue);
-                    InspectWhen(() => board.TryGetCellAt(_input.World, out var cell) && cell == clue && cell.IsFree());
+                case TutorialFocus.Turns:
+                case TutorialFocus.Mana:
+                case TutorialFocus.Health:
+                    var row = focus switch
+                    {
+                        TutorialFocus.Turns => _turns,
+                        TutorialFocus.Mana => _mana,
+                        TutorialFocus.Health => _health,
+                        _ => throw new ArgumentOutOfRangeException(nameof(focus), focus, null)
+                    };
+                    pointer.Row(step, _updater, row);
+                    InspectAnyTap();
                     break;
                 case TutorialFocus.Flag:
                 case TutorialFocus.Neighbour:
@@ -109,11 +112,19 @@ namespace GamePlay.Tutorial
 
             IBoardCell Cell(Position position) => board.GetSyncedCell(_context.Self.Id, position);
 
-            void InspectWhen(Func<bool> hit)
+            void InspectAnyTap()
             {
-                _input.Open.AdviseTrue(step, () => {
-                    if (hit())
-                        scenario.Inspect(focus);
+                // Ignore the press that just triggered this step; dismiss on the next tap anywhere.
+                var armed = _input.Open.Value == false;
+                _input.Open.Advise(step, (_, pressed) => {
+                    if (pressed == false)
+                    {
+                        armed = true;
+                        return;
+                    }
+
+                    if (armed)
+                        _requests.Inspect(focus);
                 });
             }
         }

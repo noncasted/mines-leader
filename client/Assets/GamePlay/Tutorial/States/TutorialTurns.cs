@@ -4,10 +4,10 @@ namespace GamePlay.Tutorial
     {
         public override TutorialFocus Focus => TutorialFocus.Turns;
         public override string Title => "Turns";
-        public override string Hint => "Each opening or card costs one turn.";
-        public override string Instruction => "Tap the Turns counter";
-        public override string Retry => "Find how many turns you have left.";
+        public override string Hint => "Opening a square spent 1 turn. Watch how many turns you have left.";
+        public override string Instruction => "Tap anywhere to continue";
+        public override string Retry => Hint;
 
-        public override TutorialStep Next() => new TutorialOpening();
+        public override TutorialStep Next() => new TutorialFlag();
     }
 }

@@ -9,7 +9,6 @@ namespace GamePlay.Tutorial
     [DisallowMultipleComponent]
     public sealed class TutorialPointer : MonoBehaviour
     {
-        [SerializeField] private RectTransform _board;
         [SerializeField] private RectTransform _frame;
         [SerializeField] private RectTransform _cell;
         [SerializeField] private RectTransform _clue;
@@ -19,12 +18,6 @@ namespace GamePlay.Tutorial
         [SerializeField] private float _period;
         [SerializeField] private float _gap;
         [SerializeField] private float _cellArrowScale;
-
-        public void Board(IReadOnlyLifetime lifetime, IUpdater updater)
-        {
-            Reveal(lifetime, _board);
-            Point(lifetime, updater, _board);
-        }
 
         public void Row(IReadOnlyLifetime lifetime, IUpdater updater, RectTransform row)
         {

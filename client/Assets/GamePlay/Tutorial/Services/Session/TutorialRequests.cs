@@ -56,22 +56,21 @@ namespace GamePlay.Tutorial
                 if (change.Accepted == false)
                     return EmptyResponse.Fail(_round.Scenario.Hint);
 
-                _round.Spend(action);
+                _round.Spend(action, change);
 
                 // The scenario owns progression. Serialize the same view mutations as SnapshotReceiver:
                 // the next action must see the cells opened by the previous one.
                 if (change.Use != null)
                     await _use.Handle(change.Use);
-                else
+                else if (change.Explosion != null || change.Flag != null || change.Opened.Count > 0)
                     await ApplyBoard(change);
+                else if (change.Damaged)
+                    _audio.PlayRandomFromGroup(GamePlayAudio.GameMineNormal);
 
                 _lifetime.Token.ThrowIfCancellationRequested();
 
                 if (change.Grant != null)
-                {
-                    _cards.Create(_lifetime, true, change.Grant.CardId, change.Grant.Type).Forget();
-                    _audio.PlayRandomFromGroup(GamePlayAudio.GameCardSpawn);
-                }
+                    Grant(change.Grant);
 
                 return EmptyResponse.Ok;
             }
@@ -79,6 +78,24 @@ namespace GamePlay.Tutorial
             {
                 _applying = false;
             }
+        }
+
+        public bool Inspect(TutorialFocus focus)
+        {
+            var change = _round.Scenario.Inspect(focus);
+            if (change.Accepted == false)
+                return false;
+
+            if (change.Grant != null)
+                Grant(change.Grant);
+
+            return true;
+        }
+
+        private void Grant(PlayerSnapshotRecord.CardAdd grant)
+        {
+            _cards.Create(_lifetime, true, grant.CardId, grant.Type).Forget();
+            _audio.PlayRandomFromGroup(GamePlayAudio.GameCardSpawn);
         }
 
         private UniTask ApplyBoard(TutorialChange change)
@@ -91,10 +108,19 @@ namespace GamePlay.Tutorial
             if (change.Flag != null)
                 records.Add(change.Flag);
 
-            foreach (var cell in change.Opened)
+            if (change.Explosion != null)
             {
-                records.Add(new BoardSnapshotRecord.CellFree { Position = cell.Position });
-                records.Add(new BoardSnapshotRecord.MinesAround { Position = cell.Position, Count = cell.MinesAround });
+                records.Add(new BoardSnapshotRecord.Explosion { Position = change.Explosion.Value });
+                foreach (var cell in change.Opened)
+                    records.Add(new BoardSnapshotRecord.MinesAround { Position = cell.Position, Count = cell.MinesAround });
+            }
+            else
+            {
+                foreach (var cell in change.Opened)
+                {
+                    records.Add(new BoardSnapshotRecord.CellFree { Position = cell.Position });
+                    records.Add(new BoardSnapshotRecord.MinesAround { Position = cell.Position, Count = cell.MinesAround });
+                }
             }
 
             return _board.Handle(new SharedBoardSnapshot { BoardOwnerId = player.Id, Records = records });

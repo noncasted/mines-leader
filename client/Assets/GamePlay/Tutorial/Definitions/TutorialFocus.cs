@@ -2,16 +2,15 @@ namespace GamePlay.Tutorial
 {
     public enum TutorialFocus
     {
-        Board,
-        Mana,
-        Turns,
         Opening,
-        Clue,
+        Turns,
         Flag,
         Neighbour,
         Bloodhound,
+        Mana,
         ZipZap,
         FreePlay,
+        Health,
         Complete
     }
 }
