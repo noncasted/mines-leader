@@ -48,6 +48,9 @@ namespace GamePlay.Cards
             builder.Register<CardRenderer>()
                    .As<ICardRenderer>();
 
+            builder.Register<CardDropShadow>()
+                   .As<ICardDropShadow>();
+
             builder.Register<CardView>()
                    .As<ICardView>();
 

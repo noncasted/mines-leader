@@ -12,113 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 84e7355b4c8f4a3280347cef73f38ac3, type: 3}
   m_Name: CardLocalDropOptions
   m_EditorClassIdentifier: 
-  _time: 0.7
-  _twistAngleRange: {x: 353, y: 357}
-  _moveCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 2.4
-      outSlope: 2.4
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.6
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  _twistCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 1.8
-      outSlope: 1.8
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.55
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  _scaleCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1.08
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.6
-      value: 1.3
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.82
-      value: 1.3
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1.04
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
+  _time: 0.62
+  _anticipationEnd: 0.12
+  _arcEnd: 0.56
+  _slamEnd: 0.68
+  _settleEnd: 0.86
+  _anticipationOffset: 0.42
+  _anticipationAngle: -7
+  _liftHeight: 1.15
+  _arcSideOffset: 1.6
+  _peakScale: 1.3
+  _bankAngle: 10
+  _landAngleRange: {x: -3, y: -1}
+  _squashScale: {x: 1.14, y: 0.9}
+  _restShadowOffset: {x: 0.17, y: -0.25}
+  _peakShadowOffset: {x: 0.92, y: -1.6}
+  _shakeTime: 0.09
+  _shakeIntensity: 0.11
+  _impactFlashColor: {r: 0.92156863, g: 0.92941177, b: 0.9137255, a: 1}
+  _slamDustPrefab: {fileID: 846789753430300003, guid: a9b8c7d6e5f44123890123456789abcd, type: 3}

@@ -25,6 +25,7 @@ namespace GamePlay.Cards {
 
         // Child objects
         [SerializeField, HideInInspector] private ViewBindings _view;
+        [SerializeField, HideInInspector] private ShadowBindings _shadow;
 
         public global::UnityEngine.GameObject GameObject => _gameObject;
         public global::UnityEngine.Transform Transform => _transform;
@@ -32,6 +33,7 @@ namespace GamePlay.Cards {
         public global::GamePlay.Cards.CardScopeEntity CardScopeEntity => _cardScopeEntity;
         public global::UnityEngine.Rendering.SortingGroup SortingGroup => _sortingGroup;
         public ViewBindings View => _view;
+        public ShadowBindings Shadow => _shadow;
 
         public virtual void Register(global::Internal.IEntityBuilder builder) {
             global::Internal.BuilderExtensions.RegisterComponent(builder, this);
@@ -180,6 +182,18 @@ namespace GamePlay.Cards {
                 public global::UnityEngine.Transform Transform => _transform;
                 public global::GamePlay.Cards.CardPointerArea CardPointerArea => _cardPointerArea;
             }
+        }
+
+        // Game_Card/Shadow
+        [Serializable]
+        public sealed class ShadowBindings {
+            [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
+            [SerializeField, HideInInspector] private global::UnityEngine.Transform _transform;
+            [SerializeField, HideInInspector] private global::UnityEngine.SpriteRenderer _spriteRenderer;
+
+            public global::UnityEngine.GameObject GameObject => _gameObject;
+            public global::UnityEngine.Transform Transform => _transform;
+            public global::UnityEngine.SpriteRenderer SpriteRenderer => _spriteRenderer;
         }
     }
 }

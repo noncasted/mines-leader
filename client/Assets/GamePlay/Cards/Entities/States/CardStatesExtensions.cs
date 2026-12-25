@@ -10,6 +10,7 @@ namespace GamePlay.Cards
         public static IEntityBuilder AddCardLocalStates(this IEntityBuilder builder)
         {
             builder.Register<CardLocalDrop>()
+                   .WithParameter(builder.Lifetime)
                    .As<ICardLocalDrop>();
 
             builder.Register<CardLocalStash>()
@@ -35,6 +36,7 @@ namespace GamePlay.Cards
         public static IEntityBuilder AddCardRemoteStates(this IEntityBuilder builder)
         {
             builder.Register<CardRemoteDrop>()
+                   .WithParameter(builder.Lifetime)
                    .As<ICardRemoteDrop>();
 
             builder.Register<CardRemoteStash>()

@@ -12,17 +12,20 @@ namespace GamePlay.Cards
         public CardRemoteStash(
             IUpdater updater,
             ICardTransform transform,
+            ICardDropShadow shadow,
             ICardStateLifetime stateLifetime,
             ICardTargets targets)
         {
             _updater = updater;
             _transform = transform;
+            _shadow = shadow;
             _stateLifetime = stateLifetime;
             _targets = targets;
         }
 
         private readonly IUpdater _updater;
         private readonly ICardTransform _transform;
+        private readonly ICardDropShadow _shadow;
         private readonly ICardStateLifetime _stateLifetime;
         private readonly ICardTargets _targets;
 
@@ -34,6 +37,7 @@ namespace GamePlay.Cards
                 return;
 
             var stateLifetime = _stateLifetime.OccupyLifetime();
+            _shadow.Hide();
 
             await CardStashMotion.Play(
                 _updater,
