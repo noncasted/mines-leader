@@ -617,9 +617,15 @@ async function runActions(session, actions, { viewport, outDir, timeoutMs = 9000
         } else if (op === 'shot') {
             const fname = `step_${prefix}${act.name}.png`;
             const fpath = path.join(outDir, fname);
-            const png = await session.send('Page.captureScreenshot', { format: 'png' }, 60000);
-            fs.writeFileSync(fpath, Buffer.from(png.data, 'base64'));
-            const info = analyzeFrame(fpath);
+            const blankDeadline = Date.now() + (act.blankWaitMs ?? 12000);
+            let info;
+            while (true) {
+                const png = await session.send('Page.captureScreenshot', { format: 'png' }, 60000);
+                fs.writeFileSync(fpath, Buffer.from(png.data, 'base64'));
+                info = analyzeFrame(fpath);
+                if (!info.isBlank || act.allowBlank === true || Date.now() >= blankDeadline) break;
+                await sleep(500);
+            }
             const rec = { name: act.name, file: fname, blank: info.isBlank, stdLuma: info.stdLuma };
             if (info.isBlank && act.allowBlank !== true) {
                 throw new Error(`Step screenshot '${act.name}' is blank/flat (std=${info.stdLuma}, buckets=${info.uniqueBuckets})`);

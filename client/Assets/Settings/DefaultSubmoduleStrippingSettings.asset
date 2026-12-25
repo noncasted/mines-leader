@@ -20,16 +20,25 @@ MonoBehaviour:
   - AndroidJNIModule
   - Animation Allocators
   - Animation Animator
+  - Animation Bindings
   - Animation Constraints
   - Animation Core
   - Animation Director
   - Animation Human
   - Animation Script Bindings
   - Animation State Machine
+  - BCL Event Source
+  - BCL Globalization ICU
+  - BCL JavaScript Interop
+  - BCL Resources
+  - BCL Time Zone Database
   - Box2D v2
   - Box2D v3
+  - Built-in Render Loop
   - Clipper
   - Compute Shader Support
+  - Content Load Backend
+  - Content Load Manager
   - Freetype2 Base
   - Freetype2 CFF
   - Freetype2 OpenType Validation
@@ -37,6 +46,7 @@ MonoBehaviour:
   - Freetype2 SFNT
   - Freetype2 TrueType
   - GPU Instancing
+  - Graphics State Collection
   - HarfBuzz
   - HierarchyCore Core
   - HierarchyCore Script Bindings
@@ -94,6 +104,8 @@ MonoBehaviour:
   - Physics2D Core
   - Physics2D Script Bindings
   - PhysicsCore2D Core
+  - Platform Audio
+  - Safe Binary Read
   - System.ComponentModel Extra
   - System.DateTimeOffset
   - System.DateTimeParse
@@ -102,6 +114,7 @@ MonoBehaviour:
   - System.Security
   - TetGen
   - Text Editing Utilities
+  - Text From Binary Renderer
   - Text Selecting Utilities
   - TextCoreFontEngine (Native)
   - TextCoreTextEngine

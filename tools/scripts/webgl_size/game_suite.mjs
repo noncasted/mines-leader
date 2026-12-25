@@ -290,109 +290,102 @@ export function buildPlan(_platform, mode, _ctx) {
             actions: [
                 // Select Tutorial mode card (right card) -> click Play
                 { op: 'click', x: 0.70, y: 0.40, wait: 400 },
-                { op: 'click', x: 0.50, y: 0.71, wait: 4500 },
-                { op: 'shot', name: 's1_board', changeFrom: 'start', minRatio: 0.40 },
-                // Step 1/10 Your board: wrong action (right-click on board) -> retry hint, then left-click board
-                { op: 'rightClick', x: 0.75, y: 0.44, wait: 400 },
+                { op: 'click', x: 0.50, y: 0.71, wait: 7000 },
+                { op: 'shot', name: 's1_opening', changeFrom: 'start', minRatio: 0.40 },
+                // Step 1/8 Opening: wrong cell -> retry hint, then click Opening(4,4) -> TutorialTurns
+                { op: 'click', x: 0.8359, y: 0.2903, wait: 400 },
                 {
                     op: 'shot',
                     name: 's1_retry',
-                    checks: [{ changeFrom: 's1_board', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.005, label: 'panel' }],
+                    checks: [{ changeFrom: 's1_opening', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.005, label: 'panel' }],
                 },
-                { op: 'click', x: 0.75, y: 0.44, wait: 600 },
-                {
-                    op: 'shot',
-                    name: 's2_mana',
-                    checks: [{ changeFrom: 's1_retry', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' }],
-                },
-                // Step 2/10 Mana -> click Mana row
-                { op: 'click', x: 0.88, y: 0.87, wait: 600 },
-                {
-                    op: 'shot',
-                    name: 's3_turns',
-                    checks: [{ changeFrom: 's2_mana', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' }],
-                },
-                // Step 3/10 Turns -> click Turns row
-                { op: 'click', x: 0.88, y: 0.925, wait: 600 },
-                {
-                    op: 'shot',
-                    name: 's4_opening',
-                    checks: [{ changeFrom: 's3_turns', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' }],
-                },
-                // Step 4/10 Opening: wrong cell -> retry hint, then click Opening(4,4)
-                { op: 'click', x: 0.8359, y: 0.2903, wait: 400 },
                 { op: 'click', x: 0.6719, y: 0.5819, wait: 1200 },
                 {
                     op: 'shot',
-                    name: 's5_clue',
+                    name: 's2_turns',
                     checks: [
-                        { changeFrom: 's4_opening', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.05, label: 'board' },
-                        { changeFrom: 's4_opening', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
+                        { changeFrom: 's1_retry', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.05, label: 'board' },
+                        { changeFrom: 's1_retry', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
                     ],
                 },
-                // Step 5/10 Read the numbers -> click MineClue(2,6)
-                { op: 'click', x: 0.6250, y: 0.4986, wait: 600 },
+                // Step 2/8 Turns -> tap Turns row to continue -> TutorialFlag
+                { op: 'click', x: 0.88, y: 0.925, wait: 600 },
                 {
                     op: 'shot',
-                    name: 's6_flag',
-                    checks: [{ changeFrom: 's5_clue', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' }],
+                    name: 's3_flag',
+                    checks: [{ changeFrom: 's2_turns', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' }],
                 },
-                // Step 6/10 Flag a mine: wrong left-click -> retry hint, then right-click Mine(3,7)
-                { op: 'click', x: 0.6484, y: 0.4569, wait: 400 },
+                // Step 3/8 Mark a mine: wrong left-click on Mine(3,7) -> TutorialHealth detour -> tap to return -> right-click Mine(3,7)
+                { op: 'click', x: 0.6484, y: 0.4569, wait: 600 },
+                {
+                    op: 'shot',
+                    name: 's3_health_detour',
+                    checks: [{ changeFrom: 's3_flag', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' }],
+                },
+                { op: 'click', x: 0.88, y: 0.97, wait: 600 },
                 { op: 'rightClick', x: 0.6484, y: 0.4569, wait: 800 },
                 {
                     op: 'shot',
-                    name: 's7_neighbour',
+                    name: 's4_neighbour',
                     checks: [
-                        { changeFrom: 's6_flag', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
-                        { changeFrom: 's6_flag', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.002, label: 'board' },
+                        { changeFrom: 's3_health_detour', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
+                        { changeFrom: 's3_flag', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.002, label: 'board' },
                     ],
                 },
-                // Step 7/10 A safe move -> click SafeNeighbour(3,8) -> grants Bloodhound card
+                // Step 4/8 Safe neighbour -> click SafeNeighbour(3,8) -> grants Bloodhound card
                 { op: 'click', x: 0.6484, y: 0.4153, wait: 2200 },
                 {
                     op: 'shot',
-                    name: 's8_bloodhound',
+                    name: 's5_bloodhound',
                     checks: [
-                        { changeFrom: 's7_neighbour', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
-                        { changeFrom: 's7_neighbour', region: [0.45, 0.78, 0.10, 0.20], minRatio: 0.10, label: 'hand' },
+                        { changeFrom: 's4_neighbour', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
+                        { changeFrom: 's4_neighbour', region: [0.45, 0.78, 0.10, 0.20], minRatio: 0.10, label: 'hand' },
                     ],
                 },
-                // Step 8/10 Bloodhound: wrong/cancelled drop first, then drag Bloodhound to (11,11) -> grants ZipZap
+                // Step 5/8 Bloodhound: wrong/cancelled drop first, then drag Bloodhound to (11,11) -> TutorialMana
                 { op: 'drag', x1: 0.50, y1: 0.875, x2: 0.60, y2: 0.25, steps: 8, wait: 600 },
                 { op: 'drag', x1: 0.50, y1: 0.875, x2: 0.8359, y2: 0.2903, steps: 12, wait: 4500 },
                 {
                     op: 'shot',
-                    name: 's9_zipzap',
+                    name: 's6_mana',
                     checks: [
-                        { changeFrom: 's8_bloodhound', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.10, label: 'board' },
-                        { changeFrom: 's8_bloodhound', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
-                        { changeFrom: 's8_bloodhound', region: [0.45, 0.78, 0.10, 0.20], minRatio: 0.05, label: 'hand' },
+                        { changeFrom: 's5_bloodhound', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.10, label: 'board' },
+                        { changeFrom: 's5_bloodhound', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
                     ],
                 },
-                // Step 9/10 ZipZap: drag ZipZap to (5,13)
+                // Step 6/8 Mana -> tap Mana row to continue -> grants ZipZap card
+                { op: 'click', x: 0.88, y: 0.87, wait: 2200 },
+                {
+                    op: 'shot',
+                    name: 's7_zipzap',
+                    checks: [
+                        { changeFrom: 's6_mana', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
+                        { changeFrom: 's6_mana', region: [0.45, 0.78, 0.10, 0.20], minRatio: 0.05, label: 'hand' },
+                    ],
+                },
+                // Step 7/8 ZipZap: drag ZipZap to (5,13) -> TutorialFreePlay
                 { op: 'drag', x1: 0.50, y1: 0.875, x2: 0.6953, y2: 0.2069, steps: 12, wait: 4500 },
                 {
                     op: 'shot',
-                    name: 's10_freeplay',
+                    name: 's8_freeplay',
                     checks: [
-                        { changeFrom: 's9_zipzap', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.05, label: 'board' },
-                        { changeFrom: 's9_zipzap', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
+                        { changeFrom: 's7_zipzap', region: [0.56, 0.10, 0.39, 0.68], minRatio: 0.05, label: 'board' },
+                        { changeFrom: 's7_zipzap', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
                     ],
                 },
-                // Step 10/10 Free play: open remaining safe neighbour (4,7) -> Lesson complete!
+                // Step 8/8 Free play: open remaining safe neighbour (4,7) -> Lesson complete!
                 { op: 'click', x: 0.6719, y: 0.4569, wait: 1200 },
                 {
                     op: 'shot',
-                    name: 's11_complete',
+                    name: 's9_complete',
                     checks: [
-                        { changeFrom: 's10_freeplay', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
-                        { changeFrom: 's10_freeplay', region: [0.01, 0.02, 0.18, 0.09], minRatio: 0.02, label: 'menu_btn' },
+                        { changeFrom: 's8_freeplay', region: [0.06, 0.25, 0.40, 0.44], minRatio: 0.01, label: 'panel' },
+                        { changeFrom: 's8_freeplay', region: [0.01, 0.02, 0.18, 0.09], minRatio: 0.02, label: 'menu_btn' },
                     ],
                 },
                 // Click Menu button (top-left) -> verify clean return to Menu Play
                 { op: 'click', x: 0.06, y: 0.065, wait: 3000 },
-                { op: 'shot', name: 's12_back_to_menu', changeFrom: 's11_complete', minRatio: 0.40 },
+                { op: 'shot', name: 's10_back_to_menu', changeFrom: 's9_complete', minRatio: 0.40 },
             ],
         }),
         makeCase({
@@ -403,11 +396,8 @@ export function buildPlan(_platform, mode, _ctx) {
             actions: [
                 // Enter Tutorial -> advance through Opening -> Exit early mid-lesson
                 { op: 'click', x: 0.70, y: 0.40, wait: 400 },
-                { op: 'click', x: 0.50, y: 0.71, wait: 4500 },
+                { op: 'click', x: 0.50, y: 0.71, wait: 7000 },
                 { op: 'shot', name: 'first_entry', changeFrom: 'start', minRatio: 0.40 },
-                { op: 'click', x: 0.75, y: 0.44, wait: 500 },
-                { op: 'click', x: 0.88, y: 0.87, wait: 500 },
-                { op: 'click', x: 0.88, y: 0.925, wait: 500 },
                 { op: 'click', x: 0.6719, y: 0.5819, wait: 1200 },
                 {
                     op: 'shot',
@@ -416,9 +406,9 @@ export function buildPlan(_platform, mode, _ctx) {
                 },
                 { op: 'click', x: 0.06, y: 0.065, wait: 3000 },
                 { op: 'shot', name: 'exited_early', changeFrom: 'mid_lesson', minRatio: 0.40 },
-                // Re-enter Tutorial -> verify clean reset (board closed again, step 1/10)
+                // Re-enter Tutorial -> verify clean reset (board closed again, step 1/8)
                 { op: 'click', x: 0.70, y: 0.40, wait: 400 },
-                { op: 'click', x: 0.50, y: 0.71, wait: 4500 },
+                { op: 'click', x: 0.50, y: 0.71, wait: 7000 },
                 {
                     op: 'shot',
                     name: 'reentered_clean',

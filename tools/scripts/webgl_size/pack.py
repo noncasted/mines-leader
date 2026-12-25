@@ -42,7 +42,30 @@ def resolve_inputs(export_dir: Path):
     raise FileNotFoundError(f"Expected WebGL build in {raw_dir} or {export_dir}")
 
 
-def pack_export(export_dir: Path, packed_dir: Path, *, enable_dead_data: bool = True, repack_mode: str = "both"):
+DEFAULT_DROP_DATA = (
+    "Il2CppData/Icu/icudt.dat",
+)
+
+DEFAULT_DROP_BUILTIN_RESOURCES = (
+    "Mesh:*",
+    "Font:LegacyRuntime",
+    "Material:Font Material",
+    "Texture2D:Font Texture",
+    "Texture2D:UnityWatermark-*",
+    "Texture2D:EscToExit_*",
+    "Texture2D:WarningSign",
+)
+
+
+def pack_export(
+    export_dir: Path,
+    packed_dir: Path,
+    *,
+    enable_dead_data: bool = True,
+    repack_mode: str = "both",
+    drop_icu: bool = True,
+    drop_builtin_resources: bool = True,
+):
     raw_dir, src_client = resolve_inputs(export_dir)
     packed_dir = packed_dir.resolve()
     if packed_dir.exists():
@@ -86,11 +109,18 @@ def pack_export(export_dir: Path, packed_dir: Path, *, enable_dead_data: bool = 
         else:
             print("[pack] No Library/Bee/Player*.dag.json found; skipping first-pass dead-data zeroing")
 
-    # Data repacking (lossless global-metadata.dat v2 + uncompressed UnityFS blocks for better Brotli).
+    # Data repacking (lossless global-metadata.dat v2 + uncompressed UnityFS blocks + ICU/builtin stripping).
     if repack_mode == "none":
         copy_build(raw_dir, packed_dir)
     else:
-        repack.pack(raw_dir, packed_dir, repack_mode, loader_br=False)
+        repack.pack(
+            raw_dir,
+            packed_dir,
+            repack_mode,
+            loader_br=False,
+            drop_data=DEFAULT_DROP_DATA if drop_icu else None,
+            drop_builtin_resources=DEFAULT_DROP_BUILTIN_RESOURCES if drop_builtin_resources else None,
+        )
 
     # Always write the stripped (and optionally dead-data-zeroed) WASM with Brotli -q 11 -w 24.
     replace(packed_dir, ".wasm.br", final_wasm, quality=11, window=24)
@@ -120,12 +150,16 @@ def main():
     cli.add_argument("packed_dir", type=Path)
     cli.add_argument("--no-dead-data", action="store_true")
     cli.add_argument("--repack-mode", choices=["both", "bundle", "metadata", "none"], default="both")
+    cli.add_argument("--keep-icu", action="store_true")
+    cli.add_argument("--keep-builtin-resources", action="store_true")
     args = cli.parse_args()
     pack_export(
         args.export_dir,
         args.packed_dir,
         enable_dead_data=not args.no_dead_data,
         repack_mode=args.repack_mode,
+        drop_icu=not args.keep_icu,
+        drop_builtin_resources=not args.keep_builtin_resources,
     )
 
 

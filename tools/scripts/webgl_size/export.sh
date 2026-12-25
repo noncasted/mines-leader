@@ -98,4 +98,9 @@ if ((code != 0)); then
     exit "$code"
 fi
 
+if ! grep -q "UnityLinker.*--dotnet-runtime-feature=InvariantGlobalization,UseSystemResourceKeys" "$LOG"; then
+    echo "[export] FAIL: UnityLinker did not receive InvariantGlobalization,UseSystemResourceKeys in $LOG" >&2
+    exit 1
+fi
+
 echo "[export] PASS: $RAW ($(du -sh "$RAW" | cut -f1))"
