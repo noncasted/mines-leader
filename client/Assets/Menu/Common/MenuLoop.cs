@@ -3,6 +3,7 @@ using Global.Audio;
 using Global.Cameras;
 using Global.UI;
 using Internal;
+using Menu.Campaign;
 using Menu.Lobby;
 using Menu.Play;
 using Meta;
@@ -20,6 +21,7 @@ namespace Menu.Common
             IGlobalCamera globalCamera,
             ILoadingScreen loadingScreen,
             IMenuPlay play,
+            IMenuCampaignMap campaignMap,
             IMenuLobby lobby,
             IMetaState metaState,
             IEventLoop eventLoop,
@@ -29,6 +31,7 @@ namespace Menu.Common
             _globalCamera = globalCamera;
             _loadingScreen = loadingScreen;
             _play = play;
+            _campaignMap = campaignMap;
             _lobby = lobby;
             _metaState = metaState;
             _eventLoop = eventLoop;
@@ -39,6 +42,7 @@ namespace Menu.Common
         private readonly IGlobalCamera _globalCamera;
         private readonly ILoadingScreen _loadingScreen;
         private readonly IMenuPlay _play;
+        private readonly IMenuCampaignMap _campaignMap;
         private readonly IMenuLobby _lobby;
         private readonly IMetaState _metaState;
         private readonly IEventLoop _eventLoop;
@@ -49,6 +53,10 @@ namespace Menu.Common
         {
             var completion = new UniTaskCompletionSource<GameLoadData>();
             _play.GameRequested.Advise(lifetime, data => {
+                _lobby.CancelLobby(showNotification: false);
+                completion.TrySetResult(data);
+            });
+            _campaignMap.GameRequested.Advise(lifetime, data => {
                 _lobby.CancelLobby(showNotification: false);
                 completion.TrySetResult(data);
             });

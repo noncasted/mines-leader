@@ -123,6 +123,47 @@ namespace Meta
                 return response.HasError == false;
             }
 
+            public UniTask<SharedMatchmaking.MatchResult> StartCampaignStage(int stageId)
+            {
+                return backend.Connection.Writer.WriteRequest<SharedMatchmaking.MatchResult>(
+                    new SharedCampaign.StartStageRequest
+                    {
+                        StageId = stageId
+                    });
+            }
+
+            public UniTask<SharedCampaign.RewardOptionsResponse> GetCampaignRewardOptions(int stageId)
+            {
+                return backend.Connection.Writer.WriteRequest<SharedCampaign.RewardOptionsResponse>(
+                    new SharedCampaign.RewardOptionsRequest
+                    {
+                        StageId = stageId
+                    });
+            }
+
+            public async UniTask<bool> ClaimCampaignReward(int stageId, CardType card)
+            {
+                var response = await backend.Connection.Writer.WriteRequest<EmptyResponse>(
+                    new SharedCampaign.ClaimRewardRequest
+                    {
+                        StageId = stageId,
+                        Card = card
+                    });
+
+                if (response.HasError == true)
+                    _log.Error("Claim campaign reward failed: {Message}", response.Message);
+
+                return response.HasError == false;
+            }
+
+            public UniTask MarkCampaignCutsceneWatched(int cutsceneId)
+            {
+                return backend.ExecuteCommand(new SharedCampaign.MarkCutsceneWatchedRequest
+                {
+                    CutsceneId = cutsceneId
+                });
+            }
+
             // Throws when the command fails on the server (NetworkRequestException), on a timeout or a lost connection
             // (see IConnectionWriter.WriteRequest), and on a refusal (EmptyResponse.Fail): the caller must not go on
             // waiting for a result the server will not send.

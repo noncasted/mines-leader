@@ -2,7 +2,9 @@ using Cysharp.Threading.Tasks;
 using GamePlay.Boards;
 using GamePlay.Loop;
 using Internal;
+using Meta;
 using Shared;
+using UnityEngine;
 
 namespace GamePlay.Players
 {
@@ -14,7 +16,9 @@ namespace GamePlay.Players
             IGameContext gameContext,
             IContainer parentScope,
             LocalPlayerView local,
-            RemotePlayerView remote)
+            RemotePlayerView remote,
+            ICampaign campaign,
+            OpponentUIBindings opponentUi)
         {
             _entityFactory = entityFactory;
             _entityScopeLoader = entityScopeLoader;
@@ -22,6 +26,8 @@ namespace GamePlay.Players
             _parentScope = parentScope;
             _local = local;
             _remote = remote;
+            _campaign = campaign;
+            _opponentUi = opponentUi;
         }
 
         private readonly INetworkEntityFactory _entityFactory;
@@ -30,6 +36,8 @@ namespace GamePlay.Players
         private readonly IContainer _parentScope;
         private readonly LocalPlayerView _local;
         private readonly RemotePlayerView _remote;
+        private readonly ICampaign _campaign;
+        private readonly OpponentUIBindings _opponentUi;
 
         public void OnSetup(IReadOnlyLifetime lifetime)
         {
@@ -42,9 +50,14 @@ namespace GamePlay.Players
 
             IEntityScopeResult loadResult;
             if (data.Owner.IsLocal == true)
+            {
                 loadResult = await _entityScopeLoader.Load(lifetime, _parentScope, _local, Build);
+            }
             else
+            {
                 loadResult = await _entityScopeLoader.Load(lifetime, _parentScope, _remote, Build);
+                ApplyCampaignOpponentPortrait(payload);
+            }
 
             var player = loadResult.Get<IGamePlayer>();
             var board = loadResult.Get<IBoard>();
@@ -65,6 +78,24 @@ namespace GamePlay.Players
                     .AddPlayerComponents()
                     .AddPlayerRoot(data.Owner, payload.SelectedCharacter);
             }
+        }
+
+        private void ApplyCampaignOpponentPortrait(PlayerCreatePayload payload)
+        {
+            if (_campaign.ShouldReopenOnMenuReturn == false)
+                return;
+
+            var stage = _campaign.GetStage(_campaign.LastPlayedStageId);
+            if (stage == null || stage.OpponentName != payload.Name)
+                return;
+
+            var portrait = Resources.Load<Sprite>($"Campaign/Portraits/{stage.PortraitKey}");
+            if (portrait == null)
+                return;
+
+            var image = _opponentUi.Portrait.Image;
+            image.sprite = portrait;
+            image.preserveAspect = true;
         }
     }
 }

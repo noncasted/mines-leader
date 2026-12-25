@@ -83,6 +83,7 @@ namespace Meta
                 .RegisterBackendProjection<SharedBackendUser.RatingProjection>()
                 .RegisterBackendProjection<SharedBackendUser.DeckProjection>()
                 .RegisterBackendProjection<SharedBackendUser.CardsProjection>()
+                .RegisterBackendProjection<SharedCampaign.Projection>()
                 .RegisterBackendProjection<InitialCardPreviews>()
                 .RegisterBackendResponse<SharedMatchmaking.MatchResult>()
                 .RegisterBackendResponse<SharedPrivateLobby.MatchStarted>()
@@ -106,6 +107,16 @@ namespace Meta
                    .As<IBackendProjection>()
                    .As<IInitialBackendProjection>()
                    .As<IMatchMakingConfigs>();
+
+            builder.Register<CampaignConfigs>()
+                   .As<IBackendProjection<CampaignConfigOptions>>()
+                   .As<IBackendProjection>()
+                   .As<IInitialBackendProjection>()
+                   .As<ICampaignConfigs>();
+
+            builder.Register<CampaignService>()
+                   .As<ICampaign>()
+                   .As<IScopeSetup>();
 
             builder.Register<AchievementsService>()
                    .As<IAchievements>()

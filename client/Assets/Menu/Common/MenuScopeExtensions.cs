@@ -7,6 +7,7 @@ using GamePlay.Services;
 using Internal;
 using Meta;
 using Menu.Background;
+using Menu.Campaign;
 using Menu.Decks;
 using Menu.Lobby;
 using Menu.Navigation;
@@ -85,6 +86,13 @@ namespace Menu.Common
                    .As<IMenuPlay>()
                    .As<IScopeSetup>()
                    .As<IMetaSetupCompleted>();
+
+            builder.Register<CampaignArtCatalog>();
+            builder.Register<CampaignCutsceneCatalog>();
+            builder.Register<MenuCampaignCutscenePlayer>()
+                   .As<IMenuCampaignCutscenePlayer>();
+            builder.Register<MenuCampaignMap>()
+                   .As<IMenuCampaignMap>();
 
             builder.Register<MenuPlayLobbyView>();
             builder.Register<MenuLobbyJoinPanel>();

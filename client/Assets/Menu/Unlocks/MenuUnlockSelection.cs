@@ -14,6 +14,7 @@ namespace Menu.Unlocks;
 public interface IMenuUnlockSelection : IUIState
 {
     UniTask Process(IReadOnlyLifetime lifetime, IAchievementTier tier);
+    UniTask Process(IReadOnlyLifetime lifetime, IMenuRewardSource source);
 }
 
 [DisallowMultipleComponent]
@@ -40,7 +41,7 @@ public class MenuUnlockSelection :
     private IUIStateMachine _stateMachine;
     private IUpdater _updater;
     private ILog _log;
-    private IAchievementTier _tier;
+    private IMenuRewardSource _source;
     private bool _isOpen;
     private bool _isClaiming;
     private bool _isRevealingAll;
@@ -74,13 +75,18 @@ public class MenuUnlockSelection :
                .As<IMenuUnlockSelection>();
     }
 
-    public async UniTask Process(IReadOnlyLifetime lifetime, IAchievementTier tier)
+    public UniTask Process(IReadOnlyLifetime lifetime, IAchievementTier tier)
+    {
+        return Process(lifetime, new AchievementRewardSource(_rewards, tier));
+    }
+
+    public async UniTask Process(IReadOnlyLifetime lifetime, IMenuRewardSource source)
     {
         if (_isOpen)
             return;
 
         _isOpen = true;
-        _tier = tier;
+        _source = source;
 
         try
         {
@@ -110,22 +116,20 @@ public class MenuUnlockSelection :
         _hint.text = string.Empty;
         _revealAllButton.gameObject.SetActive(false);
 
-        var options = await _rewards.GetOptions(_tier);
+        var options = await _source.GetOptions();
 
         if (lifetime.IsTerminated)
             return;
 
-        // The request did not arrive: keeping the window in loading is pointless, so close it - the tier stays unclaimed.
         if (options == null)
         {
-            _log.Error("Failed to load rewards for {Type} tier {Tier}", _tier.Type, _tier.Tier);
+            _log.Error("Failed to load rewards for {Label}", _source.Label);
             return;
         }
 
-        // Leaving without a choice is impossible, so an empty pool is the only way to close the window without a card.
         if (options.Count == 0)
         {
-            _log.Info("No cards left for {Type} tier {Tier}", _tier.Type, _tier.Tier);
+            _log.Info("No cards left for {Label}", _source.Label);
             return;
         }
 
@@ -145,7 +149,6 @@ public class MenuUnlockSelection :
     {
         ClearOptions();
 
-        // All builds a new dictionary every time, so take it once per layout.
         var configs = _configs.Value?.All;
 
         foreach (var card in cards)
@@ -192,7 +195,6 @@ public class MenuUnlockSelection :
         }
         catch (OperationCanceledException)
         {
-            // Screen closed while reveal wave was running.
         }
         finally
         {
@@ -206,12 +208,12 @@ public class MenuUnlockSelection :
         var revealed = CountRevealed();
         var total = _options.Count;
         var allRevealed = revealed >= total;
-        var tierLabel = _tier.Description.ToUpperInvariant();
+        var label = _source.Label;
 
         _title.text = allRevealed ? "REWARD UNLOCKED" : "UNVEIL YOUR REWARD";
         _status.text = allRevealed
-            ? $"{tierLabel}  |  ALL {total} REVEALED"
-            : $"{tierLabel}  |  {revealed} OF {total} REVEALED";
+            ? $"{label}  |  ALL {total} REVEALED"
+            : $"{label}  |  {revealed} OF {total} REVEALED";
         _hint.text = allRevealed
             ? "CLICK A REVEALED RELIC TO CLAIM"
             : "FLIP SEALED CARDS OR CLAIM ANY REVEALED RELIC";
@@ -247,12 +249,10 @@ public class MenuUnlockSelection :
 
         try
         {
-            claimed = await _rewards.Claim(_tier, picked.Card);
+            claimed = await _source.Claim(picked.Card);
         }
         catch (Exception e) when (e is NetworkRequestException || e is TimeoutException || e is OperationCanceledException)
         {
-            // Claim is called through NoAwait, and without a catch the window would stay in "UNLOCKING..." forever.
-            // Only request failures are caught, as in AchievementRewards.GetOptions: a code error propagates up.
             _log.Error(e, "Claim failed");
         }
 
