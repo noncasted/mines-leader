@@ -1,5 +1,6 @@
 using Global.UI;
 using Internal;
+using Menu.Background;
 using Menu.Common;
 using Menu.Decks;
 using Menu.Play;
@@ -22,10 +23,12 @@ namespace Menu.Navigation
             IMenuProfile profile,
             IUIStateMachine stateMachine,
             IMenuSettings settings,
+            IMenuBackground background,
             MenuCanvasBindings canvasBindings)
         {
             _profile = profile;
             _settings = settings;
+            _background = background;
             _canvasBindings = canvasBindings;
             _stateMachine = stateMachine;
             _unlocks = unlocksScreen;
@@ -51,6 +54,7 @@ namespace Menu.Navigation
         private readonly IMenuUnlocks _unlocks;
         private readonly IUIStateMachine _stateMachine;
         private readonly IMenuSettings _settings;
+        private readonly IMenuBackground _background;
         private readonly MenuCanvasBindings _canvasBindings;
 
         private IUIStateHandle _current;
@@ -66,18 +70,18 @@ namespace Menu.Navigation
                 _settingsButton
             };
 
-            _unlocksButton.Button.ListenClick(lifetime, () => OnClicked(_unlocksButton, _unlocks));
-            _deckButton.Button.ListenClick(lifetime, () => OnClicked(_deckButton, _decks));
-            _playButton.Button.ListenClick(lifetime, () => OnClicked(_playButton, _play));
-            _profileButton.Button.ListenClick(lifetime, () => OnClicked(_profileButton, _profile));
-            _settingsButton.Button.ListenClick(lifetime, () => OnClicked(_settingsButton, _settings));
+            _unlocksButton.Button.ListenClick(lifetime, () => OnClicked(_unlocksButton, _unlocks, MenuTab.Unlocks));
+            _deckButton.Button.ListenClick(lifetime, () => OnClicked(_deckButton, _decks, MenuTab.Decks));
+            _playButton.Button.ListenClick(lifetime, () => OnClicked(_playButton, _play, MenuTab.Play));
+            _profileButton.Button.ListenClick(lifetime, () => OnClicked(_profileButton, _profile, MenuTab.Profile));
+            _settingsButton.Button.ListenClick(lifetime, () => OnClicked(_settingsButton, _settings, MenuTab.Settings));
 
             _canvasBindings.Navigation.GameObject.SetActive(true);
-            OnClicked(_playButton, _play);
+            OnClicked(_playButton, _play, MenuTab.Play);
 
             return;
 
-            void OnClicked(MenuNavigationButton button, IUIState child)
+            void OnClicked(MenuNavigationButton button, IUIState child, MenuTab tab)
             {
                 foreach (var check in allButtons)
                 {
@@ -90,6 +94,7 @@ namespace Menu.Navigation
                 if (_current?.State == child)
                     return;
 
+                _background.SetTab(tab);
                 _current?.Exit();
                 // The tab is bound to the menu scope: the machine is global and outlives the menu.
                 _current = _stateMachine.EnterChild(lifetime, _stateMachine.Base, child);

@@ -13,6 +13,8 @@ namespace Menu.Lobby
             IPrivateLobby privateLobby,
             ILobbyUrlBridge urlBridge,
             IGameModesRegistry gameModes,
+            MenuPlayLobbyView playView,
+            MenuLobbyJoinPanel joinPanel,
             MenuLobbyBanner banner,
             MenuLobbyNotification notification,
             ILog<MenuLobby> log)
@@ -20,17 +22,21 @@ namespace Menu.Lobby
             _privateLobby = privateLobby;
             _urlBridge = urlBridge;
             _gameModes = gameModes;
+            _playView = playView;
+            _joinPanel = joinPanel;
             _banner = banner;
             _notification = notification;
             _log = log;
         }
 
-        private static readonly TimeSpan HostStartNoticeDelay = TimeSpan.FromMilliseconds(1200);
-        private static readonly TimeSpan GuestStartNoticeDelay = TimeSpan.FromMilliseconds(900);
+        private const int HostStartNoticeDelayMs = 1200;
+        private const int GuestStartNoticeDelayMs = 900;
 
         private readonly IPrivateLobby _privateLobby;
         private readonly ILobbyUrlBridge _urlBridge;
         private readonly IGameModesRegistry _gameModes;
+        private readonly MenuPlayLobbyView _playView;
+        private readonly MenuLobbyJoinPanel _joinPanel;
         private readonly MenuLobbyBanner _banner;
         private readonly MenuLobbyNotification _notification;
         private readonly ILog _log;
@@ -40,6 +46,7 @@ namespace Menu.Lobby
         private IReadOnlyLifetime _lifetime;
         private bool _isRequestInFlight;
         private bool _isTransitioning;
+        private bool _isOnPlayTab = true;
 
         public IViewableDelegate<GameLoadData> GameRequested => _gameRequested;
         public bool IsBusy => _isRequestInFlight || _isTransitioning;
@@ -48,10 +55,12 @@ namespace Menu.Lobby
         {
             _lifetime = lifetime;
 
-            _banner.CopyButton.ListenClick(lifetime, OnCopyClicked);
+            _playView.CodeTileButton.ListenClick(lifetime, OnCodeTileClicked);
+            _playView.CancelButton.ListenClick(lifetime, () => CancelLobby(showNotification: true));
+            _banner.CopyButton.ListenClick(lifetime, OnBannerCopyClicked);
             _banner.CancelButton.ListenClick(lifetime, () => CancelLobby(showNotification: true));
 
-            _privateLobby.Active.View(lifetime, OnActiveLobbyChanged);
+            _privateLobby.Active.View(lifetime, RefreshActiveLobbyViews);
             _privateLobby.MatchStarted.Advise(lifetime, started => OnHostMatchStarted(started).Forget());
         }
 
@@ -62,13 +71,37 @@ namespace Menu.Lobby
                     return;
 
                 _urlBridge.ConsumePendingCode();
-                JoinByCodeAsync(code).Forget();
+                JoinAsync(code, fromPanel: false).Forget();
+            });
+        }
+
+        public void SetCreateEnabled(bool isEnabled) => _playView.SetCreateEnabled(isEnabled);
+
+        public void SetOnPlayTab(bool isOnPlayTab)
+        {
+            _isOnPlayTab = isOnPlayTab;
+            RefreshActiveLobbyViews(_privateLobby.Active.Value);
+        }
+
+        public void OpenJoinPanel()
+        {
+            if (_isTransitioning == true || IsAlive() == false)
+                return;
+
+            _joinPanel.Open(_lifetime, rawInput => {
+                if (LobbyLinkParser.TryExtractCode(rawInput, out var code) == false)
+                {
+                    _joinPanel.ShowError("INVALID CODE OR LINK");
+                    return;
+                }
+
+                JoinAsync(code, fromPanel: true).Forget();
             });
         }
 
         public async UniTaskVoid CreateLobby(GameMatchType type)
         {
-            if (IsBusy == true || _lifetime == null || _lifetime.IsTerminated == true)
+            if (IsBusy == true || IsAlive() == false)
                 return;
 
             _isRequestInFlight = true;
@@ -81,8 +114,7 @@ namespace Menu.Lobby
                     return;
 
                 SystemClipboard.Copy(lobby.InviteUrl);
-                _banner.ShowCopiedFeedback(_lifetime);
-                _notification.ShowInfo(_lifetime, "Lobby link copied! Waiting for friend...");
+                _playView.ShowCopiedPopup(_lifetime);
             }
             catch (OperationCanceledException) when (_lifetime.IsTerminated == true)
             {
@@ -92,7 +124,7 @@ namespace Menu.Lobby
                 _log.Error(e, "Failed to create private lobby");
 
                 if (_lifetime.IsTerminated == false)
-                    _notification.ShowError(_lifetime, "Failed to create lobby");
+                    _notification.ShowError(_lifetime, "FAILED TO CREATE LOBBY");
             }
             finally
             {
@@ -100,26 +132,10 @@ namespace Menu.Lobby
             }
         }
 
-        public async UniTaskVoid JoinLobby(string rawInput)
-        {
-            if (IsBusy == true || _lifetime == null || _lifetime.IsTerminated == true)
-                return;
-
-            if (LobbyLinkParser.TryExtractCode(rawInput, out var code) == false)
-            {
-                _notification.ShowError(_lifetime, "Invalid lobby link or code");
-                return;
-            }
-
-            await JoinByCodeAsync(code);
-        }
-
         public void CancelLobby(bool showNotification = true)
         {
-            if (_privateLobby.Active.Value == null || _lifetime == null || _lifetime.IsTerminated == true)
-                return;
-
-            CancelLobbyAsync(showNotification).Forget();
+            if (_privateLobby.Active.Value != null && IsAlive() == true)
+                CancelLobbyAsync(showNotification).Forget();
         }
 
         private async UniTaskVoid CancelLobbyAsync(bool showNotification)
@@ -129,7 +145,7 @@ namespace Menu.Lobby
                 await _privateLobby.Cancel(_lifetime);
 
                 if (showNotification == true && _lifetime.IsTerminated == false)
-                    _notification.ShowInfo(_lifetime, "Lobby cancelled", 2.2f);
+                    _notification.ShowInfo(_lifetime, "LOBBY CANCELLED", 2.2f);
             }
             catch (OperationCanceledException) when (_lifetime.IsTerminated == true)
             {
@@ -140,12 +156,15 @@ namespace Menu.Lobby
             }
         }
 
-        private async UniTask JoinByCodeAsync(string code)
+        private async UniTaskVoid JoinAsync(string code, bool fromPanel)
         {
-            if (IsBusy == true || _lifetime == null || _lifetime.IsTerminated == true)
+            if (IsBusy == true || IsAlive() == false)
                 return;
 
             _isRequestInFlight = true;
+
+            if (fromPanel == true)
+                _joinPanel.ShowChecking();
 
             try
             {
@@ -154,31 +173,20 @@ namespace Menu.Lobby
                 if (_lifetime.IsTerminated == true)
                     return;
 
-                switch (response.Status)
+                if (response.Status == SharedPrivateLobby.JoinStatus.Ok)
                 {
-                    case SharedPrivateLobby.JoinStatus.Ok:
-                        _isTransitioning = true;
-                        var hostName = string.IsNullOrWhiteSpace(response.OpponentName) ? "friend" : response.OpponentName;
-                        _notification.ShowPersistent($"Joined {hostName}! Starting match...");
-                        await UniTask.Delay(GuestStartNoticeDelay, DelayType.Realtime, cancellationToken: _lifetime.Token);
+                    var hostName = string.IsNullOrWhiteSpace(response.OpponentName) ? "FRIEND" : response.OpponentName;
 
-                        if (_lifetime.IsTerminated == false)
-                            _gameRequested.Invoke(new GameLoadData.Match(response.Match));
+                    if (fromPanel == true)
+                        _joinPanel.ShowJoined(hostName);
+                    else
+                        _notification.ShowPersistent($"JOINED {hostName.ToUpperInvariant()}! LOADING MATCH...");
 
-                        break;
-                    case SharedPrivateLobby.JoinStatus.Full:
-                        _notification.ShowError(_lifetime, "Lobby is already full");
-                        break;
-                    case SharedPrivateLobby.JoinStatus.NotFound:
-                        _notification.ShowError(_lifetime, "Lobby not found or closed");
-                        break;
-                    case SharedPrivateLobby.JoinStatus.OwnLobby:
-                        _notification.ShowError(_lifetime, "Cannot join your own lobby");
-                        break;
-                    default:
-                        _notification.ShowError(_lifetime, "Failed to start lobby match");
-                        break;
+                    await TransitionToMatchAsync(response.Match, GuestStartNoticeDelayMs);
+                    return;
                 }
+
+                ShowJoinError(fromPanel, MenuLobbyJoinPanel.FormatError(response.Status));
             }
             catch (OperationCanceledException) when (_lifetime.IsTerminated == true)
             {
@@ -188,7 +196,7 @@ namespace Menu.Lobby
                 _log.Error(e, "Failed to join private lobby {Code}", code);
 
                 if (_lifetime.IsTerminated == false)
-                    _notification.ShowError(_lifetime, "Failed to join lobby");
+                    ShowJoinError(fromPanel, fromPanel ? "CONNECTION FAILED" : "FAILED TO JOIN ROOM");
             }
             finally
             {
@@ -198,32 +206,52 @@ namespace Menu.Lobby
 
         private async UniTaskVoid OnHostMatchStarted(SharedPrivateLobby.MatchStarted started)
         {
-            if (_isTransitioning == true || _lifetime == null || _lifetime.IsTerminated == true)
+            if (_isTransitioning == true || IsAlive() == false)
                 return;
 
-            _isTransitioning = true;
+            _joinPanel.Close();
+            var opponentName = string.IsNullOrWhiteSpace(started.OpponentName) ? "PLAYER" : started.OpponentName;
+            _notification.ShowPersistent($"{opponentName.ToUpperInvariant()} JOINED! LOADING MATCH...");
+            await TransitionToMatchAsync(started.Match, HostStartNoticeDelayMs);
+        }
 
-            var opponentName = string.IsNullOrWhiteSpace(started.OpponentName) ? "Player" : started.OpponentName;
-            _notification.ShowPersistent($"{opponentName} joined! Starting match...");
+        private async UniTask TransitionToMatchAsync(SharedMatchmaking.MatchResult match, int delayMs)
+        {
+            _isTransitioning = true;
 
             try
             {
-                await UniTask.Delay(HostStartNoticeDelay, DelayType.Realtime, cancellationToken: _lifetime.Token);
+                await UniTask.Delay(delayMs, DelayType.Realtime, cancellationToken: _lifetime.Token);
             }
             catch (OperationCanceledException)
             {
                 return;
             }
 
-            if (_lifetime.IsTerminated == true)
-                return;
-
-            _gameRequested.Invoke(new GameLoadData.Match(started.Match));
+            if (_lifetime.IsTerminated == false)
+                _gameRequested.Invoke(new GameLoadData.Match(match));
         }
 
-        private void OnActiveLobbyChanged(ActivePrivateLobby lobby)
+        private void ShowJoinError(bool fromPanel, string message)
+        {
+            if (fromPanel == true)
+                _joinPanel.ShowError(message);
+            else
+                _notification.ShowError(_lifetime, message);
+        }
+
+        private void RefreshActiveLobbyViews(ActivePrivateLobby lobby)
         {
             if (lobby == null)
+            {
+                _playView.HideCodeTile();
+                _banner.Hide();
+                return;
+            }
+
+            _playView.ShowCodeTile(lobby.Code);
+
+            if (_isOnPlayTab == true)
             {
                 _banner.Hide();
                 return;
@@ -236,16 +264,35 @@ namespace Menu.Lobby
             _banner.Show(lobby, modeName);
         }
 
-        private void OnCopyClicked()
+        private void OnCodeTileClicked()
+        {
+            if (TryCopyActiveInviteUrl() == false)
+                return;
+
+            _playView.ShowCopiedPopup(_lifetime);
+            _playView.FlashCodeTileCopied(_lifetime);
+        }
+
+        private void OnBannerCopyClicked()
+        {
+            if (TryCopyActiveInviteUrl() == false)
+                return;
+
+            _banner.ShowCopiedFeedback(_lifetime);
+            _notification.ShowInfo(_lifetime, "LINK COPIED!", 2f);
+        }
+
+        private bool TryCopyActiveInviteUrl()
         {
             var lobby = _privateLobby.Active.Value;
 
-            if (lobby == null || _lifetime == null || _lifetime.IsTerminated == true)
-                return;
+            if (lobby == null || IsAlive() == false)
+                return false;
 
             SystemClipboard.Copy(lobby.InviteUrl);
-            _banner.ShowCopiedFeedback(_lifetime);
-            _notification.ShowInfo(_lifetime, "Lobby link copied!", 2f);
+            return true;
         }
+
+        private bool IsAlive() => _lifetime != null && _lifetime.IsTerminated == false;
     }
 }

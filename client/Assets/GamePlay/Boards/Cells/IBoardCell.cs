@@ -15,6 +15,7 @@ namespace GamePlay.Boards
         ICellSelectionView Selection { get; }
         ICellVisuals Visuals { get; }
         ICellEffectsState Effects { get; }
+        IViewableDelegate<CellExplosionType> OnExploded { get; }
 
         // The kind of the animation the cell plays now, null when it is idle.
         string PlayingAnimation { get; }

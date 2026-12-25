@@ -33,12 +33,14 @@ namespace GamePlay.Tests
         private readonly Dictionary<Vector2Int, IBoardCell> _cells = new();
         private readonly ViewableProperty<BoardState> _state = new(new BoardState());
         private readonly ViewableProperty<bool> _isGenerated = new(false);
+        private readonly ViewableDelegate<BoardCellExplosion> _cellExploded = new();
 
         public IBoardConstructionData ConstructionDataData { get; }
         public IViewableProperty<BoardState> State => _state;
         public IReadOnlyDictionary<Vector2Int, IBoardCell> Cells => _cells;
         public bool IsMine { get; private set; }
         public IViewableProperty<bool> IsGenerated => _isGenerated;
+        public IViewableDelegate<BoardCellExplosion> CellExploded => _cellExploded;
 
         // The board of a match with its centre at center.
         public static FakeBoard Match(Vector2 center)
@@ -86,6 +88,11 @@ namespace GamePlay.Tests
         public void UpdateState(int mines, int flags)
         {
             _state.Set(new BoardState { Mines = mines, Flags = flags });
+        }
+
+        internal void NotifyExploded(FakeCell cell, CellExplosionType type)
+        {
+            _cellExploded.Invoke(new BoardCellExplosion(cell.BoardPosition, cell.WorldPosition, type));
         }
     }
 }

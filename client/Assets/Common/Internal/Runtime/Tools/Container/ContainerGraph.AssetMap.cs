@@ -25,6 +25,7 @@
     @"Assets/GamePlay/Assets/Scenes/Game_Field.unity",
     @"Internal.SceneServicesFactory",
     new string[] {
+        @"GamePlay.Background.GameFieldBackgroundView",
         @"GamePlay.Cards.CardTargets",
         @"GamePlay.Cards.CardVfxFactory",
         @"GamePlay.Cards.CardViewFactory",
@@ -72,6 +73,7 @@
         @"Menu.Decks.MenuDeckMoveArea",
         @"Menu.Decks.MenuDecksBindings",
         @"Menu.Lobby.MenuLobbyBannerBindings",
+        @"Menu.Lobby.MenuLobbyJoinPanelBindings",
         @"Menu.Lobby.MenuLobbyNotificationBindings",
         @"Menu.Lobby.MenuPlayLobbyBindings",
         @"Menu.Navigation.MenuNavigationBindings",
@@ -121,6 +123,7 @@ namespace Internal {
                 @"Assets/GamePlay/Assets/Scenes/Game_Field.unity",
                 @"Internal.SceneServicesFactory",
                 new string[] {
+                    @"GamePlay.Background.GameFieldBackgroundView",
                     @"GamePlay.Cards.CardTargets",
                     @"GamePlay.Cards.CardVfxFactory",
                     @"GamePlay.Cards.CardViewFactory",
@@ -168,6 +171,7 @@ namespace Internal {
                     @"Menu.Decks.MenuDeckMoveArea",
                     @"Menu.Decks.MenuDecksBindings",
                     @"Menu.Lobby.MenuLobbyBannerBindings",
+                    @"Menu.Lobby.MenuLobbyJoinPanelBindings",
                     @"Menu.Lobby.MenuLobbyNotificationBindings",
                     @"Menu.Lobby.MenuPlayLobbyBindings",
                     @"Menu.Navigation.MenuNavigationBindings",

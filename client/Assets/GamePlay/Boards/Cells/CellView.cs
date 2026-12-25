@@ -22,6 +22,7 @@ namespace GamePlay.Boards
         [SerializeField] private CellEffects _effects;
 
         private readonly ViewableProperty<ICellState> _state = new(null);
+        private readonly ViewableDelegate<CellExplosionType> _onExploded = new();
         private readonly CellEffectsState _effectsState = new();
         private IBoardActions _actions;
 
@@ -33,6 +34,7 @@ namespace GamePlay.Boards
         public ICellSelectionView Selection => _selection;
         public ICellVisuals Visuals => _visuals;
         public ICellEffectsState Effects => _effectsState;
+        public IViewableDelegate<CellExplosionType> OnExploded => _onExploded;
 
         public string PlayingAnimation
         {
@@ -109,6 +111,7 @@ namespace GamePlay.Boards
                 throw new Exception("Cell is not taken, cannot explode.");
 
             state.View.OnExplosion();
+            _onExploded.Invoke(type);
 
             EnsureFree();
 

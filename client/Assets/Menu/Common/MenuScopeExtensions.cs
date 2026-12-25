@@ -6,6 +6,7 @@ using GamePlay.Loop;
 using GamePlay.Services;
 using Internal;
 using Meta;
+using Menu.Background;
 using Menu.Decks;
 using Menu.Lobby;
 using Menu.Navigation;
@@ -64,6 +65,10 @@ namespace Menu.Common
             builder.Register<MenuLoop>()
                    .As<IMenuLoop>();
 
+            builder.Register<MenuBackground>()
+                   .As<IMenuBackground>()
+                   .As<IScopeSetup>();
+
             builder.Register<MenuNavigation>()
                    .As<IMenuNavigation>()
                    .As<IScopeSetup>();
@@ -82,6 +87,8 @@ namespace Menu.Common
                    .As<IScopeSetup>()
                    .As<IMetaSetupCompleted>();
 
+            builder.Register<MenuPlayLobbyView>();
+            builder.Register<MenuLobbyJoinPanel>();
             builder.Register<MenuLobbyBanner>();
             builder.Register<MenuLobbyNotification>();
             builder.Register<MenuLobby>()

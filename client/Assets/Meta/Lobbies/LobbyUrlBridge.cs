@@ -1,4 +1,5 @@
 using System;
+using Cysharp.Threading.Tasks;
 using Internal;
 using UnityEngine;
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -41,6 +42,33 @@ namespace Meta
             return LobbyLinkParser.BuildUrl(_baseUrl, code);
         }
 
+        public async UniTask<string> ReadClipboardAsync(IReadOnlyLifetime lifetime)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            WebLobbyRequestClipboardRead();
+
+            var deadline = Time.realtimeSinceStartup + 2f;
+
+            while (lifetime.IsTerminated == false && Time.realtimeSinceStartup < deadline)
+            {
+                var state = WebLobbyGetClipboardReadState();
+
+                if (state == 1)
+                    return WebLobbyTakeClipboardReadText() ?? string.Empty;
+
+                if (state < 0)
+                    return null;
+
+                await UniTask.Yield(PlayerLoopTiming.Update, lifetime.Token);
+            }
+
+            return null;
+#else
+            await UniTask.CompletedTask;
+            return GUIUtility.systemCopyBuffer ?? string.Empty;
+#endif
+        }
+
         private static string ReadInitialUrl()
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -76,6 +104,15 @@ namespace Meta
 
         [DllImport("__Internal")]
         private static extern void WebLobbyClearParam();
+
+        [DllImport("__Internal")]
+        private static extern void WebLobbyRequestClipboardRead();
+
+        [DllImport("__Internal")]
+        private static extern int WebLobbyGetClipboardReadState();
+
+        [DllImport("__Internal")]
+        private static extern string WebLobbyTakeClipboardReadText();
 #endif
     }
 }

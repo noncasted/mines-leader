@@ -4,14 +4,12 @@ using System;
 using UnityEngine;
 
 namespace Menu.Lobby {
-    // Structure: 06e41e4cdf65bb099c487807ff845814
+    // Structure: 9e929a919993e745019925672aa9fc57
     // LobbyBanner
-    //   - Background
     //   - StatusText
     //   - CopyButton
     //       - Text
     //   - CancelButton
-    //       - Text
     [DisallowMultipleComponent]
     public class MenuLobbyBannerBindings : global::Internal.ObjectBindings, global::Internal.ISceneService {
         [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
@@ -19,7 +17,6 @@ namespace Menu.Lobby {
         [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
 
         // Child objects
-        [SerializeField, HideInInspector] private BackgroundBindings _background;
         [SerializeField, HideInInspector] private StatusTextBindings _statusText;
         [SerializeField, HideInInspector] private CopyButtonBindings _copyButton;
         [SerializeField, HideInInspector] private CancelButtonBindings _cancelButton;
@@ -27,25 +24,12 @@ namespace Menu.Lobby {
         public global::UnityEngine.GameObject GameObject => _gameObject;
         public global::UnityEngine.RectTransform RectTransform => _rectTransform;
         public global::UnityEngine.UI.Image Image => _image;
-        public BackgroundBindings Background => _background;
         public StatusTextBindings StatusText => _statusText;
         public CopyButtonBindings CopyButton => _copyButton;
         public CancelButtonBindings CancelButton => _cancelButton;
 
         public virtual void Create(global::Internal.IScopeBuilder builder) {
             global::Internal.BuilderExtensions.RegisterComponent(builder, this);
-        }
-
-        // LobbyBanner/Background
-        [Serializable]
-        public sealed class BackgroundBindings {
-            [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
-            [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
-            [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
-
-            public global::UnityEngine.GameObject GameObject => _gameObject;
-            public global::UnityEngine.RectTransform RectTransform => _rectTransform;
-            public global::UnityEngine.UI.Image Image => _image;
         }
 
         // LobbyBanner/StatusText
@@ -92,7 +76,6 @@ namespace Menu.Lobby {
         }
 
         // LobbyBanner/CancelButton
-        //   - Text
         [Serializable]
         public sealed class CancelButtonBindings {
             [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
@@ -100,26 +83,10 @@ namespace Menu.Lobby {
             [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
             [SerializeField, HideInInspector] private global::UnityEngine.UI.Button _button;
 
-            // Child objects
-            [SerializeField, HideInInspector] private TextBindings _text;
-
             public global::UnityEngine.GameObject GameObject => _gameObject;
             public global::UnityEngine.RectTransform RectTransform => _rectTransform;
             public global::UnityEngine.UI.Image Image => _image;
             public global::UnityEngine.UI.Button Button => _button;
-            public TextBindings Text => _text;
-
-            // LobbyBanner/CancelButton/Text
-            [Serializable]
-            public sealed class TextBindings {
-                [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
-                [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
-                [SerializeField, HideInInspector] private global::TMPro.TextMeshProUGUI _textMeshProUGUI;
-
-                public global::UnityEngine.GameObject GameObject => _gameObject;
-                public global::UnityEngine.RectTransform RectTransform => _rectTransform;
-                public global::TMPro.TextMeshProUGUI TextMeshProUGUI => _textMeshProUGUI;
-            }
         }
     }
 }

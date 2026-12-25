@@ -24,6 +24,7 @@ namespace GamePlay.Boards
         /// and cards cannot be played on it.
         /// </summary>
         IViewableProperty<bool> IsGenerated { get; }
+        IViewableDelegate<BoardCellExplosion> CellExploded { get; }
 
         void Setup(bool isMine);
         void OnGenerated();

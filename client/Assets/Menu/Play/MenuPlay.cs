@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Global.UI;
 using Internal;
+using Menu.Background;
 using Menu.Common;
 using Menu.Lobby;
 using Meta;
 using Shared;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace Menu.Play
@@ -26,6 +25,7 @@ namespace Menu.Play
             IMatchMakingConfigs matchMakingConfigs,
             IGameModesRegistry gameModesRegistry,
             IMenuLobby lobby,
+            IMenuBackground background,
             IUpdater updater,
             MenuPlayBindings bindings,
             MenuPlayLobbyBindings lobbyBindings)
@@ -35,24 +35,28 @@ namespace Menu.Play
             _matchMakingConfigs = matchMakingConfigs;
             _gameModesRegistry = gameModesRegistry;
             _lobby = lobby;
+            _background = background;
 
             _modesRoot = bindings.Modes.RectTransform;
             _searchView = bindings.SearchView.MenuPlaySearchView;
             _gameObject = bindings.GameObject;
             _createLobbyButton = lobbyBindings.CreateButton.Button;
             _joinLobbyButton = lobbyBindings.JoinButton.Button;
-            _lobbyCodeInput = lobbyBindings.CodeInput.TMPInputField;
 
             _gameObject.SetActive(false);
             _searchView.ShowIdle();
         }
 
+        private const string TutorialTitle = "Tutorial";
+        private const string TutorialDescription = "Learn the rules, cards\nand basics on a training\nboard";
+        private const string SearchLabel = "Search";
+        private const string PlayLabel = "Play";
+
         private readonly RectTransform _modesRoot;
         private readonly MenuPlaySearchView _searchView;
         private readonly GameObject _gameObject;
-        private readonly Button _createLobbyButton;
-        private readonly Button _joinLobbyButton;
-        private readonly TMP_InputField _lobbyCodeInput;
+        private readonly UnityEngine.UI.Button _createLobbyButton;
+        private readonly UnityEngine.UI.Button _joinLobbyButton;
 
         private readonly ViewableDelegate<GameLoadData> _gameRequested = new();
         private readonly List<MenuPlayGameMode> _modes = new();
@@ -61,12 +65,14 @@ namespace Menu.Play
         private readonly IMatchMakingConfigs _matchMakingConfigs;
         private readonly IGameModesRegistry _gameModesRegistry;
         private readonly IMenuLobby _lobby;
+        private readonly IMenuBackground _background;
         private readonly IUpdater _updater;
 
         private IReadOnlyLifetime _lifetime;
         private ILifetime _searchLifetime;
         private bool _isInSearch;
         private bool _isLeaving;
+        private bool _isTutorialSelected;
         private GameMatchType _selectedType;
         private float _time;
 
@@ -82,27 +88,27 @@ namespace Menu.Play
             _createLobbyButton.ListenClick(lifetime, OnCreateLobbyClicked);
             _joinLobbyButton.ListenClick(lifetime, OnJoinLobbyClicked);
 
-            _lobbyCodeInput.onSubmit.AddListener(OnLobbyCodeSubmitted);
-            lifetime.Listen(() => _lobbyCodeInput.onSubmit.RemoveListener(OnLobbyCodeSubmitted));
-
             _lobby.GameRequested.Advise(lifetime, _ => {
                 StopSearch();
                 _isLeaving = true;
+                _background.TriggerMatchFound();
             });
         }
 
         // Modes are built from the matchmaking config, and it arrives as a projection together with the meta.
         public void OnMetaSetupCompleted(IReadOnlyLifetime lifetime)
         {
-            _searchView.CreateTutorialButton().ListenClick(lifetime, OnTutorialClicked);
             _matchMakingConfigs.View(lifetime, options => BuildModes(lifetime, options));
         }
 
         public UniTask OnEntered(IUIStateHandle handle)
         {
             handle.AttachGameObject(_gameObject);
-            handle.InnerLifetime.Listen(StopSearch);
-            ListenLobbyInputPaste(handle.InnerLifetime);
+            _lobby.SetOnPlayTab(true);
+            handle.InnerLifetime.Listen(() => {
+                StopSearch();
+                _lobby.SetOnPlayTab(false);
+            });
             return UniTask.CompletedTask;
         }
 
@@ -124,10 +130,17 @@ namespace Menu.Play
                 _modes.Add(view);
             }
 
+            var tutorialView = Object.Instantiate(MenuPrefabs.GameModeEntry, _modesRoot);
+            tutorialView.SetupTutorial(TutorialTitle, TutorialDescription, _searchView.TutorialIcon);
+            tutorialView.ListenClick(lifetime, SelectTutorial);
+            _modes.Add(tutorialView);
+
             LayoutModes();
 
-            if (_modes.Count > 0)
-                Select(_modes[0].Type);
+            if (options.Available.Count > 0)
+                Select(options.Available[0]);
+            else
+                SelectTutorial();
         }
 
         private void LayoutModes()
@@ -151,25 +164,28 @@ namespace Menu.Play
 
         private void Select(GameMatchType type)
         {
+            _isTutorialSelected = false;
             _selectedType = type;
+            _searchView.SetSearchLabel(SearchLabel);
+            _lobby.SetCreateEnabled(true);
 
             foreach (var mode in _modes)
-                mode.SetSelected(mode.Type == type);
+                mode.SetSelected(mode.IsTutorial == false && mode.Type == type);
         }
 
-        private void OnTutorialClicked()
+        private void SelectTutorial()
         {
-            if (_isLeaving == true || _isInSearch == true)
-                return;
+            _isTutorialSelected = true;
+            _searchView.SetSearchLabel(PlayLabel);
+            _lobby.SetCreateEnabled(false);
 
-            _lobby.CancelLobby(showNotification: false);
-            _isLeaving = true;
-            _gameRequested.Invoke(new GameLoadData.Tutorial());
+            foreach (var mode in _modes)
+                mode.SetSelected(mode.IsTutorial == true);
         }
 
         private void OnCreateLobbyClicked()
         {
-            if (_isLeaving == true || _modes.Count == 0)
+            if (_isLeaving == true || _isTutorialSelected == true || _modes.Count == 0)
                 return;
 
             StopSearch();
@@ -182,37 +198,21 @@ namespace Menu.Play
                 return;
 
             StopSearch();
-            _lobby.JoinLobby(_lobbyCodeInput.text);
-        }
-
-        private void OnLobbyCodeSubmitted(string value)
-        {
-            if (_isLeaving == true || string.IsNullOrWhiteSpace(value) == true)
-                return;
-
-            StopSearch();
-            _lobby.JoinLobby(value);
-        }
-
-        // WebGL TMP_InputField does not read the browser clipboard on Ctrl+V/Cmd+V: bridge it via SystemClipboard.
-        private void ListenLobbyInputPaste(IReadOnlyLifetime lifetime)
-        {
-            SystemClipboard.TakePaste();
-
-            _updater.RunUpdateAction(lifetime, _ => {
-                var pasted = SystemClipboard.TakePaste();
-
-                if (string.IsNullOrEmpty(pasted) == true || _lobbyCodeInput.isFocused == false)
-                    return;
-
-                _lobbyCodeInput.text = pasted.Trim();
-            }).Forget();
+            _lobby.OpenJoinPanel();
         }
 
         private void OnSearchClicked(IReadOnlyLifetime lifetime)
         {
             if (_isLeaving == true || _isInSearch == true)
                 return;
+
+            if (_isTutorialSelected == true)
+            {
+                _lobby.CancelLobby(showNotification: false);
+                _isLeaving = true;
+                _gameRequested.Invoke(new GameLoadData.Tutorial());
+                return;
+            }
 
             if (_modes.Count == 0)
                 return;
@@ -229,6 +229,7 @@ namespace Menu.Play
             _isInSearch = false;
             _searchLifetime?.Terminate();
             _searchView.ShowIdle();
+            _background.SetSearching(false);
             _matchmaking.CancelSearch(_lifetime);
         }
 
@@ -240,6 +241,7 @@ namespace Menu.Play
             var searchLifetime = lifetime.Child();
             _searchLifetime = searchLifetime;
             _searchView.ShowSearching();
+            _background.SetSearching(true);
             _time = 0;
             _searchView.SetTimer("00:00");
 
@@ -268,6 +270,7 @@ namespace Menu.Play
                 _isInSearch = false;
                 searchLifetime.Terminate();
                 _searchView.ShowIdle();
+                _background.SetSearching(false);
                 throw;
             }
 
@@ -279,6 +282,7 @@ namespace Menu.Play
             _isInSearch = false;
             searchLifetime.Terminate();
             _searchView.ShowIdle();
+            _background.TriggerMatchFound();
             _gameRequested.Invoke(new GameLoadData.Match(sessionData));
         }
     }

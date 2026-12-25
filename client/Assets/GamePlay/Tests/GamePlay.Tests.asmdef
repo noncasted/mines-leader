@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "GamePlay",
+        "Global",
         "Meta",
         "Internal",
         "Internal.Content",

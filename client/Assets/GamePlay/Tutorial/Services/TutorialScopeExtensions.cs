@@ -1,4 +1,5 @@
 using Cysharp.Threading.Tasks;
+using GamePlay.Background;
 using GamePlay.Boards;
 using GamePlay.Cards;
 using GamePlay.Loop;
@@ -24,7 +25,8 @@ namespace GamePlay.Tutorial
         {
             builder.RequestGamePlayContent();
             builder.AddBoardInteractions()
-                   .AddCardServices();
+                   .AddCardServices()
+                   .AddTutorialBackground();
 
             builder.Injectable<ZipZapLine>();
 

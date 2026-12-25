@@ -11,7 +11,9 @@ namespace Menu.Lobby
         bool IsBusy { get; }
 
         UniTaskVoid CreateLobby(GameMatchType type);
-        UniTaskVoid JoinLobby(string rawInput);
+        void OpenJoinPanel();
         void CancelLobby(bool showNotification = true);
+        void SetCreateEnabled(bool isEnabled);
+        void SetOnPlayTab(bool isOnPlayTab);
     }
 }

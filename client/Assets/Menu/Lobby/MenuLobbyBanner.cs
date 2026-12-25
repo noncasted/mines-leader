@@ -21,8 +21,8 @@ namespace Menu.Lobby
             _root.SetActive(false);
         }
 
-        private const string CopyDefaultLabel = "Copy Link";
-        private const string CopiedLabel = "Copied!";
+        private const string CopyDefaultLabel = "COPY";
+        private const string CopiedLabel = "COPIED!";
 
         private readonly GameObject _root;
         private readonly TMP_Text _statusText;
@@ -37,7 +37,7 @@ namespace Menu.Lobby
 
         public void Show(ActivePrivateLobby lobby, string modeName)
         {
-            _statusText.text = $"Lobby {lobby.Code}  |  {modeName}";
+            _statusText.text = $"LOBBY {lobby.Code}  |  {modeName.ToUpperInvariant()}";
             _copyLabel.text = CopyDefaultLabel;
             _root.SetActive(true);
         }

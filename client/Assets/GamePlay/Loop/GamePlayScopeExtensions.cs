@@ -1,6 +1,7 @@
 using System;
 using Cysharp.Threading.Tasks;
 using GamePlay.Agent;
+using GamePlay.Background;
 using GamePlay.Boards;
 using GamePlay.Cards;
 using GamePlay.Cheats;
@@ -47,6 +48,7 @@ namespace GamePlay.Loop
 
             builder
                 .AddGamePlayServices()
+                .AddGameBackground()
                 .AddGameOverlayServices()
                 .AddGamePauseServices()
                 .AddPlayerServices()

@@ -4,7 +4,7 @@ using System;
 using UnityEngine;
 
 namespace Menu.Common {
-    // Structure: 3f99b45a23a664f4da4074d8bc919a06
+    // Structure: 4ee3a69a0c797dab9b9d4352a5e1c7be
     // Canvas
     //   - Unlocks (own bindings)
     //   - Decks (own bindings)
@@ -13,6 +13,7 @@ namespace Menu.Common {
     //   - Settings (own bindings)
     //   - Navigation (own bindings)
     //   - LobbyBanner (own bindings)
+    //   - LobbyJoinPanel (own bindings)
     //   - LobbyNotification (own bindings)
     [DisallowMultipleComponent]
     public class MenuCanvasBindings : global::Internal.ObjectBindings, global::Internal.ISceneService {
@@ -35,6 +36,8 @@ namespace Menu.Common {
         [SerializeField, HideInInspector] private global::Menu.Navigation.MenuNavigationBindings _navigation;
         // Canvas/LobbyBanner (own bindings)
         [SerializeField, HideInInspector] private global::Menu.Lobby.MenuLobbyBannerBindings _lobbyBanner;
+        // Canvas/LobbyJoinPanel (own bindings)
+        [SerializeField, HideInInspector] private global::Menu.Lobby.MenuLobbyJoinPanelBindings _lobbyJoinPanel;
         // Canvas/LobbyNotification (own bindings)
         [SerializeField, HideInInspector] private global::Menu.Lobby.MenuLobbyNotificationBindings _lobbyNotification;
 
@@ -50,6 +53,7 @@ namespace Menu.Common {
         public global::Menu.Settings.MenuSettingsBindings Settings => _settings;
         public global::Menu.Navigation.MenuNavigationBindings Navigation => _navigation;
         public global::Menu.Lobby.MenuLobbyBannerBindings LobbyBanner => _lobbyBanner;
+        public global::Menu.Lobby.MenuLobbyJoinPanelBindings LobbyJoinPanel => _lobbyJoinPanel;
         public global::Menu.Lobby.MenuLobbyNotificationBindings LobbyNotification => _lobbyNotification;
 
         public virtual void Create(global::Internal.IScopeBuilder builder) {

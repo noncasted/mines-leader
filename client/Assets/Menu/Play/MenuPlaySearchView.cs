@@ -10,16 +10,19 @@ namespace Menu.Play
         [SerializeField] private GameObject _idleRoot;
         [SerializeField] private GameObject _searchingRoot;
         [SerializeField] private Button _search;
-        [SerializeField] private Button _tutorialPrefab;
+        [SerializeField] private TMP_Text _searchLabel;
+        [SerializeField] private Sprite _tutorialIcon;
         [SerializeField] private Button _cancel;
         [SerializeField] private TMP_Text _timer;
 
         public Button SearchButton => _search;
         public Button CancelButton => _cancel;
+        public Sprite TutorialIcon => _tutorialIcon;
 
-        public Button CreateTutorialButton()
+        public void SetSearchLabel(string text)
         {
-            return Instantiate(_tutorialPrefab, _idleRoot.transform);
+            if (_searchLabel != null)
+                _searchLabel.text = text;
         }
 
         public void ShowIdle()

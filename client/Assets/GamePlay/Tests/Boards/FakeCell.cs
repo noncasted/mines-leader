@@ -19,6 +19,7 @@ namespace GamePlay.Tests
         }
 
         private readonly ViewableProperty<ICellState> _state = new(null);
+        private readonly ViewableDelegate<CellExplosionType> _onExploded = new();
         private readonly CellEffectsState _effects = new();
         private readonly FakeBoard _board;
 
@@ -30,6 +31,7 @@ namespace GamePlay.Tests
 
         public IViewableProperty<ICellState> State => _state;
         public ICellEffectsState Effects => _effects;
+        public IViewableDelegate<CellExplosionType> OnExploded => _onExploded;
         public int AnimatedOpens { get; private set; }
         public CellExplosionType? Exploded { get; private set; }
 
@@ -68,6 +70,8 @@ namespace GamePlay.Tests
                 throw new InvalidOperationException("Cell is not taken, cannot explode.");
 
             Exploded = type;
+            _onExploded.Invoke(type);
+            _board.NotifyExploded(this, type);
             EnsureFree();
 
             return UniTask.CompletedTask;

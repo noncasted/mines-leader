@@ -4,54 +4,40 @@ using System;
 using UnityEngine;
 
 namespace Menu.Lobby {
-    // Structure: 3dc63a1123b64f7c686770fc6a95ce98
+    // Structure: 48427abf2b6c488f34ffa1d756430a28
     // LobbyControls
-    //   - Background
     //   - CreateButton
     //       - Text
-    //   - Divider
-    //   - CodeInput
-    //       - Text Area
-    //           - Placeholder
-    //           - Text
+    //   - CopiedPopup
+    //       - Arrow
+    //       - CheckIcon
+    //       - Text
+    //   - CodeTile
+    //       - CodeText
+    //       - CopyIcon
+    //       - CancelButton
     //   - JoinButton
     //       - Text
     [DisallowMultipleComponent]
     public class MenuPlayLobbyBindings : global::Internal.ObjectBindings, global::Internal.ISceneService {
         [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
         [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
-        [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
 
         // Child objects
-        [SerializeField, HideInInspector] private BackgroundBindings _background;
         [SerializeField, HideInInspector] private CreateButtonBindings _createButton;
-        [SerializeField, HideInInspector] private DividerBindings _divider;
-        [SerializeField, HideInInspector] private CodeInputBindings _codeInput;
+        [SerializeField, HideInInspector] private CopiedPopupBindings _copiedPopup;
+        [SerializeField, HideInInspector] private CodeTileBindings _codeTile;
         [SerializeField, HideInInspector] private JoinButtonBindings _joinButton;
 
         public global::UnityEngine.GameObject GameObject => _gameObject;
         public global::UnityEngine.RectTransform RectTransform => _rectTransform;
-        public global::UnityEngine.UI.Image Image => _image;
-        public BackgroundBindings Background => _background;
         public CreateButtonBindings CreateButton => _createButton;
-        public DividerBindings Divider => _divider;
-        public CodeInputBindings CodeInput => _codeInput;
+        public CopiedPopupBindings CopiedPopup => _copiedPopup;
+        public CodeTileBindings CodeTile => _codeTile;
         public JoinButtonBindings JoinButton => _joinButton;
 
         public virtual void Create(global::Internal.IScopeBuilder builder) {
             global::Internal.BuilderExtensions.RegisterComponent(builder, this);
-        }
-
-        // LobbyControls/Background
-        [Serializable]
-        public sealed class BackgroundBindings {
-            [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
-            [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
-            [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
-
-            public global::UnityEngine.GameObject GameObject => _gameObject;
-            public global::UnityEngine.RectTransform RectTransform => _rectTransform;
-            public global::UnityEngine.UI.Image Image => _image;
         }
 
         // LobbyControls/CreateButton
@@ -85,82 +71,127 @@ namespace Menu.Lobby {
             }
         }
 
-        // LobbyControls/Divider
+        // LobbyControls/CopiedPopup
+        //   - Arrow
+        //   - CheckIcon
+        //   - Text
         [Serializable]
-        public sealed class DividerBindings {
+        public sealed class CopiedPopupBindings {
             [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
             [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
+            [SerializeField, HideInInspector] private global::UnityEngine.CanvasGroup _canvasGroup;
             [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
-
-            public global::UnityEngine.GameObject GameObject => _gameObject;
-            public global::UnityEngine.RectTransform RectTransform => _rectTransform;
-            public global::UnityEngine.UI.Image Image => _image;
-        }
-
-        // LobbyControls/CodeInput
-        //   - Text Area
-        //       - Placeholder
-        //       - Text
-        [Serializable]
-        public sealed class CodeInputBindings {
-            [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
-            [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
-            [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
-            [SerializeField, HideInInspector] private global::TMPro.TMP_InputField _tmpInputField;
 
             // Child objects
-            [SerializeField, HideInInspector] private TextAreaBindings _textArea;
+            [SerializeField, HideInInspector] private ArrowBindings _arrow;
+            [SerializeField, HideInInspector] private CheckIconBindings _checkIcon;
+            [SerializeField, HideInInspector] private TextBindings _text;
 
             public global::UnityEngine.GameObject GameObject => _gameObject;
             public global::UnityEngine.RectTransform RectTransform => _rectTransform;
+            public global::UnityEngine.CanvasGroup CanvasGroup => _canvasGroup;
             public global::UnityEngine.UI.Image Image => _image;
-            public global::TMPro.TMP_InputField TMPInputField => _tmpInputField;
-            public TextAreaBindings TextArea => _textArea;
+            public ArrowBindings Arrow => _arrow;
+            public CheckIconBindings CheckIcon => _checkIcon;
+            public TextBindings Text => _text;
 
-            // LobbyControls/CodeInput/Text Area
-            //   - Placeholder
-            //   - Text
+            // LobbyControls/CopiedPopup/Arrow
             [Serializable]
-            public sealed class TextAreaBindings {
+            public sealed class ArrowBindings {
                 [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
                 [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
-                [SerializeField, HideInInspector] private global::UnityEngine.UI.RectMask2D _rectMask2D;
-
-                // Child objects
-                [SerializeField, HideInInspector] private PlaceholderBindings _placeholder;
-                [SerializeField, HideInInspector] private TextBindings _text;
+                [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
 
                 public global::UnityEngine.GameObject GameObject => _gameObject;
                 public global::UnityEngine.RectTransform RectTransform => _rectTransform;
-                public global::UnityEngine.UI.RectMask2D RectMask2D => _rectMask2D;
-                public PlaceholderBindings Placeholder => _placeholder;
-                public TextBindings Text => _text;
+                public global::UnityEngine.UI.Image Image => _image;
+            }
 
-                // LobbyControls/CodeInput/Text Area/Placeholder
-                [Serializable]
-                public sealed class PlaceholderBindings {
-                    [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
-                    [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
-                    [SerializeField, HideInInspector] private global::TMPro.TextMeshProUGUI _textMeshProUGUI;
-                    [SerializeField, HideInInspector] private global::UnityEngine.UI.LayoutElement _layoutElement;
+            // LobbyControls/CopiedPopup/CheckIcon
+            [Serializable]
+            public sealed class CheckIconBindings {
+                [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
+                [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
+                [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
 
-                    public global::UnityEngine.GameObject GameObject => _gameObject;
-                    public global::UnityEngine.RectTransform RectTransform => _rectTransform;
-                    public global::TMPro.TextMeshProUGUI TextMeshProUGUI => _textMeshProUGUI;
-                    public global::UnityEngine.UI.LayoutElement LayoutElement => _layoutElement;
-                }
+                public global::UnityEngine.GameObject GameObject => _gameObject;
+                public global::UnityEngine.RectTransform RectTransform => _rectTransform;
+                public global::UnityEngine.UI.Image Image => _image;
+            }
 
-                // LobbyControls/CodeInput/Text Area/Text
-                [Serializable]
-                public sealed class TextBindings {
-                    [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
-                    [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
-                    [SerializeField, HideInInspector] private global::TMPro.TextMeshProUGUI _textMeshProUGUI;
+            // LobbyControls/CopiedPopup/Text
+            [Serializable]
+            public sealed class TextBindings {
+                [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
+                [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
+                [SerializeField, HideInInspector] private global::TMPro.TextMeshProUGUI _textMeshProUGUI;
 
-                    public global::UnityEngine.GameObject GameObject => _gameObject;
-                    public global::UnityEngine.RectTransform RectTransform => _rectTransform;
-                    public global::TMPro.TextMeshProUGUI TextMeshProUGUI => _textMeshProUGUI;
-                }
+                public global::UnityEngine.GameObject GameObject => _gameObject;
+                public global::UnityEngine.RectTransform RectTransform => _rectTransform;
+                public global::TMPro.TextMeshProUGUI TextMeshProUGUI => _textMeshProUGUI;
+            }
+        }
+
+        // LobbyControls/CodeTile
+        //   - CodeText
+        //   - CopyIcon
+        //   - CancelButton
+        [Serializable]
+        public sealed class CodeTileBindings {
+            [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
+            [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
+            [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
+            [SerializeField, HideInInspector] private global::UnityEngine.UI.Button _button;
+
+            // Child objects
+            [SerializeField, HideInInspector] private CodeTextBindings _codeText;
+            [SerializeField, HideInInspector] private CopyIconBindings _copyIcon;
+            [SerializeField, HideInInspector] private CancelButtonBindings _cancelButton;
+
+            public global::UnityEngine.GameObject GameObject => _gameObject;
+            public global::UnityEngine.RectTransform RectTransform => _rectTransform;
+            public global::UnityEngine.UI.Image Image => _image;
+            public global::UnityEngine.UI.Button Button => _button;
+            public CodeTextBindings CodeText => _codeText;
+            public CopyIconBindings CopyIcon => _copyIcon;
+            public CancelButtonBindings CancelButton => _cancelButton;
+
+            // LobbyControls/CodeTile/CodeText
+            [Serializable]
+            public sealed class CodeTextBindings {
+                [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
+                [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
+                [SerializeField, HideInInspector] private global::TMPro.TextMeshProUGUI _textMeshProUGUI;
+
+                public global::UnityEngine.GameObject GameObject => _gameObject;
+                public global::UnityEngine.RectTransform RectTransform => _rectTransform;
+                public global::TMPro.TextMeshProUGUI TextMeshProUGUI => _textMeshProUGUI;
+            }
+
+            // LobbyControls/CodeTile/CopyIcon
+            [Serializable]
+            public sealed class CopyIconBindings {
+                [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
+                [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
+                [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
+
+                public global::UnityEngine.GameObject GameObject => _gameObject;
+                public global::UnityEngine.RectTransform RectTransform => _rectTransform;
+                public global::UnityEngine.UI.Image Image => _image;
+            }
+
+            // LobbyControls/CodeTile/CancelButton
+            [Serializable]
+            public sealed class CancelButtonBindings {
+                [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
+                [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
+                [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
+                [SerializeField, HideInInspector] private global::UnityEngine.UI.Button _button;
+
+                public global::UnityEngine.GameObject GameObject => _gameObject;
+                public global::UnityEngine.RectTransform RectTransform => _rectTransform;
+                public global::UnityEngine.UI.Image Image => _image;
+                public global::UnityEngine.UI.Button Button => _button;
             }
         }
 

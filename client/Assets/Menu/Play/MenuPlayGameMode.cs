@@ -18,13 +18,24 @@ namespace Menu.Play
         [SerializeField] private Button _button;
 
         public GameMatchType Type { get; private set; }
+        public bool IsTutorial { get; private set; }
 
         public void Setup(IGameModeDefinition definition)
         {
+            IsTutorial = false;
             Type = definition.Type;
             _name.text = definition.Name;
             _description.text = definition.Description;
             _icon.sprite = definition.Image;
+            SetSelected(false);
+        }
+
+        public void SetupTutorial(string title, string description, Sprite icon)
+        {
+            IsTutorial = true;
+            _name.text = title;
+            _description.text = description;
+            _icon.sprite = icon;
             SetSelected(false);
         }
 

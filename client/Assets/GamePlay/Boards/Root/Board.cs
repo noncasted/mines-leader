@@ -12,6 +12,7 @@ namespace GamePlay.Boards
         private readonly Dictionary<Vector2Int, IBoardCell> _cellsDictionary = new();
         private readonly ViewableProperty<BoardState> _state = new(new BoardState());
         private readonly ViewableProperty<bool> _isGenerated = new(false);
+        private readonly ViewableDelegate<BoardCellExplosion> _cellExploded = new();
 
         private BoardConstructor _constructor;
         private CellView[] _cells;
@@ -35,6 +36,7 @@ namespace GamePlay.Boards
         public IReadOnlyDictionary<Vector2Int, IBoardCell> Cells => _cellsDictionary;
         public bool IsMine => _isMine;
         public IViewableProperty<bool> IsGenerated => _isGenerated;
+        public IViewableDelegate<BoardCellExplosion> CellExploded => _cellExploded;
 
         [Inject]
         internal void Construct(
@@ -62,6 +64,8 @@ namespace GamePlay.Boards
             {
                 _cellsDictionary.Add(cell.BoardPosition, cell);
                 cell.OnSetup(lifetime);
+                cell.OnExploded.Advise(lifetime, type => _cellExploded.Invoke(
+                    new BoardCellExplosion(cell.BoardPosition, cell.WorldPosition, type)));
             }
         }
 

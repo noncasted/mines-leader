@@ -3,7 +3,6 @@ using Cysharp.Threading.Tasks;
 using Internal;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Menu.Lobby
 {
@@ -12,29 +11,27 @@ namespace Menu.Lobby
         public MenuLobbyNotification(MenuLobbyNotificationBindings bindings)
         {
             _root = bindings.GameObject;
-            _border = bindings.Image;
             _message = bindings.Message.TextMeshProUGUI;
 
             _root.SetActive(false);
         }
 
-        private static readonly Color InfoBorderColor = new(0.9098039f, 0.75686276f, 0.4392157f, 1f);
-        private static readonly Color ErrorBorderColor = new(0.8509804f, 0.30588236f, 0.30588236f, 1f);
+        private static readonly Color InfoTextColor = new(0.9098039f, 0.75686276f, 0.4392157f, 1f);
+        private static readonly Color ErrorTextColor = new(0.8117647f, 0.34117648f, 0.23529412f, 1f);
 
         private readonly GameObject _root;
-        private readonly Image _border;
         private readonly TMP_Text _message;
 
         private ILifetime _displayLifetime;
 
         public void ShowInfo(IReadOnlyLifetime parentLifetime, string message, float durationSeconds = 3.2f)
         {
-            ShowTimed(parentLifetime, message, InfoBorderColor, durationSeconds);
+            ShowTimed(parentLifetime, message, InfoTextColor, durationSeconds);
         }
 
         public void ShowError(IReadOnlyLifetime parentLifetime, string message, float durationSeconds = 4.2f)
         {
-            ShowTimed(parentLifetime, message, ErrorBorderColor, durationSeconds);
+            ShowTimed(parentLifetime, message, ErrorTextColor, durationSeconds);
         }
 
         public void ShowPersistent(string message)
@@ -42,7 +39,7 @@ namespace Menu.Lobby
             _displayLifetime?.Terminate();
             _displayLifetime = null;
 
-            _border.color = InfoBorderColor;
+            _message.color = InfoTextColor;
             _message.text = message;
             _root.SetActive(true);
         }
@@ -54,13 +51,13 @@ namespace Menu.Lobby
             _root.SetActive(false);
         }
 
-        private void ShowTimed(IReadOnlyLifetime parentLifetime, string message, Color borderColor, float durationSeconds)
+        private void ShowTimed(IReadOnlyLifetime parentLifetime, string message, Color textColor, float durationSeconds)
         {
             _displayLifetime?.Terminate();
             var lifetime = parentLifetime.Child();
             _displayLifetime = lifetime;
 
-            _border.color = borderColor;
+            _message.color = textColor;
             _message.text = message;
             _root.SetActive(true);
 

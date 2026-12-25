@@ -4,9 +4,8 @@ using System;
 using UnityEngine;
 
 namespace Menu.Lobby {
-    // Structure: b9d2af1e3c5c42e43fead05ab28496ce
+    // Structure: 824358134b378b1ccaed80235e01e3e0
     // LobbyNotification
-    //   - Background
     //   - Message
     [DisallowMultipleComponent]
     public class MenuLobbyNotificationBindings : global::Internal.ObjectBindings, global::Internal.ISceneService {
@@ -16,30 +15,16 @@ namespace Menu.Lobby {
         [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
 
         // Child objects
-        [SerializeField, HideInInspector] private BackgroundBindings _background;
         [SerializeField, HideInInspector] private MessageBindings _message;
 
         public global::UnityEngine.GameObject GameObject => _gameObject;
         public global::UnityEngine.RectTransform RectTransform => _rectTransform;
         public global::UnityEngine.CanvasGroup CanvasGroup => _canvasGroup;
         public global::UnityEngine.UI.Image Image => _image;
-        public BackgroundBindings Background => _background;
         public MessageBindings Message => _message;
 
         public virtual void Create(global::Internal.IScopeBuilder builder) {
             global::Internal.BuilderExtensions.RegisterComponent(builder, this);
-        }
-
-        // LobbyNotification/Background
-        [Serializable]
-        public sealed class BackgroundBindings {
-            [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
-            [SerializeField, HideInInspector] private global::UnityEngine.RectTransform _rectTransform;
-            [SerializeField, HideInInspector] private global::UnityEngine.UI.Image _image;
-
-            public global::UnityEngine.GameObject GameObject => _gameObject;
-            public global::UnityEngine.RectTransform RectTransform => _rectTransform;
-            public global::UnityEngine.UI.Image Image => _image;
         }
 
         // LobbyNotification/Message
