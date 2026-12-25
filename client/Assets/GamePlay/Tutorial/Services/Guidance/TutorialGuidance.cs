@@ -18,26 +18,33 @@ namespace GamePlay.Tutorial
             IGameContext context,
             IGameInput input,
             IUpdater updater,
-            TutorialRequests requests)
+            TutorialRequests requests,
+            TutorialOverlay tutorialOverlay)
         {
             _host = overlay.GetComponent<TutorialPanelHost>();
             _mana = overlay.Player.Resources.Container.Mana.RectTransform;
             _turns = overlay.Player.Resources.Container.Turns.RectTransform;
             _health = overlay.Player.Resources.Container.Health.RectTransform;
+            _buffs = overlay.Player.Buffs.RectTransform;
+            _opponent = overlay.Opponent.RectTransform;
             _context = context;
             _input = input;
             _updater = updater;
             _requests = requests;
+            _tutorialOverlay = tutorialOverlay;
         }
 
         private readonly TutorialPanelHost _host;
         private readonly RectTransform _mana;
         private readonly RectTransform _turns;
         private readonly RectTransform _health;
+        private readonly RectTransform _buffs;
+        private readonly RectTransform _opponent;
         private readonly IGameContext _context;
         private readonly IGameInput _input;
         private readonly IUpdater _updater;
         private readonly TutorialRequests _requests;
+        private readonly TutorialOverlay _tutorialOverlay;
 
         public async UniTask Show(IReadOnlyLifetime lifetime, TutorialScenario scenario)
         {
@@ -48,7 +55,7 @@ namespace GamePlay.Tutorial
             var focus = scenario.Focus;
             var step = lifetime.Child();
             panel.ShowHint(scenario);
-            Present(step, panel, scenario);
+            Present(step, panel, scenario, completion);
             scenario.Updated.Advise(lifetime, () => {
                 panel.ShowHint(scenario);
 
@@ -60,61 +67,85 @@ namespace GamePlay.Tutorial
                 step.Terminate();
                 focus = scenario.Focus;
                 step = lifetime.Child();
-                Present(step, panel, scenario);
+                Present(step, panel, scenario, completion);
             });
 
             await completion.Task.AttachExternalCancellation(lifetime.Token);
         }
 
-        private void Present(IReadOnlyLifetime step, TutorialPanel panel, TutorialScenario scenario)
+        private void Present(
+            IReadOnlyLifetime step,
+            TutorialPanel panel,
+            TutorialScenario scenario,
+            UniTaskCompletionSource completion)
         {
             var focus = scenario.Focus;
             var pointer = panel.Pointer;
-            var board = _context.Self.Board;
+            var ownBoard = _context.Self.Board;
+            var opponentBoard = _context.Other.Board;
+
+            panel.SetRightSide(focus is TutorialFocus.OpponentIntro or TutorialFocus.OpponentTurn or TutorialFocus.Trebuchet);
 
             switch (focus)
             {
                 case TutorialFocus.Opening:
-                    pointer.Cell(step, _updater, Cell(scenario.Target.Value));
+                case TutorialFocus.Chord:
+                    pointer.Cell(step, _updater, OwnCell(scenario.Target.Value));
                     break;
                 case TutorialFocus.Turns:
                 case TutorialFocus.Mana:
                 case TutorialFocus.Health:
+                case TutorialFocus.Buffs:
+                case TutorialFocus.YourTurn:
                     var row = focus switch
                     {
                         TutorialFocus.Turns => _turns,
                         TutorialFocus.Mana => _mana,
                         TutorialFocus.Health => _health,
+                        TutorialFocus.Buffs => _buffs,
+                        TutorialFocus.YourTurn => _turns,
                         _ => throw new ArgumentOutOfRangeException(nameof(focus), focus, null)
                     };
                     pointer.Row(step, _updater, row);
                     InspectAnyTap();
                     break;
                 case TutorialFocus.Flag:
-                case TutorialFocus.Neighbour:
-                    pointer.Clue(step, Cell(scenario.Target.Value));
-                    var target = focus == TutorialFocus.Flag ? TutorialOptions.Mine : TutorialOptions.SafeNeighbour;
-                    pointer.Cell(step, _updater, Cell(target));
+                    pointer.Clue(step, OwnCell(scenario.Target.Value));
+                    pointer.Cell(step, _updater, OwnCell(TutorialOptions.Mine));
                     break;
                 case TutorialFocus.Bloodhound:
                 case TutorialFocus.ZipZap:
                     var type = focus == TutorialFocus.Bloodhound ? CardType.Bloodhound : CardType.ZipZap;
-                    GuideCard(step, pointer, type, Cell(scenario.Target.Value));
+                    GuideCard(step, pointer, type, OwnCell(scenario.Target.Value));
                     break;
-                case TutorialFocus.FreePlay:
+                case TutorialFocus.CoinToss:
+                    GuideCard(step, pointer, CardType.CoinToss, null);
+                    break;
+                case TutorialFocus.OpponentIntro:
+                    _tutorialOverlay.ShowOpponent();
+                    pointer.Row(step, _updater, _opponent);
+                    InspectAnyTap();
+                    break;
+                case TutorialFocus.OpponentTurn:
+                    break;
+                case TutorialFocus.Trebuchet:
+                    GuideCard(step, pointer, CardType.Trebuchet, OpponentCell(scenario.Target.Value));
                     break;
                 case TutorialFocus.Complete:
-                    pointer.Menu(step, _updater, (RectTransform)panel.Menu.transform);
+                    OnAnyTap(() => completion.TrySetResult());
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(focus), focus, null);
             }
 
-            IBoardCell Cell(Position position) => board.GetSyncedCell(_context.Self.Id, position);
+            IBoardCell OwnCell(Position position) => ownBoard.GetSyncedCell(_context.Self.Id, position);
+            IBoardCell OpponentCell(Position position) => opponentBoard.GetSyncedCell(_context.Other.Id, position);
 
-            void InspectAnyTap()
+            void InspectAnyTap() => OnAnyTap(() => _requests.Inspect(focus));
+
+            void OnAnyTap(Action onTap)
             {
-                // Ignore the press that just triggered this step; dismiss on the next tap anywhere.
+                // Ignore the press that just triggered this step; react on the next tap anywhere.
                 var armed = _input.Open.Value == false;
                 _input.Open.Advise(step, (_, pressed) => {
                     if (pressed == false)
@@ -124,7 +155,7 @@ namespace GamePlay.Tutorial
                     }
 
                     if (armed)
-                        _requests.Inspect(focus);
+                        onTap();
                 });
             }
         }
@@ -143,9 +174,14 @@ namespace GamePlay.Tutorial
 
                     local.PointerHandler.IsPressed.View(ready, (gesture, pressed) => {
                         if (pressed)
-                            pointer.Cell(gesture, _updater, target);
+                        {
+                            if (target != null)
+                                pointer.Cell(gesture, _updater, target);
+                        }
                         else
+                        {
                             pointer.Card(gesture, _updater, card.Transform);
+                        }
                     });
                 });
             });

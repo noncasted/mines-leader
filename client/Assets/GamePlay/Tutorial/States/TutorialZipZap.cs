@@ -16,6 +16,7 @@ namespace GamePlay.Tutorial
 
         protected override TutorialChange Play(
             TutorialBoard board,
+            TutorialBoard opponent,
             Position center,
             SharedGameAction.CardUse use)
         {
@@ -52,7 +53,7 @@ namespace GamePlay.Tutorial
                 OpenedCells = opened,
                 UpdatedFreeCells = updated
             });
-            return new TutorialChange(new TutorialFreePlay(), use: record);
+            return new TutorialChange(new TutorialOpponentIntro(), use: record);
         }
     }
 }

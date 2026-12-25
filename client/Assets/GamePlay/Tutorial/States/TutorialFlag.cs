@@ -11,12 +11,12 @@ namespace GamePlay.Tutorial
         public override string Retry => "Count diagonals. Flag the only covered neighbour of the 1.";
         public override Position? Target => TutorialOptions.MineClue;
 
-        public override TutorialChange Apply(INetworkContext action, TutorialBoard board)
+        public override TutorialChange Apply(INetworkContext action, TutorialBoard board, TutorialBoard opponent)
         {
             if (action is not SharedGameAction.SetFlag flag || flag.Position != TutorialOptions.Mine)
                 return TutorialChange.Rejected;
 
-            return new TutorialChange(new TutorialNeighbour(), flag: new BoardSnapshotRecord.Flag
+            return new TutorialChange(new TutorialChord(), flag: new BoardSnapshotRecord.Flag
             {
                 Position = flag.Position,
                 IsFlagged = true

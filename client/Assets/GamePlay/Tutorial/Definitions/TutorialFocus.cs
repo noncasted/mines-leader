@@ -5,11 +5,16 @@ namespace GamePlay.Tutorial
         Opening,
         Turns,
         Flag,
-        Neighbour,
+        Chord,
         Bloodhound,
         Mana,
+        CoinToss,
+        Buffs,
         ZipZap,
-        FreePlay,
+        OpponentIntro,
+        OpponentTurn,
+        YourTurn,
+        Trebuchet,
         Health,
         Complete
     }

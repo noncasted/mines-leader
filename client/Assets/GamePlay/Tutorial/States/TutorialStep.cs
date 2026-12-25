@@ -10,6 +10,6 @@ namespace GamePlay.Tutorial
         public abstract string Hint { get; }
         public abstract string Retry { get; }
         public virtual Position? Target => null;
-        public abstract TutorialChange Apply(INetworkContext action, TutorialBoard board);
+        public abstract TutorialChange Apply(INetworkContext action, TutorialBoard board, TutorialBoard opponent);
     }
 }

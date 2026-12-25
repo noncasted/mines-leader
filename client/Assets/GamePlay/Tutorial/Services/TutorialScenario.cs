@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Internal;
 using Shared;
 
@@ -6,21 +7,25 @@ namespace GamePlay.Tutorial
 {
     public sealed class TutorialScenario
     {
-        public TutorialScenario(Guid playerId, CardConfigOptions configs)
+        public TutorialScenario(Guid playerId, Guid opponentId, CardConfigOptions configs)
         {
             _board = new TutorialBoard(playerId, configs);
+            _opponent = new TutorialBoard(opponentId, configs);
             Hint = _step.Hint;
         }
 
-        public const int StepCount = 8;
+        public const int StepCount = 13;
 
         private readonly TutorialBoard _board;
+        private readonly TutorialBoard _opponent;
         private readonly ViewableDelegate _updated = new();
         private TutorialStep _step = new TutorialOpening();
         private bool _healthExplained;
 
         public int Mines => _board.Mines;
         public int Flags { get; private set; }
+        public int OpponentMines => _opponent.Mines;
+        public int OpponentFlags { get; private set; }
         public int Health { get; private set; } = TutorialOptions.Health;
         public int StepNumber { get; private set; } = 1;
         public TutorialFocus Focus => _step.Focus;
@@ -45,37 +50,67 @@ namespace GamePlay.Tutorial
             return TutorialChange.Rejected;
         }
 
-        public TutorialChange Apply(INetworkContext action)
+        public TutorialChange Apply(INetworkContext action, bool notify = true)
         {
-            var change = _step.Apply(action, _board);
+            var change = _step.Apply(action, _board, _opponent);
 
             if (change.Accepted)
             {
                 if (change.Flag != null)
                     Flags++;
 
-                Advance(change.Next, keepStepNumber: false);
+                Advance(change.Next, keepStepNumber: false, notify: notify);
                 return change;
             }
 
             if (action is SharedGameAction.Open open &&
-                _step is not TutorialOpening and not TutorialInspection and not TutorialComplete &&
+                _step is not TutorialOpening and not TutorialInspection and not TutorialOpponentTurn and not TutorialComplete &&
                 _board.IsMine(open.Position))
             {
-                return HitMine(open.Position);
+                return HitMine(open.Position, notify);
             }
 
-            Retry();
+            Retry(notify);
             return change;
         }
 
-        private TutorialChange HitMine(Position position)
+        public void NotifyUpdated()
+        {
+            _updated.Invoke();
+        }
+
+        public IReadOnlyList<OpenedCell> PlayOpponentOpen(Position position)
+        {
+            if (_step is not TutorialOpponentTurn)
+                throw new InvalidOperationException($"Cannot play opponent move during {_step.Focus}");
+
+            return _opponent.Reveal(new[] { position });
+        }
+
+        public BoardSnapshotRecord.Flag PlayOpponentFlag(Position position)
+        {
+            if (_step is not TutorialOpponentTurn)
+                throw new InvalidOperationException($"Cannot play opponent flag during {_step.Focus}");
+
+            OpponentFlags++;
+            return new BoardSnapshotRecord.Flag { Position = position, IsFlagged = true };
+        }
+
+        public void CompleteOpponentTurn()
+        {
+            if (_step is not TutorialOpponentTurn)
+                throw new InvalidOperationException($"Cannot complete opponent turn during {_step.Focus}");
+
+            Advance(new TutorialYourTurn(), keepStepNumber: false);
+        }
+
+        private TutorialChange HitMine(Position position, bool notify)
         {
             if (_board.IsReservedMine(position))
             {
                 if (_healthExplained)
                 {
-                    Retry();
+                    Retry(notify);
                     return TutorialChange.Rejected;
                 }
 
@@ -84,7 +119,7 @@ namespace GamePlay.Tutorial
                     Health--;
 
                 var next = new TutorialHealth(_step);
-                Advance(next, keepStepNumber: true);
+                Advance(next, keepStepNumber: true, notify: notify);
                 return new TutorialChange(next, damaged: true);
             }
 
@@ -96,28 +131,30 @@ namespace GamePlay.Tutorial
             {
                 _healthExplained = true;
                 var next = new TutorialHealth(_step);
-                Advance(next, keepStepNumber: true);
+                Advance(next, keepStepNumber: true, notify: notify);
                 return new TutorialChange(next, opened: updated, explosion: position, damaged: true);
             }
 
-            Retry();
+            Retry(notify);
             return new TutorialChange(_step, opened: updated, explosion: position, damaged: true);
         }
 
-        private void Advance(TutorialStep next, bool keepStepNumber)
+        private void Advance(TutorialStep next, bool keepStepNumber, bool notify = true)
         {
             _step = next;
             if (keepStepNumber == false && Completed == false)
                 StepNumber++;
 
             Hint = _step.Hint;
-            _updated.Invoke();
+            if (notify)
+                _updated.Invoke();
         }
 
-        private void Retry()
+        private void Retry(bool notify = true)
         {
             Hint = _step.Retry;
-            _updated.Invoke();
+            if (notify)
+                _updated.Invoke();
         }
     }
 }

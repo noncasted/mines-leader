@@ -16,6 +16,10 @@ namespace GamePlay.Tutorial
         public static Position SafeNeighbour => new(3, 8);
         public static Position Bloodhound => new(11, 11);
         public static Position ZipZap => new(5, 13);
+        public static Position OpponentOpening => new(4, 4);
+        public static Position OpponentFlag => new(3, 7);
+        public static Position OpponentSecondMove => new(3, 8);
+        public static Position TrebuchetTarget => new(4, 4);
 
         public static IReadOnlyList<Position> Mines { get; } = new Position[]
         {

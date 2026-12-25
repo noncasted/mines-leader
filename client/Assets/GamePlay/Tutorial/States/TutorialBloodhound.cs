@@ -14,6 +14,7 @@ namespace GamePlay.Tutorial
 
         protected override TutorialChange Play(
             TutorialBoard board,
+            TutorialBoard opponent,
             Position center,
             SharedGameAction.CardUse use)
         {

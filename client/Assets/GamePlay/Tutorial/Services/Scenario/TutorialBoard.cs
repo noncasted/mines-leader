@@ -46,6 +46,45 @@ namespace GamePlay.Tutorial
 
         public bool IsOpen(Position position) => _open.Contains(position);
 
+        public IReadOnlyList<OpenedCell> OpenAround(Position clue, Position flaggedMine)
+        {
+            var targets = Neighbours(clue)
+                .Where(p => IsTaken(p) && p != flaggedMine)
+                .ToList();
+
+            return Reveal(targets);
+        }
+
+        public IReadOnlyList<Position> Cover(
+            IReadOnlyList<Position> targets,
+            out IReadOnlyList<OpenedCell> updated)
+        {
+            var taken = targets.Where(IsOpen).ToList();
+            if (taken.Count == 0)
+                throw new InvalidOperationException("Tutorial Trebuchet needs at least one open target cell.");
+
+            var mines = new List<Position>();
+            foreach (var row in taken.GroupBy(p => p.y).OrderByDescending(g => g.Key))
+            {
+                mines.Add(row.First());
+                if (row.Count() > 1)
+                    mines.Add(row.Last());
+            }
+
+            foreach (var cell in taken)
+                _open.Remove(cell);
+
+            foreach (var mine in mines)
+                _mines.Add(mine);
+
+            updated = taken.SelectMany(Neighbours)
+                           .Where(IsOpen)
+                           .Distinct()
+                           .Select(cell => new OpenedCell { Position = cell, MinesAround = Count(cell) })
+                           .ToList();
+            return taken;
+        }
+
         public IReadOnlyList<OpenedCell> Explode(Position mine)
         {
             if (_mines.Remove(mine) == false)

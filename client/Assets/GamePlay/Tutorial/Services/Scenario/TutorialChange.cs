@@ -13,7 +13,8 @@ namespace GamePlay.Tutorial
             PlayerSnapshotRecord.CardUse use = null,
             PlayerSnapshotRecord.CardAdd grant = null,
             Position? explosion = null,
-            bool damaged = false)
+            bool damaged = false,
+            DurationalModifierOverview modifier = null)
         {
             Next = next;
             Opened = opened ?? Array.Empty<OpenedCell>();
@@ -22,6 +23,7 @@ namespace GamePlay.Tutorial
             Grant = grant;
             Explosion = explosion;
             Damaged = damaged;
+            Modifier = modifier;
         }
 
         internal static TutorialChange Rejected { get; } = new(null);
@@ -33,5 +35,6 @@ namespace GamePlay.Tutorial
         public PlayerSnapshotRecord.CardAdd Grant { get; }
         public Position? Explosion { get; }
         public bool Damaged { get; }
+        public DurationalModifierOverview Modifier { get; }
     }
 }

@@ -55,11 +55,6 @@ namespace GamePlay.Tutorial
             Point(lifetime, updater, _cell, true);
         }
 
-        public void Menu(IReadOnlyLifetime lifetime, IUpdater updater, RectTransform button)
-        {
-            Point(lifetime, updater, button, true);
-        }
-
         private void Point(IReadOnlyLifetime lifetime, IUpdater updater, RectTransform target, bool fromRight = false)
         {
             var time = 0f;

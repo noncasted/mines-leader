@@ -11,7 +11,7 @@ namespace GamePlay.Tutorial
         public override string Retry => "Start with the marked square. It is safe.";
         public override Position? Target => TutorialOptions.Opening;
 
-        public override TutorialChange Apply(INetworkContext action, TutorialBoard board)
+        public override TutorialChange Apply(INetworkContext action, TutorialBoard board, TutorialBoard opponent)
         {
             if (action is not SharedGameAction.Open open || open.Position != Target)
                 return TutorialChange.Rejected;

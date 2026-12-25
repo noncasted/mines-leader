@@ -9,6 +9,6 @@ namespace GamePlay.Tutorial
         public abstract TutorialStep Next();
         public virtual PlayerSnapshotRecord.CardAdd Grant(Guid playerId) => null;
 
-        public sealed override TutorialChange Apply(INetworkContext action, TutorialBoard board) => TutorialChange.Rejected;
+        public sealed override TutorialChange Apply(INetworkContext action, TutorialBoard board, TutorialBoard opponent) => TutorialChange.Rejected;
     }
 }

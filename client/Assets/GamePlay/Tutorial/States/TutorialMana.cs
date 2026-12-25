@@ -5,7 +5,7 @@ namespace GamePlay.Tutorial
 {
     internal sealed class TutorialMana : TutorialInspection
     {
-        private readonly TutorialZipZap _next = new();
+        private readonly TutorialCoinToss _next = new();
 
         public override TutorialFocus Focus => TutorialFocus.Mana;
         public override string Title => "Mana";

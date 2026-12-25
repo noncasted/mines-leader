@@ -70,8 +70,15 @@ namespace GamePlay.Tutorial
         {
             Screen = screen;
             World = _camera.ScreenToWorld(screen);
-            _context.Self.Board.TryGetCellAt(World, out var cell);
-            return cell;
+
+            if (_context.Self.Board.TryGetCellAt(World, out var cell))
+                return cell;
+
+            if (_context.Other != null && _context.Other.Board.IsGenerated.Value &&
+                _context.Other.Board.TryGetCellAt(World, out cell))
+                return cell;
+
+            return null;
         }
     }
 }

@@ -20,13 +20,13 @@ namespace GamePlay.Tutorial
             };
         }
 
-        public override TutorialChange Apply(INetworkContext action, TutorialBoard board)
+        public override TutorialChange Apply(INetworkContext action, TutorialBoard board, TutorialBoard opponent)
         {
             if (action is not SharedGameAction.CardUse use || use.CardId != _cardId ||
                 use.Payload is not T payload || payload.Type != Type || payload.Position != Target)
                 return TutorialChange.Rejected;
 
-            return Play(board, payload.Position, use);
+            return Play(board, opponent, payload.Position, use);
         }
 
         protected PlayerSnapshotRecord.CardUse CreateRecord(
@@ -47,6 +47,7 @@ namespace GamePlay.Tutorial
 
         protected abstract TutorialChange Play(
             TutorialBoard board,
+            TutorialBoard opponent,
             Position center,
             SharedGameAction.CardUse use);
     }

@@ -26,7 +26,10 @@ namespace GamePlay.Tutorial
             builder.RequestGamePlayContent();
             builder.AddBoardInteractions()
                    .AddCardServices()
-                   .AddTutorialBackground();
+                   .AddGameBackground();
+
+            builder.Register<CellMultipleOpenAction>()
+                   .As<ICellMultipleOpenAction>();
 
             builder.Injectable<ZipZapLine>();
 
@@ -43,6 +46,16 @@ namespace GamePlay.Tutorial
                    .AsSelf();
             builder.Register<BoardSnapshotHandler>();
             builder.Register<CardActionSnapshotHandler>();
+
+            builder.Register<GameRoundVisuals>()
+                   .As<IRoundChanged>()
+                   .As<IMatchCompleted>();
+            builder.Register<RoundSkipButton>()
+                   .As<IGameStarted>();
+            builder.Register<RoundTimer>()
+                   .As<IGameStarted>();
+            builder.Register<BoardMinesCounterView>()
+                   .As<IGameStarted>();
 
             builder.Register<GameInfoOverlay>()
                    .As<IGameInfoOverlay>();

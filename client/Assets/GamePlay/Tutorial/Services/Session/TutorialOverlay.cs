@@ -1,3 +1,4 @@
+using GamePlay.Players;
 using GamePlay.Services;
 using GamePlay.UI;
 using Global.Cameras;
@@ -12,13 +13,15 @@ namespace GamePlay.Tutorial
             IGlobalCamera globalCamera,
             ILoadingScreen loading,
             PlayersOverlayUIBindings players,
-            RoundOverlayUIBindings round)
+            RoundOverlayUIBindings round,
+            RemotePlayerView remote)
         {
             _camera = camera;
             _globalCamera = globalCamera;
             _loading = loading;
             _players = players;
             _round = round;
+            _remote = remote;
         }
 
         private readonly IGameCamera _camera;
@@ -26,12 +29,12 @@ namespace GamePlay.Tutorial
         private readonly ILoadingScreen _loading;
         private readonly PlayersOverlayUIBindings _players;
         private readonly RoundOverlayUIBindings _round;
+        private readonly RemotePlayerView _remote;
 
         public void Show()
         {
             _players.Canvas.worldCamera = _camera.Camera;
             _players.Opponent.GameObject.SetActive(false);
-            _players.Player.Buffs.GameObject.SetActive(false);
             _players.GameObject.SetActive(true);
 
             _round.Canvas.worldCamera = _camera.Camera;
@@ -51,6 +54,13 @@ namespace GamePlay.Tutorial
 
             _globalCamera.Disable();
             _loading.Hide();
+        }
+
+        public void ShowOpponent()
+        {
+            _remote.gameObject.SetActive(true);
+            _players.Opponent.GameObject.SetActive(true);
+            _round.Center.GameObject.SetActive(true);
         }
     }
 }
