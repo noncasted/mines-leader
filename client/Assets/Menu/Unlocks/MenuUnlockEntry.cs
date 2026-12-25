@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Internal;
 using Meta;
 using Shared;
@@ -12,13 +13,18 @@ namespace Menu.Unlocks;
 [DisallowMultipleComponent]
 public class MenuUnlockEntry : MonoBehaviour
 {
+    private const string GoldHex = "#E8C170";
+    private const string MutedHex = "#819796";
+
+    private static readonly Regex TargetNumberRegex = new(@"\b\d+(?:\.\d+)?[KM]?\b", RegexOptions.Compiled);
+
     private static readonly Color PipTaken = new(0.659f, 0.792f, 0.345f, 1f);
     private static readonly Color PipReady = new(0.910f, 0.757f, 0.439f, 1f);
     private static readonly Color PipActive = new(0.451f, 0.745f, 0.827f, 1f);
     private static readonly Color PipLocked = new(0.125f, 0.180f, 0.216f, 1f);
     private static readonly Color TitleReady = new(0.910f, 0.757f, 0.439f, 1f);
     private static readonly Color TitleMastered = new(0.816f, 0.855f, 0.569f, 1f);
-    private static readonly Color TitleActive = new(0.922f, 0.929f, 0.914f, 1f);
+    private static readonly Color TitleActive = new(0.506f, 0.592f, 0.588f, 1f);
 
     [SerializeField] private GameObject _activeBackground;
     [SerializeField] private Image _activeGlow;
@@ -36,6 +42,7 @@ public class MenuUnlockEntry : MonoBehaviour
     [SerializeField] private Button _tabletButton;
     [SerializeField] private GameObject _activeBody;
     [SerializeField] private TMP_Text _activeDescription;
+    [SerializeField] private TMP_Text _activeTier;
     [SerializeField] private Image _progressFill;
     [SerializeField] private TMP_Text _progressCounter;
     [SerializeField] private GameObject[] _earnedSlotRoots;
@@ -164,7 +171,7 @@ public class MenuUnlockEntry : MonoBehaviour
         if (IsReady)
         {
             _readyKicker.text = $"TIER {UnlockSeriesVisuals.ToRoman(available.Tier)} UNLOCKED";
-            _readyDescription.text = FormatTierDescription(available);
+            _readyDescription.text = FormatObjectiveRichText(FormatTierDescription(available));
         }
         else if (IsMastered)
         {
@@ -177,9 +184,10 @@ public class MenuUnlockEntry : MonoBehaviour
             var target = current.Target;
             var progress = target > 0 && current.Progress.Value > target ? target : current.Progress.Value;
 
-            _activeDescription.text = $"TIER {UnlockSeriesVisuals.ToRoman(current.Tier)} · {FormatTierDescription(current)}";
+            _activeDescription.text = FormatObjectiveRichText(FormatTierDescription(current));
+            _activeTier.text = $"TIER {UnlockSeriesVisuals.ToRoman(current.Tier)}";
             _progressFill.fillAmount = target > 0 ? Mathf.Clamp01((float)progress / target) : 0f;
-            _progressCounter.text = $"{UnlockSeriesVisuals.FormatCount(progress)} / {UnlockSeriesVisuals.FormatCount(target)}";
+            _progressCounter.text = $"<color={GoldHex}>{UnlockSeriesVisuals.FormatCount(progress)}</color><color={MutedHex}> / {UnlockSeriesVisuals.FormatCount(target)}</color>";
             PopulateEarnedSlots(_earnedSlotRoots, _earnedSlotFrames, _earnedSlotIcons);
         }
     }
@@ -238,5 +246,10 @@ public class MenuUnlockEntry : MonoBehaviour
         return string.IsNullOrEmpty(tier.Description)
             ? $"{_row.Name} {tier.Tier}"
             : tier.Description;
+    }
+
+    private static string FormatObjectiveRichText(string description)
+    {
+        return TargetNumberRegex.Replace(description.ToUpperInvariant(), $"<color={GoldHex}>$0</color>");
     }
 }
