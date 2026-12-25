@@ -53,7 +53,7 @@ LightmapSettings:
     m_EnableBakedLightmaps: 0
     m_EnableRealtimeLightmaps: 0
   m_LightmapEditorSettings:
-    serializedVersion: 12
+    serializedVersion: 13
     m_Resolution: 2
     m_BakeResolution: 40
     m_AtlasSize: 1024
@@ -76,9 +76,9 @@ LightmapSettings:
     m_PVREnvironmentSampleCount: 256
     m_PVREnvironmentReferencePointCount: 2048
     m_PVRFilteringMode: 1
-    m_PVRDenoiserTypeDirect: 1
-    m_PVRDenoiserTypeIndirect: 1
-    m_PVRDenoiserTypeAO: 1
+    m_PVRDenoiserTypeDirect: 2
+    m_PVRDenoiserTypeIndirect: 2
+    m_PVRDenoiserTypeAO: 2
     m_PVRFilterTypeDirect: 0
     m_PVRFilterTypeIndirect: 0
     m_PVRFilterTypeAO: 0
@@ -368,6 +368,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _services:
   - {fileID: 12336632}
+  - {fileID: 148890440}
   - {fileID: 7196743513040026431}
   - {fileID: 7196743513040026432}
   - {fileID: 7493125132205067199}
@@ -377,7 +378,6 @@ MonoBehaviour:
   - {fileID: 962439267}
   - {fileID: 1277771727}
   - {fileID: 1277771729}
-  - {fileID: 148890440}
 --- !u!114 &549143449
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -695,6 +695,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0b1ba19ec4a4359b63ea02754ad4972, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!4 &694874237 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8493532888058505429, guid: 6806cb1af4aace64db124e1c10035ecd, type: 3}
+  m_PrefabInstance: {fileID: 694874233}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &694874238 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8493532888058505430, guid: 6806cb1af4aace64db124e1c10035ecd, type: 3}
+  m_PrefabInstance: {fileID: 694874233}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &694874239 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8493532888058505426, guid: 6806cb1af4aace64db124e1c10035ecd, type: 3}
+  m_PrefabInstance: {fileID: 694874233}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 694874238}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 871ed9df2a5a44e3b5743a82c6f2158e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GamePlay::GamePlay.Boards.BoardCellsMeshView
+--- !u!23 &694874240 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8493532888058505427, guid: 6806cb1af4aace64db124e1c10035ecd, type: 3}
+  m_PrefabInstance: {fileID: 694874233}
+  m_PrefabAsset: {fileID: 0}
+--- !u!33 &694874241 stripped
+MeshFilter:
+  m_CorrespondingSourceObject: {fileID: 8493532888058505428, guid: 6806cb1af4aace64db124e1c10035ecd, type: 3}
+  m_PrefabInstance: {fileID: 694874233}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &870616665 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3124776161770205883, guid: 644a9c7cf0d4987488f58f744386d3ba, type: 3}
@@ -905,6 +936,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0b1ba19ec4a4359b63ea02754ad4972, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!4 &1006014974 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4319052914214012263, guid: 644a9c7cf0d4987488f58f744386d3ba, type: 3}
+  m_PrefabInstance: {fileID: 1006014970}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1006014975 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4319052914214012260, guid: 644a9c7cf0d4987488f58f744386d3ba, type: 3}
+  m_PrefabInstance: {fileID: 1006014970}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1006014976 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4319052914214012256, guid: 644a9c7cf0d4987488f58f744386d3ba, type: 3}
+  m_PrefabInstance: {fileID: 1006014970}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1006014975}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 871ed9df2a5a44e3b5743a82c6f2158e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GamePlay::GamePlay.Boards.BoardCellsMeshView
+--- !u!23 &1006014977 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4319052914214012257, guid: 644a9c7cf0d4987488f58f744386d3ba, type: 3}
+  m_PrefabInstance: {fileID: 1006014970}
+  m_PrefabAsset: {fileID: 0}
+--- !u!33 &1006014978 stripped
+MeshFilter:
+  m_CorrespondingSourceObject: {fileID: 4319052914214012262, guid: 644a9c7cf0d4987488f58f744386d3ba, type: 3}
+  m_PrefabInstance: {fileID: 1006014970}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1061461541
 GameObject:
   m_ObjectHideFlags: 0
@@ -2006,7 +2068,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 577f690ad73b18c65954049e7675ff95, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GamePlay::GamePlay.Players.PlayerLocalPvPBindings
-  _structureHash: 838fa9663b5a341308b6df5c6b452a2b
+  _structureHash: d89a8013c6bf309c2c5fea6808f1218e
+  _layerAssetGuid: 4b636264c7ac7224aa40de5dc5ec86f3
   _isSceneService: 1
   _isEntityComponent: 0
   _gameObject: {fileID: 1017438202723158152}
@@ -2022,6 +2085,12 @@ MonoBehaviour:
       _gameObject: {fileID: 134212459}
       _transform: {fileID: 134212460}
       _spriteRenderer: {fileID: 134212461}
+    _cellsMesh:
+      _gameObject: {fileID: 694874238}
+      _transform: {fileID: 694874237}
+      _meshFilter: {fileID: 694874241}
+      _meshRenderer: {fileID: 694874240}
+      _boardCellsMeshView: {fileID: 694874239}
   _hand:
     _gameObject: {fileID: 3664552651729262381}
     _transform: {fileID: 722184809583118474}
@@ -2076,7 +2145,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc3443c9a7e7a14339aa558e77b1e483, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GamePlay::GamePlay.Players.PlayerRemoteBaseBindings
-  _structureHash: b7126d159fdbd7dc353296c619105480
+  _structureHash: 021c8b82a838d6a67e882e79f53695f3
+  _layerAssetGuid: 4b636264c7ac7224aa40de5dc5ec86f3
   _isSceneService: 1
   _isEntityComponent: 0
   _gameObject: {fileID: 7493125132205067198}
@@ -2092,6 +2162,12 @@ MonoBehaviour:
       _gameObject: {fileID: 870616665}
       _transform: {fileID: 870616666}
       _spriteRenderer: {fileID: 870616667}
+    _cellsMesh:
+      _gameObject: {fileID: 1006014975}
+      _transform: {fileID: 1006014974}
+      _meshFilter: {fileID: 1006014978}
+      _meshRenderer: {fileID: 1006014977}
+      _boardCellsMeshView: {fileID: 1006014976}
   _hand:
     _gameObject: {fileID: 5325657394803713875}
     _transform: {fileID: 50499267208304912}

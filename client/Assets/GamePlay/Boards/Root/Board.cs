@@ -9,6 +9,8 @@ namespace GamePlay.Boards
     [RequireComponent(typeof(BoardConstructor))]
     public class Board : MonoBehaviour, IBoard, IScopeSetup, IEntityComponent
     {
+        [SerializeField] private BoardCellsMeshView _cellsMesh;
+
         private readonly Dictionary<Vector2Int, IBoardCell> _cellsDictionary = new();
         private readonly ViewableProperty<BoardState> _state = new(new BoardState());
         private readonly ViewableProperty<bool> _isGenerated = new(false);
@@ -71,6 +73,8 @@ namespace GamePlay.Boards
                     Type = type
                 }));
             }
+
+            _cellsMesh.Setup(lifetime, Constructor.ConstructionData, _cells);
         }
 
         // The cells are children of the board: BoardConstructor lays them out in its local space.

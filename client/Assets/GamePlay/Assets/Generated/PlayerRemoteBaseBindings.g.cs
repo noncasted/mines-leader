@@ -4,10 +4,11 @@ using System;
 using UnityEngine;
 
 namespace GamePlay.Players {
-    // Structure: b7126d159fdbd7dc353296c619105480
+    // Structure: 021c8b82a838d6a67e882e79f53695f3
     // Player_Remote_Base
     //   - Board_Remote
     //       - Frame
+    //       - CellsMesh
     //   - Hand
     //       - Center
     [DisallowMultipleComponent]
@@ -34,6 +35,7 @@ namespace GamePlay.Players {
 
         // Player_Remote_Base/Board_Remote
         //   - Frame
+        //   - CellsMesh
         [Serializable]
         public sealed class BoardRemoteBindings {
             [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
@@ -43,12 +45,14 @@ namespace GamePlay.Players {
 
             // Child objects
             [SerializeField, HideInInspector] private FrameBindings _frame;
+            [SerializeField, HideInInspector] private CellsMeshBindings _cellsMesh;
 
             public global::UnityEngine.GameObject GameObject => _gameObject;
             public global::UnityEngine.Transform Transform => _transform;
             public global::GamePlay.Boards.Board Board => _board;
             public global::GamePlay.Boards.BoardConstructor BoardConstructor => _boardConstructor;
             public FrameBindings Frame => _frame;
+            public CellsMeshBindings CellsMesh => _cellsMesh;
 
             // Player_Remote_Base/Board_Remote/Frame
             [Serializable]
@@ -60,6 +64,22 @@ namespace GamePlay.Players {
                 public global::UnityEngine.GameObject GameObject => _gameObject;
                 public global::UnityEngine.Transform Transform => _transform;
                 public global::UnityEngine.SpriteRenderer SpriteRenderer => _spriteRenderer;
+            }
+
+            // Player_Remote_Base/Board_Remote/CellsMesh
+            [Serializable]
+            public sealed class CellsMeshBindings {
+                [SerializeField, HideInInspector] private global::UnityEngine.GameObject _gameObject;
+                [SerializeField, HideInInspector] private global::UnityEngine.Transform _transform;
+                [SerializeField, HideInInspector] private global::UnityEngine.MeshFilter _meshFilter;
+                [SerializeField, HideInInspector] private global::UnityEngine.MeshRenderer _meshRenderer;
+                [SerializeField, HideInInspector] private global::GamePlay.Boards.BoardCellsMeshView _boardCellsMeshView;
+
+                public global::UnityEngine.GameObject GameObject => _gameObject;
+                public global::UnityEngine.Transform Transform => _transform;
+                public global::UnityEngine.MeshFilter MeshFilter => _meshFilter;
+                public global::UnityEngine.MeshRenderer MeshRenderer => _meshRenderer;
+                public global::GamePlay.Boards.BoardCellsMeshView BoardCellsMeshView => _boardCellsMeshView;
             }
         }
 

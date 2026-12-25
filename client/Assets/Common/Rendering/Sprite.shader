@@ -27,6 +27,7 @@ Shader "Game/Sprite"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
+            #pragma multi_compile_local _ _SPRITE_MESH
 
             #include "Assets/Common/Rendering/ShaderLibrary/Core.hlsl"
 
@@ -57,9 +58,15 @@ Shader "Game/Sprite"
                 UNITY_SETUP_INSTANCE_ID(input);
 
                 Varyings output;
+#ifdef _SPRITE_MESH
+                output.positionCS = TransformObjectToHClip(input.positionOS);
+                output.uv = input.uv;
+                output.color = input.color * _Color;
+#else
                 output.positionCS = TransformObjectToHClip(FlipSprite(input.positionOS));
                 output.uv = input.uv;
                 output.color = input.color * _Color * unity_SpriteColor;
+#endif
                 return output;
             }
 

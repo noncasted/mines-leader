@@ -56,6 +56,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Board_Remote Variant
       objectReference: {fileID: 0}
+    - target: {fileID: 6100000000000000005, guid: 584e1a6e9fb3331418516ae960125dc9, type: 3}
+      propertyPath: _takenSprite
+      value: 
+      objectReference: {fileID: 425648667973645844, guid: a1b272c13dd8c0b44a92652a63557f06, type: 3}
+    - target: {fileID: 6100000000000000005, guid: 584e1a6e9fb3331418516ae960125dc9, type: 3}
+      propertyPath: _freeSprite
+      value: 
+      objectReference: {fileID: -2902684796111590691, guid: a1b272c13dd8c0b44a92652a63557f06, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

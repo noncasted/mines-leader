@@ -18,6 +18,7 @@
     "com.noncasted.framework.platform.itch": "file:../../tools/framework/client/platforms/itch",
     "com.noncasted.framework.platform.web": "file:../../tools/framework/client/platforms/web",
     "com.noncasted.framework.publish": "file:../../tools/framework/client/modules/publish",
+    "com.noncasted.framework.rendering": "file:../../tools/framework/client/modules/rendering",
     "com.noncasted.framework.shared": "file:../../tools/framework/shared",
     "com.noncasted.framework.telemetry": "file:../../tools/framework/client/modules/telemetry",
     "com.noncasted.framework.ui": "file:../../tools/framework/client/modules/ui",
@@ -70,6 +71,7 @@
   "testables": [
     "com.noncasted.framework.core",
     "com.noncasted.framework.match-metrics",
-    "com.noncasted.framework.network"
+    "com.noncasted.framework.network",
+    "com.noncasted.framework.rendering"
   ]
 }
